@@ -1,81 +1,67 @@
 # Plan de sprints
 
-Hackathon de menos de 24 horas. Cada sprint termina con `pnpm lint && pnpm build` en verde, sus worktrees fusionados a `main` y una demo navegable. Los worktrees los crea el humano en Orca desde `main` actualizado.
+Hackathon de menos de 24 horas. Objetivo: **un MVP que recorra el flujo central de punta a punta**. El frontend es funcional y sobrio (componentes shadcn sin diseño a medida); la prioridad es que la logica y los datos funcionen.
 
-## Ajustes a la propuesta base (y por que)
+## Forma de ejecucion
 
-La propuesta base era: S1 fundaciones, S2 flujo central con un worktree por rol, S3 mapa, QR, recompensas e impacto, S4 pulido y despliegue. Se mantiene, con estos cambios:
+- Todo se trabaja en `main`, en este mismo directorio. No hay worktrees por sprint ni fusiones.
+- Un coordinador reparte cada sprint en workers de Orca (`orca orchestration worker-start --worktree current`). Cada worker es dueño de rutas que no se cruzan con las de los demas.
+- Los workers **no ejecutan git que escriba**. El coordinador revisa, corre `pnpm lint && pnpm build` y hace un commit atomico por unidad de trabajo.
+- Los workers verifican con `pnpm exec tsc --noEmit` y `pnpm exec eslint <sus rutas>`. `pnpm build` lo corre solo el coordinador, porque escribe en `.next/` y choca si corre en paralelo.
+- Modelo por tarea: Codex `gpt-6.2-sol` para configuracion y paginas; Claude Sonnet 5.5 para paginas y redaccion; Codex `gpt-6.2-astra` para la capa de dominio y las revisiones; Claude Haiku 5.5 para tareas mecanicas.
 
-1. **Proyecto Supabase y tipos generados entran al Sprint 1.** Los cuatro worktrees del Sprint 2 dependen de `src/types/database.ts` completo. Si cada uno lo genera, hay conflictos garantizados. Lo genera el Sprint 1 una sola vez.
-2. **Usuarios de prueba por rol en el Sprint 1.** Sin una empresa, una organizacion, dos recicladores y un avistador ya creados, ningun worktree del Sprint 2 puede probar su parte del flujo. Se documentan en `supabase/README.md` (no en `seed.sql`, que no se toca).
-3. **El despliegue en Vercel sube al Sprint 1.** Desplegar al final es el riesgo mas caro de un hackathon. Un deploy temprano del esqueleto detecta problemas de variables de entorno y de build a tiempo; el Sprint 4 solo redepliega.
-4. **Componentes compartidos del flujo central en el Sprint 1.** El Sprint 2 en paralelo choca si cada rol crea su propio `Card` de oferta o su subida de fotos. El Sprint 1 deja listos: tarjeta de oferta, barra de avance (`offer_progress`), subida a `evidence` y la navegacion por rol.
-5. **Reglas de propiedad de archivos por worktree** (abajo) para que los merges del Sprint 2 sean triviales.
+### Por que cambio respecto al plan del Sprint 0
 
-## Sprint 1 - Fundaciones (en serie, luego 2 worktrees)
+El plan original usaba un worktree por rol y fusiones hechas por el humano. Con un coordinador que commitea y propiedad estricta de archivos se logra el mismo paralelismo sin conflictos de fusion y sin esperar al humano entre sprints. Ademas, el Sprint 2 se parte en dos fases: primero una capa de dominio unica (acciones, consultas y esquemas) y despues las paginas por rol, para que las cuatro paginas consuman la misma API en vez de reinventarla.
 
-**Objetivo:** un usuario de cada rol puede registrarse, iniciar sesion y caer en su panel vacio, en local y en Vercel.
+## Sprint 1 - Fundaciones
 
-Worktree `s1-base` (primero, solo):
-- Crear el proyecto Supabase, ejecutar esquema y semilla, llenar `.env.local` y las variables en Vercel.
-- Regenerar `src/types/database.ts` con `supabase gen types` y adaptar `src/lib/rpc.ts` si cambia algo.
-- Conectar `src/lib/supabase/middleware.ts` en `src/proxy.ts` (Next 16 renombro `middleware.ts` a `proxy.ts`) para refrescar la sesion y proteger `(app)`, `lote` e `impacto`.
-- Layout `(app)` con navegacion por rol (`src/components/layout`), redireccion de `/` al panel del rol.
-- Agregar los componentes shadcn base: button, input, label, form, card, select, textarea, badge, dialog, sonner.
-- Primer deploy en Vercel.
+**Objetivo:** un usuario de cada rol puede registrarse, iniciar sesion y llegar a su panel; las rutas de otro rol redirigen.
 
-En paralelo despues de `s1-base`:
-- `s1-auth`: `(auth)/login` y `(auth)/registro` con zod + react-hook-form; registro por rol y subrol con `options.data` (`role`, `subrole`, `full_name`, `company_name`, `phone`, `org_id`). Crear los usuarios de prueba.
-- `s1-compartidos`: `features/offers/components/OfferCard`, `OfferProgress`; `features/collections` subida de foto a `evidence`; helpers de formato (COP, kg, fechas).
+| Worker | Modelo | Rutas propias | Tareas |
+|---|---|---|---|
+| base | Codex sol | `src/proxy.ts`, `src/app/(app)/layout.tsx`, `src/app/(app)/*/layout.tsx`, `src/app/page.tsx`, `src/components/layout/**`, `src/components/ui/**`, `src/features/auth/queries.ts`, `package.json` | componentes shadcn, proxy con `updateSession`, guardas por rol, navegacion, redireccion de `/` |
+| auth | Sonnet | `src/app/(auth)/**`, `src/features/auth/{actions,schemas}.ts`, `src/features/auth/components/**` | login, registro por rol y subrol, cierre de sesion |
+| datos | Sonnet | `src/types/database.ts`, `src/lib/rpc.ts`, `src/lib/format.ts`, `src/lib/storage.ts` | tipos completos con la forma de `gen types`, RPC reales, formato COP/kg/fecha, subida a `evidence` |
 
-**Terminado cuando:** los 4 roles entran y ven su panel; una ruta de otro rol redirige; deploy de Vercel funcionando; tipos generados en `main`.
+**Terminado cuando:** lint y build en verde; con Supabase conectado, los 4 roles entran y ven su panel.
 
-## Sprint 2 - Flujo central (4 worktrees en paralelo, uno por rol)
+## Sprint 2 - Flujo central
 
-**Objetivo:** el flujo completo de una oferta funciona de punta a punta con datos reales.
+**Fase A, dominio (1 worker, Codex astra):** `src/features/{offers,routes,collections,shipments,spots,rewards}/{schemas,queries,actions}.ts` y `scripts/e2e-flujo.mjs`, que recorre el flujo completo contra Supabase con usuarios nuevos y valida los estados finales.
 
-| Worktree | Paginas | RPC / escritura |
+**Fase B, paginas por rol (4 workers en paralelo):**
+
+| Worker | Modelo | Paginas |
 |---|---|---|
-| `s2-empresa` | `empresa/ofertas`, `ofertas/nueva`, `lotes`, `perfil`, `pago` (maqueta) | insert/cancel en `offers`, `confirm_receipt`, update `profiles` |
-| `s2-organizacion` | `organizacion/ofertas`, `rutas`, `entregas`, `lotes`, `recicladores` | `accept_offer`, `assign_route`, `review_collection`, `ship_batch` |
-| `s2-reciclador` | `reciclador/rutas`, `entrega`, `puntos` (lista simple) | `submit_collection` |
-| `s2-avistador` | `avistador/reportar`, `mis-reportes` | insert en `spots`, `become_collector` |
+| empresa | Sonnet | `empresa/ofertas`, `ofertas/nueva`, `lotes` (confirmar recepcion), `perfil`, `pago` (maqueta) |
+| organizacion | Codex sol | `organizacion/ofertas` (aceptar), `rutas` (asignar), `entregas` (aprobar o rechazar), `lotes` (enviar), `recicladores` |
+| reciclador | Codex sol | `reciclador/rutas`, `entrega` (formulario con foto), `puntos` (lista simple) |
+| avistador | Sonnet | `avistador/reportar` (foto y coordenadas), `mis-reportes` (incluye cambiarse a reciclador) |
 
-Cada worktree implementa en `src/lib/rpc.ts` solo las funciones de su rol (una funcion por bloque, sin reordenar el archivo).
+Cada worker de la fase B solo escribe en `src/app/(app)/<rol>/**` y en `src/features/<dominio>/components/<rol>/**`. Si necesita algo nuevo de la capa de dominio, lo reporta en vez de editarla.
 
-**Terminado cuando:** con los usuarios de prueba se recorre oferta -> aceptacion -> ruta -> entrega -> aprobacion -> lote -> recepcion y la oferta queda `completada`; los errores de las RPC se muestran al usuario.
+**Terminado cuando:** `scripts/e2e-flujo.mjs` pasa contra Supabase y el flujo se puede recorrer a mano en el navegador.
 
-## Sprint 3 - Mapa, QR, recompensas e impacto (3 worktrees en paralelo)
+## Sprint 3 - Mapa, QR, impacto
 
-**Objetivo:** las piezas visuales que hacen memorable la demo.
+| Worker | Modelo | Tareas |
+|---|---|---|
+| mapa | Codex sol | `src/features/map/**` con react-leaflet, capas Esri satelital y OpenStreetMap; `empresa/mapa`, `reciclador/mapa`, `avistador/mapa`; selector de ubicacion en `avistador/reportar` |
+| lote-qr | Sonnet | QR con `qrcode.react` en `organizacion/lotes` y `empresa/lotes`; pagina `lote/[code]` con la trazabilidad; migracion `0002` si se aprueba (ver observacion 1 de `ARCHITECTURE.md`) |
+| impacto | Haiku | `impacto` con `impact_stats`; tabla de posiciones con `leaderboard` en `reciclador/puntos` |
 
-- `s3-mapa`: `features/map` con react-leaflet, capas Esri satelital y OpenStreetMap, marcadores de focos por estado; se usa en `empresa/mapa`, `reciclador/mapa` y `avistador/mapa`; selector de ubicacion para `avistador/reportar`.
-- `s3-lote-qr`: QR con `qrcode.react` en `organizacion/lotes` apuntando a `lote/[code]`; pagina de trazabilidad con entregas, recicladores, origen y fotos. Resolver antes la observacion 1 de `ARCHITECTURE.md` (RLS de `shipments`).
-- `s3-impacto`: `impacto` con `impact_stats`; `reciclador/puntos` con `leaderboard`; Realtime en `organizacion/entregas` y en el avance de ofertas.
+**Terminado cuando:** el mapa muestra focos reales, el QR abre la trazabilidad y el tablero muestra cifras reales.
 
-**Terminado cuando:** el mapa muestra focos reales, el QR abre la trazabilidad del lote y el tablero muestra cifras reales.
+## Sprint 4 - Datos de demo y despliegue
 
-## Sprint 4 - Pulido, datos de demo y despliegue (1 o 2 worktrees)
-
-**Objetivo:** una demo de 3 minutos sin sorpresas.
-
-- `s4-demo`: script o guia para cargar datos de demo de Cartagena (playas, canales, zonas turisticas) con usuarios de cada rol, ofertas en todos los estados y lotes con QR.
-- `s4-pulido`: estados vacios y de carga, mensajes de error, revisión movil, textos, accesibilidad basica, favicon y metadatos.
-- Redeploy final en Vercel y prueba del flujo completo en produccion.
+- `scripts/demo-datos.mjs`: usuarios de cada rol y ofertas en varios estados con focos en Cartagena (playas, canales, zonas turisticas).
+- Pulido minimo: estados vacios, mensajes de error visibles, revision en movil.
+- Despliegue en Vercel con las variables de entorno y prueba del flujo en produccion.
 
 **Terminado cuando:** el guion de demo se recorre en produccion de principio a fin.
 
-## Reglas para trabajar en paralelo
+## Pendientes
 
-- Cada worktree toca solo sus carpetas: `src/app/(app)/<rol>/**` y `src/features/<dominio>/**` que le correspondan.
-- Archivos compartidos (`src/lib/rpc.ts`, `src/components/layout/**`, `src/types/database.ts`, `package.json`): cambios minimos y localizados. Si un worktree necesita una dependencia nueva, la pide al humano y se agrega en `main` antes de seguir.
-- `src/types/database.ts` se genera una vez en `s1-base` y despues solo en `main`, nunca dentro de un worktree del Sprint 2 o 3.
-- Las migraciones nuevas (`supabase/migrations/0002_...`) solo las crea un worktree por sprint y se anuncian antes.
-- Propiedad de rutas fuera de los paneles por rol: `(auth)` es de `s1-auth`; `src/proxy.ts`, `src/app/(app)/layout.tsx` y `src/components/layout` son de `s1-base`; `lote/[code]` es de `s3-lote-qr`; `impacto` es de `s3-impacto`.
-- Las fusiones a `main` las hace el humano (los agentes no fusionan), en orden: el worktree con menos cambios compartidos primero.
-
-## Pendientes anotados en el Sprint 0
-
-- Decidir las observaciones del esquema de `docs/ARCHITECTURE.md`, en especial la 1 (trazabilidad del lote) antes del Sprint 3.
-- PWA (manifest, service worker, instalacion) queda para despues del Sprint 4 si sobra tiempo.
-- `src/lib/supabase/middleware.ts` existe pero no esta conectado; se conecta desde `src/proxy.ts` en el Sprint 1.
+- PWA (manifest, service worker, instalacion) queda fuera del MVP.
+- Realtime queda fuera del MVP; las paginas se actualizan con `revalidatePath` despues de cada accion.
