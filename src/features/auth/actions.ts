@@ -61,7 +61,15 @@ export async function signIn(
   }
 
   const next = text(formData, "next");
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "";
+  let safeNext = "";
+  if (next.startsWith("/") && !next.includes("\\")) {
+    try {
+      const url = new URL(next, "http://local.invalid");
+      if (url.origin === "http://local.invalid") safeNext = url.pathname + url.search;
+    } catch {
+      safeNext = "";
+    }
+  }
   redirect(safeNext || homeForRole(profile.role));
 }
 
