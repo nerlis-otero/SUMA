@@ -8,10 +8,11 @@ export type Offer = Tables<"offers"> & {
   material: Material;
   company: Pick<Tables<"profiles">, "full_name" | "company_name">;
   shipment: Pick<Tables<"shipments">, "id" | "code" | "status"> | null;
+  organization: Pick<Tables<"organizations">, "name"> | null;
 };
 export type OfferWithProgress = Offer & { approved_kg: number; pending_kg: number };
 
-const offerFields = "*, material:material_types(category,presentation), company:profiles(full_name,company_name), shipment:shipments(id,code,status)";
+const offerFields = "*, material:material_types(category,presentation), company:profiles(full_name,company_name), shipment:shipments(id,code,status), organization:organizations(name)";
 
 export async function listMaterialTypes(): Promise<MaterialType[]> {
   const db = await createClient();

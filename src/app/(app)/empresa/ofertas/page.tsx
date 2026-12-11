@@ -56,7 +56,7 @@ export default async function Page() {
                     <dt className="text-muted-foreground">Plazo</dt>
                     <dd>{offer.expires_at ? formatDate(offer.expires_at) : "Sin plazo"}</dd>
                     <dt className="text-muted-foreground">Organizacion</dt>
-                    <dd>{offer.accepted_by_org ? "Aceptada" : "Sin aceptar"}</dd>
+                    <dd>{offer.organization?.name ?? "Sin aceptar"}</dd>
                   </dl>
                   <div className="space-y-1">
                     <div className="flex justify-between">
