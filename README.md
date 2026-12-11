@@ -1,0 +1,50 @@
+# Reciclo y gano
+
+MVP para el reto "Reciclo y gano" de la Camara de Comercio de Cartagena sobre economia circular del plastico.
+Conecta a quienes recuperan plastico de playas, canales y zonas turisticas con la industria local que lo transforma, con trazabilidad por lote y beneficio economico para quien recoge.
+
+## Como funciona
+
+1. Una **empresa** transformadora publica una oferta: material, estado, kg, precio por kg, plazo y condiciones de entrega.
+2. Una **organizacion recicladora** la acepta y asigna rutas a sus **recicladores**.
+3. Cada reciclador entrega un formulario con peso, tipo, estado, origen y foto. La organizacion lo aprueba y el reciclador suma puntos.
+4. Cuando los kg aprobados completan la oferta, la organizacion envia el lote con un codigo QR.
+5. La empresa confirma la recepcion y la oferta queda completada.
+
+Los **avistadores** (personas o comercios) reportan focos de residuos con foto y ubicacion, y pueden pasar a ser recicladores.
+
+## Stack
+
+Next.js 16 (App Router) con TypeScript estricto, Tailwind y shadcn/ui. Supabase (Postgres, Auth, Storage, Realtime y RLS) con `@supabase/ssr`. react-leaflet con capas Esri y OpenStreetMap, zod con react-hook-form, `qrcode.react`. pnpm y despliegue en Vercel.
+
+No hay backend aparte: la logica de negocio esta en las funciones SQL de `supabase/migrations/0001_schema.sql`.
+
+## Arranque
+
+Requisitos: Node 20 o superior y pnpm.
+
+```bash
+pnpm install
+cp .env.example .env.local   # completa la URL y la anon key de Supabase
+pnpm dev                     # http://localhost:3000
+```
+
+La base de datos se crea siguiendo `supabase/README.md`.
+
+| Comando | Uso |
+|---|---|
+| `pnpm dev` | Servidor de desarrollo |
+| `pnpm lint` | ESLint |
+| `pnpm build` | Build de produccion |
+
+## Documentacion
+
+- `docs/ARCHITECTURE.md`: arquitectura, decisiones, convenciones y observaciones del esquema.
+- `docs/FLOW.md`: estados de oferta, ruta, entrega, lote y foco.
+- `docs/DATA_MODEL.md`: tablas, relaciones, RLS y vistas.
+- `docs/SPRINTS.md`: plan de trabajo por sprints.
+- `AGENTS.md`: reglas del proyecto para agentes de codigo.
+
+## Estado
+
+Sprint 0 terminado: arquitectura, esqueleto y documentacion. Las paginas son placeholders y la autenticacion todavia no esta conectada.
