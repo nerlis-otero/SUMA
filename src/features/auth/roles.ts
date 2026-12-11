@@ -1,0 +1,48 @@
+import type { Database } from "@/types/database";
+
+export type UserRole = Database["public"]["Enums"]["user_role"];
+
+export const ROLE_LABELS: Record<UserRole, string> = {
+  empresa: "Empresa",
+  organizacion: "Organización recicladora",
+  reciclador: "Reciclador",
+  avistador: "Avistador",
+};
+
+const impactLink = { href: "/impacto", label: "Impacto" };
+
+export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = {
+  empresa: [
+    { href: "/empresa/ofertas", label: "Ofertas" },
+    { href: "/empresa/lotes", label: "Lotes" },
+    { href: "/empresa/mapa", label: "Mapa" },
+    { href: "/empresa/perfil", label: "Perfil" },
+    { href: "/empresa/pago", label: "Pago" },
+    impactLink,
+  ],
+  organizacion: [
+    { href: "/organizacion/ofertas", label: "Ofertas" },
+    { href: "/organizacion/rutas", label: "Rutas" },
+    { href: "/organizacion/entregas", label: "Entregas" },
+    { href: "/organizacion/lotes", label: "Lotes" },
+    { href: "/organizacion/recicladores", label: "Recicladores" },
+    impactLink,
+  ],
+  reciclador: [
+    { href: "/reciclador/rutas", label: "Rutas" },
+    { href: "/reciclador/entrega", label: "Entrega" },
+    { href: "/reciclador/puntos", label: "Puntos" },
+    { href: "/reciclador/mapa", label: "Mapa" },
+    impactLink,
+  ],
+  avistador: [
+    { href: "/avistador/reportar", label: "Reportar" },
+    { href: "/avistador/mis-reportes", label: "Mis reportes" },
+    { href: "/avistador/mapa", label: "Mapa" },
+    impactLink,
+  ],
+};
+
+export function homeForRole(role: UserRole): string {
+  return NAV_BY_ROLE[role][0].href;
+}

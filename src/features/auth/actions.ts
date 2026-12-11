@@ -1,0 +1,120 @@
+"use server";
+
+import { redirect } from "next/navigation";
+
+import { homeForRole } from "@/features/auth/roles";
+import { signInSchema, signUpSchema } from "@/features/auth/schemas";
+import { createClient } from "@/lib/supabase/server";
+
+export type ActionResult = { ok: boolean; error?: string };
+
+function text(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value : "";
+}
+
+function translateAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("invalid login credentials")) {
+    return "Correo o contraseña incorrectos";
+  }
+  if (m.includes("already registered") || m.includes("already been registered")) {
+    return "Ya existe una cuenta con este correo";
+  }
+  if (m.includes("password") && (m.includes("weak") || m.includes("least"))) {
+    return "La contraseña es muy debil";
+  }
+  if (m.includes("email not confirmed")) {
+    return "Debes confirmar tu correo antes de entrar";
+  }
+  if (m.includes("rate limit")) {
+    return "Demasiados intentos, espera un momento";
+  }
+  return "No se pudo completar la operacion. Intenta de nuevo";
+}
+
+export async function signIn(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = signInSchema.safeParse({
+    email: text(formData, "email"),
+    password: text(formData, "password"),
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error || !data.user) {
+    return { ok: false, error: translateAuthError(error?.message ?? "") };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", data.user.id)
+    .single();
+  if (!profile) {
+    return { ok: false, error: "No se encontro el perfil de la cuenta" };
+  }
+
+  const next = text(formData, "next");
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "";
+  redirect(safeNext || homeForRole(profile.role));
+}
+
+export async function signUp(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const parsed = signUpSchema.safeParse({
+    email: text(formData, "email"),
+    password: text(formData, "password"),
+    full_name: text(formData, "full_name"),
+    phone: text(formData, "phone") || undefined,
+    role: text(formData, "role"),
+    subrole: text(formData, "subrole") || undefined,
+    company_name: text(formData, "company_name") || undefined,
+    org_id: text(formData, "org_id") || undefined,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+  const v = parsed.data;
+
+  // Solo se envian los datos que aplican al rol; un org_id vacio rompe el trigger.
+  const isMember = v.role === "reciclador" && v.subrole === "miembro";
+  const hasSubrole = v.role === "avistador" || v.role === "reciclador";
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: v.email,
+    password: v.password,
+    options: {
+      data: {
+        role: v.role,
+        subrole: hasSubrole ? v.subrole : undefined,
+        full_name: v.full_name,
+        company_name: v.company_name || undefined,
+        phone: v.phone || undefined,
+        org_id: isMember ? v.org_id : undefined,
+      },
+    },
+  });
+  if (error) {
+    return { ok: false, error: translateAuthError(error.message) };
+  }
+
+  if (data.session) {
+    redirect(homeForRole(v.role));
+  }
+  return { ok: true, error: undefined };
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}
