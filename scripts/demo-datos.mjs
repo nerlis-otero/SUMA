@@ -109,7 +109,7 @@ async function loadConfig() {
   return { url, key, password: value("DEMO_PASSWORD") || "Reciclo2026!", emailFor };
 }
 
-async function openAccount(db, email, password, metadata) {
+async function openAccount(db, email, password, metadata, expectedOrg) {
   const signedIn = await db.auth.signInWithPassword({ email, password });
   let session = signedIn.data.session;
   if (signedIn.error?.code === "email_not_confirmed") {
@@ -132,7 +132,7 @@ async function openAccount(db, email, password, metadata) {
     .eq("id", session.user.id).single().throwOnError();
   assert.equal(profile.role, metadata.role, "El correo ya pertenece a un perfil con otro rol");
   assert.equal(profile.subrole, metadata.subrole ?? null, "El correo ya pertenece a un perfil con otro subrol");
-  if (metadata.org_id) assert.equal(profile.org_id, metadata.org_id, "El reciclador pertenece a otra organización");
+  if (expectedOrg) assert.equal(profile.org_id, expectedOrg, "El reciclador pertenece a otra organización");
   if (profile.role === "organizacion" || profile.role === "reciclador") {
     assert.ok(profile.org_id, "El perfil no tiene organización");
   }
@@ -236,14 +236,23 @@ async function loadOffer(accounts, spots, material, spec) {
 async function main() {
   const { url, key, password, emailFor } = await step("Leer configuración", loadConfig);
   const accounts = {};
+  let inviteCode;
   for (const [alias, { mailbox, ...metadata }] of Object.entries(accountDefinitions)) {
     const email = emailFor(alias, mailbox);
-    if (metadata.subrole === "miembro") metadata.org_id = accounts.org.orgId;
+    // Los miembros se unen con el codigo de invitacion de la organizacion demo (migracion 0004).
+    const expectedOrg = metadata.subrole === "miembro" ? accounts.org.orgId : undefined;
+    if (expectedOrg) {
+      inviteCode ??= await step("Leer el código de invitación de la organización", async () => {
+        const { data } = await accounts.org.db.rpc("my_invite_code").throwOnError();
+        return data;
+      });
+      metadata.invite_code = inviteCode;
+    }
     accounts[alias] = await step(`Abrir cuenta ${email}`, () => {
       const db = createClient(url, key, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
       });
-      return openAccount(db, email, password, metadata);
+      return openAccount(db, email, password, metadata, expectedOrg);
     });
   }
 
@@ -276,6 +285,7 @@ async function main() {
     correo: account.email, rol: accountDefinitions[alias].role,
     subrol: accountDefinitions[alias].subrole ?? "", contraseña: password,
   })));
+  console.log(`\nCódigo de invitación de la organización: ${inviteCode}`);
   console.log("\nLotes de demo");
   console.table(batches.map((batch) => ({
     código: batch.code, estado: batch.status, kg: batch.total_kg,

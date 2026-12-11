@@ -21,6 +21,8 @@ async function readLocalConfig() {
 
 class ConfigurationError extends Error {}
 
+const INVITE_CODE = /^RYG-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/;
+
 async function step(label, run) {
   try {
     const result = await run();
@@ -30,6 +32,15 @@ async function step(label, run) {
     console.error(`FALLA  ${label}: ${error?.message ?? String(error)}`);
     throw error;
   }
+}
+
+/** El paso pasa si la llamada devuelve un error (y su mensaje coincide, si se da un patron). */
+function rejects(label, run, pattern) {
+  return step(label, async () => {
+    const { error } = await run();
+    assert.ok(error, "Se esperaba un error y la llamada funcionó");
+    if (pattern) assert.match(error.message, pattern);
+  });
 }
 
 async function main() {
@@ -46,16 +57,19 @@ async function main() {
   const client = () => createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
+  async function signUpRequest(tag, role, metadata) {
+    const db = client();
+    const response = await db.auth.signUp({
+      email: `e2e-${tag}-${runId}@${domain}`,
+      password: `E2e!${randomUUID()}`,
+      options: { data: { role, full_name: `Prueba ${tag}`, ...metadata } },
+    });
+    return { db, ...response };
+  }
 
-  function signUp(role, metadata = {}) {
-    return step(`Registrar ${role}`, async () => {
-      const db = client();
-      const email = `e2e-${role}-${runId}@${domain}`;
-      const { data, error } = await db.auth.signUp({
-        email,
-        password: `E2e!${randomUUID()}`,
-        options: { data: { role, full_name: `Prueba ${role}`, ...metadata } },
-      });
+  function signUp(role, metadata = {}, tag = role) {
+    return step(`Registrar ${tag}`, async () => {
+      const { db, data, error } = await signUpRequest(tag, role, metadata);
       if (error) throw error;
       if (!data.session) {
         throw new ConfigurationError('Desactiva "Confirm email" en Supabase Auth para que signUp entregue una sesión.');
@@ -64,6 +78,14 @@ async function main() {
     });
   }
 
+  async function verify(account, table, id, field, expected) {
+    await step(`Verificar ${table}.${field} = ${expected}`, async () => {
+      const { data } = await account.db.from(table).select(field).eq("id", id).single().throwOnError();
+      assert.equal(data[field], expected, `Valor obtenido: ${data[field]}`);
+    });
+  }
+
+  // ---------- Invitaciones ----------
   const company = await signUp("empresa");
   const org = await signUp("organizacion");
   const orgId = await step("Consultar organización del perfil", async () => {
@@ -71,21 +93,55 @@ async function main() {
     assert.ok(data.org_id, "El perfil no tiene organización");
     return data.org_id;
   });
-  const collector = await signUp("reciclador", { subrole: "miembro", org_id: orgId });
+  const inviteCode = await step("Leer el código de invitación de la organización", async () => {
+    const { data } = await org.db.rpc("my_invite_code").throwOnError();
+    assert.match(data, INVITE_CODE);
+    return data;
+  });
+  await step("Validar el código sin sesión (minúsculas y espacios)", async () => {
+    const typed = inviteCode.toLowerCase().replaceAll("-", " ");
+    const { data } = await client().rpc("invite_code_is_valid", { p_code: typed }).throwOnError();
+    assert.equal(data, true);
+  });
+  await step("Rechazar un código inexistente", async () => {
+    const { data } = await client().rpc("invite_code_is_valid", { p_code: "RYG-0000-0000" }).throwOnError();
+    assert.equal(data, false);
+  });
+  await rejects("Rechazar registro de miembro con el id de la organización",
+    () => signUpRequest("miembro-id", "reciclador", { subrole: "miembro", org_id: orgId }));
+  await rejects("Rechazar registro de miembro con código inválido",
+    () => signUpRequest("miembro-malo", "reciclador", { subrole: "miembro", invite_code: "RYG-2222-2222" }));
+  const collector = await signUp("reciclador", { subrole: "miembro", invite_code: inviteCode });
+  await verify(collector, "profiles", collector.id, "org_id", orgId);
+  await rejects("El miembro no puede leer el código", () => collector.db.rpc("my_invite_code"),
+    /Solo una organizacion/);
+  await step("El miembro no ve filas de organization_invites", async () => {
+    const { data } = await collector.db.from("organization_invites").select("code").throwOnError();
+    assert.equal(data.length, 0);
+  });
   const reporter = await signUp("avistador", { subrole: "persona" });
 
+  // ---------- Reciclador individual sin gestion ----------
+  const independent = await signUp("reciclador", { subrole: "individual" }, "independiente");
   const material = await step("Leer un material del catálogo", async () => {
     const { data } = await company.db.from("material_types").select("id").gt("points_per_kg", 0)
       .order("id").limit(1).single().throwOnError();
     return data.id;
   });
-  const offer = await step("Publicar oferta de 10 kg", async () => {
+  const publishOffer = (label) => step(label, async () => {
     const { data } = await company.db.from("offers").insert({
       company_id: company.id, material_type_id: material, material_condition: "limpio",
       quantity_kg: 10, price_per_kg: 2000,
     }).select("id").single().throwOnError();
     return data.id;
   });
+  const offer = await publishOffer("Publicar oferta de 10 kg");
+  await rejects("El reciclador individual no puede aceptar ofertas",
+    () => independent.db.rpc("accept_offer", { p_offer: offer }), /Solo una organizacion/);
+  await rejects("El miembro no puede aceptar ofertas",
+    () => collector.db.rpc("accept_offer", { p_offer: offer }), /Solo una organizacion/);
+
+  // ---------- Flujo principal ----------
   await step("Aceptar oferta", () => org.db.rpc("accept_offer", { p_offer: offer }).throwOnError());
   const spot = await step("Reportar foco", async () => {
     const { data } = await reporter.db.from("spots").insert({
@@ -96,6 +152,9 @@ async function main() {
   const { data: route } = await step("Asignar ruta con foco", () => org.db.rpc("assign_route", {
     p_offer: offer, p_collector: collector.id, p_spot: spot,
   }).throwOnError());
+  await rejects("Rechazar un foco ya asignado", () => org.db.rpc("assign_route", {
+    p_offer: offer, p_collector: collector.id, p_spot: spot,
+  }), /foco ya fue asignado/);
   const { data: collection } = await step("Entregar 10 kg", () => collector.db.rpc("submit_collection", {
     p_route: route, p_weight: 10, p_material: material, p_condition: "limpio",
   }).throwOnError());
@@ -112,22 +171,48 @@ async function main() {
   });
   await step("Confirmar recepción", () => company.db.rpc("confirm_receipt", { p_shipment: shipment }).throwOnError());
 
-  async function verify(account, table, id, field, expected) {
-    await step(`Verificar ${table}.${field} = ${expected}`, async () => {
-      const { data } = await account.db.from(table).select(field).eq("id", id).single().throwOnError();
-      assert.equal(data[field], expected, `Valor obtenido: ${data[field]}`);
-    });
-  }
   await verify(company, "offers", offer, "status", "completada");
   await verify(company, "shipments", shipment, "status", "recibido");
   await verify(reporter, "spots", spot, "status", "recogido");
-  await step("Verificar puntos del reciclador", async () => {
-    const { data } = await collector.db.from("rewards_ledger").select("points")
-      .eq("profile_id", collector.id).throwOnError();
-    assert.ok(data.reduce((total, row) => total + row.points, 0) > 0, "Se esperaban puntos positivos");
+  await step("Verificar el progreso del reciclador", async () => {
+    const { data } = await collector.db.rpc("my_progress").throwOnError();
+    const expected = {
+      routes_assigned: 1, routes_open: 0, routes_completed: 1,
+      collections_pending: 0, collections_approved: 1, collections_rejected: 0,
+      kg_delivered: 10, kg_approved: 10, spots_collected: 1, offers_contributed: 1,
+      batches_shipped: 1, batches_received: 1, kg_in_received_batches: 10,
+    };
+    for (const [field, value] of Object.entries(expected)) {
+      assert.equal(Number(data[field]), value, `${field}: ${data[field]}`);
+    }
+    assert.ok(data.last_delivery_at, "Falta la fecha de la última entrega");
   });
-  await step("Convertir avistador en reciclador", () => reporter.db.rpc("become_collector", {}).throwOnError());
-  await verify(reporter, "profiles", reporter.id, "role", "reciclador");
+
+  // ---------- Unirse con codigo y regenerarlo ----------
+  await step("El individual se une a la organización con el código", () => independent.db
+    .rpc("join_organization", { p_code: inviteCode }).throwOnError());
+  await verify(independent, "profiles", independent.id, "subrole", "miembro");
+  await verify(independent, "profiles", independent.id, "org_id", orgId);
+  await rejects("Un miembro no puede cambiarse de organización",
+    () => collector.db.rpc("join_organization", { p_code: inviteCode }), /Ya perteneces/);
+  const newCode = await step("Generar un código nuevo", async () => {
+    const { data } = await org.db.rpc("regenerate_invite_code").throwOnError();
+    assert.match(data, INVITE_CODE);
+    assert.notEqual(data, inviteCode);
+    return data;
+  });
+  await step("El código anterior deja de servir", async () => {
+    const { data } = await client().rpc("invite_code_is_valid", { p_code: inviteCode }).throwOnError();
+    assert.equal(data, false);
+  });
+  await rejects("Rechazar become_collector con id de organización",
+    () => reporter.db.rpc("become_collector", { p_org: orgId }), /codigo de invitacion/);
+  const neighbor = await signUp("avistador", { subrole: "persona" }, "vecino");
+  await step("Un avistador se une con el código nuevo", () => neighbor.db
+    .rpc("join_organization", { p_code: newCode }).throwOnError());
+  await verify(neighbor, "profiles", neighbor.id, "role", "reciclador");
+  await step("Convertir avistador en reciclador individual", () => reporter.db.rpc("become_collector", {}).throwOnError());
+  await verify(reporter, "profiles", reporter.id, "subrole", "individual");
   return 0;
 }
 

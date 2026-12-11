@@ -41,8 +41,11 @@ async function sessionCookies(email) {
 
 const ERROR_MARKERS = ["Algo salió mal", "Application error", "Internal Server Error"];
 let failures = 0;
+let warnings = 0;
 
-async function check(label, path, cookie, expect = 200) {
+// pending: la pagina depende de un cambio del frontend aun no desplegado
+// (docs/CAMBIOS-FRONTEND.md); si no responde lo esperado es AVISO, no FALLA.
+async function check(label, path, cookie, expect = 200, pending = false) {
   const res = await fetch(base + path, { headers: cookie ? { cookie } : {}, redirect: "manual" });
   const body = res.status === 200 ? await res.text() : "";
   const marker = ERROR_MARKERS.find((m) => body.includes(m));
@@ -51,17 +54,19 @@ async function check(label, path, cookie, expect = 200) {
   const streamed = body.match(/id="__next-page-redirect"[^>]*url=([^"]+)"/);
   const status = streamed ? 307 : res.status;
   const ok = status === expect && !marker && (!streamed || expect === 307);
-  if (!ok) failures++;
+  const warn = !ok && pending && !marker;
+  if (warn) warnings++;
+  else if (!ok) failures++;
   const location = streamed ? `${streamed[1]} (en streaming)` : res.headers.get("location");
   const extra = status >= 300 && status < 400 ? ` -> ${location}` : "";
-  console.log(`${ok ? "OK   " : "FALLA"} ${label.padEnd(14)} ${path.padEnd(28)} ${status}${extra}${marker ? ` (${marker})` : ""}`);
+  console.log(`${ok ? "OK   " : warn ? "AVISO" : "FALLA"} ${label.padEnd(14)} ${path.padEnd(28)} ${status}${extra}${marker ? ` (${marker})` : ""}`);
 }
 
 const pages = {
   empresa: ["/empresa/ofertas", "/empresa/ofertas/nueva", "/empresa/lotes", "/empresa/mapa", "/empresa/perfil", "/empresa/pago", "/impacto"],
   organizacion: ["/organizacion/ofertas", "/organizacion/rutas", "/organizacion/entregas", "/organizacion/lotes", "/organizacion/recicladores"],
-  reciclador1: ["/reciclador/rutas", "/reciclador/entrega", "/reciclador/puntos", "/reciclador/mapa"],
-  independiente: ["/reciclador/rutas", "/organizacion/ofertas", "/organizacion/rutas", "/organizacion/entregas", "/organizacion/lotes"],
+  reciclador1: ["/reciclador/rutas", "/reciclador/entrega", "/reciclador/mapa"],
+  independiente: ["/reciclador/rutas", "/reciclador/mapa"],
   avistador: ["/avistador/reportar", "/avistador/mis-reportes", "/avistador/mapa"],
 };
 
@@ -82,7 +87,16 @@ for (const [user, paths] of Object.entries(pages)) {
   }
 }
 // El reciclador miembro no puede entrar a paginas de organizacion.
-await check("reciclador1", "/organizacion/ofertas", await sessionCookies(`reciclador1@${domain}`), 307);
+const member = await sessionCookies(`reciclador1@${domain}`);
+await check("reciclador1", "/organizacion/ofertas", member, 307);
+// Cambios pendientes del frontend (migracion 0004): "Mi progreso" y el
+// reciclador individual sin paginas de organizacion.
+await check("reciclador1", "/reciclador/progreso", member, 200, true);
+const independent = await sessionCookies(`independiente@${domain}`);
+for (const path of ["/organizacion/ofertas", "/organizacion/rutas", "/organizacion/entregas", "/organizacion/lotes"]) {
+  await check("independiente", path, independent, 307, true);
+}
 
+if (warnings) console.log(`\n${warnings} aviso(s): faltan cambios de docs/CAMBIOS-FRONTEND.md en este despliegue`);
 console.log(failures ? `\n${failures} falla(s)` : "\nTodas las paginas respondieron bien");
 process.exit(failures ? 1 : 0);
