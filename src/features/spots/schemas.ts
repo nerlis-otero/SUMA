@@ -11,4 +11,10 @@ export const reportSpotSchema = z.object({
   photo: z.file().optional(),
 });
 
-export const becomeCollectorSchema = z.object({ org_id: z.uuid().optional() });
+export const becomeCollectorSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("individual") }),
+  z.object({
+    kind: z.literal("miembro"),
+    org_id: z.string().trim().pipe(z.uuid("El código de la organización no es válido")),
+  }),
+]);

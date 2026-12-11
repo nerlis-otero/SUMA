@@ -13,7 +13,7 @@ import { becomeCollectorAction } from "../actions";
 
 export function BecomeCollectorCard() {
   const [state, formAction, pending] = useActionState(becomeCollectorAction, initialActionResult);
-  const [kind, setKind] = useState<"individual" | "member">("individual");
+  const [kind, setKind] = useState<"individual" | "miembro">("individual");
 
   return (
     <Card>
@@ -30,17 +30,24 @@ export function BecomeCollectorCard() {
               <input
                 type="radio"
                 name="kind"
+                value="individual"
                 checked={kind === "individual"}
                 onChange={() => setKind("individual")}
               />
               Reciclador individual
             </label>
             <label className="flex items-center gap-2 text-sm">
-              <input type="radio" name="kind" checked={kind === "member"} onChange={() => setKind("member")} />
+              <input
+                type="radio"
+                name="kind"
+                value="miembro"
+                checked={kind === "miembro"}
+                onChange={() => setKind("miembro")}
+              />
               Miembro de una organización
             </label>
           </div>
-          {kind === "member" ? (
+          {kind === "miembro" ? (
             <div className="space-y-2">
               <Label htmlFor="org_id">Código de la organización</Label>
               <Input id="org_id" name="org_id" required placeholder="Pega el código que te dio la organización" />

@@ -50,7 +50,7 @@ export async function becomeCollectorAction(
   try {
     await requireRole("avistador");
     const values = parseForm(becomeCollectorSchema, formData);
-    await becomeCollector({ p_org: values.org_id });
+    await becomeCollector({ p_org: values.kind === "miembro" ? values.org_id : undefined });
     revalidatePath("/", "layout");
   } catch (error) {
     unstable_rethrow(error);
