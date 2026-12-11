@@ -587,6 +587,10 @@ export type Database = {
         Args: { p_shipment: string; p_received_kg?: number };
         Returns: undefined;
       };
+      get_batch_trace: {
+        Args: { p_code: string };
+        Returns: Json;
+      };
       my_org: {
         Args: never;
         Returns: string;
