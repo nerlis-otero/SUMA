@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { submitCollectionAction } from "@/features/collections/actions";
 import type { MaterialType } from "@/features/offers/queries";
 import { initialActionResult } from "@/lib/action-result";
+import { compressImage, formatFileSize } from "@/lib/compress-image";
 import { MATERIAL_CONDITION_LABELS } from "@/lib/format";
 
 type RouteOption = { id: string; label: string; materialTypeId: number };
@@ -33,6 +34,7 @@ export function CollectionForm({
   const [weight, setWeight] = useState("");
   const [condition, setCondition] = useState("");
   const [origin, setOrigin] = useState("");
+  const [photoInfo, setPhotoInfo] = useState<string | null>(null);
   const route = routes.find(({ id }) => id === routeId) ?? routes[0];
 
   // La revalidación puede quitar la última ruta asignada después del envío.
@@ -129,7 +131,27 @@ export function CollectionForm({
 
           <div className="space-y-2">
             <Label htmlFor="photo">Foto (opcional)</Label>
-            <Input id="photo" name="photo" type="file" accept="image/*" capture="environment" />
+            <Input
+              id="photo"
+              name="photo"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={async (event) => {
+                const input = event.currentTarget;
+                const file = input.files?.[0];
+                if (!file) return setPhotoInfo(null);
+                setPhotoInfo("Optimizando foto...");
+                const result = await compressImage(file);
+                if (result !== file) {
+                  const dt = new DataTransfer();
+                  dt.items.add(result);
+                  input.files = dt.files;
+                }
+                setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
+              }}
+            />
+            {photoInfo && <p className="text-sm text-muted-foreground">{photoInfo}</p>}
           </div>
 
           {state.error && (

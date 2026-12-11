@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPickerLazy } from "@/features/map";
 import { initialActionResult } from "@/lib/action-result";
+import { compressImage, formatFileSize } from "@/lib/compress-image";
 import type { MaterialType } from "@/features/offers/queries";
 
 import { reportSpotAction } from "../actions";
@@ -18,6 +19,7 @@ import { selectClass } from "./select-class";
 export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
   const [state, formAction, pending] = useActionState(reportSpotAction, initialActionResult);
   const [clientError, setClientError] = useState<string | null>(null);
+  const [photoInfo, setPhotoInfo] = useState<string | null>(null);
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     const data = new FormData(event.currentTarget);
@@ -66,7 +68,27 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="photo">Foto</Label>
-        <Input id="photo" name="photo" type="file" accept="image/*" capture="environment" />
+        <Input
+          id="photo"
+          name="photo"
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={async (event) => {
+            const input = event.currentTarget;
+            const file = input.files?.[0];
+            if (!file) return setPhotoInfo(null);
+            setPhotoInfo("Optimizando foto...");
+            const result = await compressImage(file);
+            if (result !== file) {
+              const dt = new DataTransfer();
+              dt.items.add(result);
+              input.files = dt.files;
+            }
+            setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
+          }}
+        />
+        {photoInfo ? <p className="text-sm text-muted-foreground">{photoInfo}</p> : null}
       </div>
       {error ? (
         <Alert variant="destructive">
