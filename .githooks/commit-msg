@@ -1,0 +1,6 @@
+#!/bin/sh
+# Quita atribuciones automaticas de IA del mensaje de commit.
+f="$1"
+grep -viE '^(co-authored-by:.*(claude|anthropic)|claude-session:|.*generated with .*claude)' "$f" > "$f.tmp" || true
+mv "$f.tmp" "$f"
+exit 0

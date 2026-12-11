@@ -1,0 +1,25 @@
+# dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# build
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# entorno
+.env*.local
+.env
+
+# ajustes locales del agente (no se versionan)
+.claude/
+
+# varios
+.DS_Store
+*.pem
+npm-debug.log*
+pnpm-debug.log*
+.vercel
