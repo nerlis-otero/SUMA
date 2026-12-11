@@ -2,7 +2,7 @@
 
 Las consultas se importan de `@/features/<dominio>/queries` y exportan sus tipos. Los errores de Supabase se propagan. Las acciones de `actions.ts` reciben `(prev: ActionResult, formData: FormData)` y devuelven `Promise<ActionResult>`. Para `useActionState`, importar `initialActionResult` y el tipo `ActionResult` de `@/lib/action-result`. Mostrar `error` al fallar y `message` al completar.
 
-En los formularios, `?` indica campo opcional. `photo` admite un archivo de imagen de hasta 5 MiB. El gestor es la organización o el reciclador individual. La RPC comprueba el permiso en la base de datos.
+En los formularios, `?` indica campo opcional. `photo` admite un archivo de imagen de hasta 4 MB (limite de Vercel: 4,5 MB por peticion). El gestor es la organización o el reciclador individual. La RPC comprueba el permiso en la base de datos.
 
 ## Ofertas (`offers`)
 

@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 
-export const MAX_EVIDENCE_BYTES = 5 * 1024 * 1024;
+export const MAX_EVIDENCE_BYTES = 4 * 1024 * 1024;
 
 const BUCKET = "evidence";
 
@@ -23,7 +23,7 @@ export async function uploadEvidence(
     throw new Error("El archivo debe ser una imagen");
   }
   if (file.size > MAX_EVIDENCE_BYTES) {
-    throw new Error("La imagen debe pesar menos de 5 MB");
+    throw new Error("La imagen debe pesar menos de 4 MB");
   }
 
   const supabase = await createClient();
