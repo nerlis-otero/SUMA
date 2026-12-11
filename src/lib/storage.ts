@@ -14,11 +14,12 @@ function extensionOf(file: File): string {
   return file.type.split("/")[1]?.replace(/[^a-z0-9]/gi, "") || "jpg";
 }
 
-/** Sube una imagen a `evidence/<userId>/<uuid>.<ext>` y devuelve su URL publica. */
+/** Sube una imagen a `evidence/<uuid>/<uuid>.<ext>` y devuelve su URL publica. */
 export async function uploadEvidence(
   file: File,
-  userId: string,
+  _userId?: string,
 ): Promise<string> {
+  void _userId;
   if (!file.type.startsWith("image/")) {
     throw new Error("El archivo debe ser una imagen");
   }
@@ -27,7 +28,8 @@ export async function uploadEvidence(
   }
 
   const supabase = await createClient();
-  const path = `${userId}/${crypto.randomUUID()}.${extensionOf(file)}`;
+  // Ruta opaca: la URL publica no debe revelar el id del usuario.
+  const path = `${crypto.randomUUID()}/${crypto.randomUUID()}.${extensionOf(file)}`;
 
   const { error } = await supabase.storage
     .from(BUCKET)
