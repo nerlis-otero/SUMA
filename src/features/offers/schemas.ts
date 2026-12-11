@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { todayInBogota } from "@/lib/format";
 import { Constants } from "@/types/database";
 
 export const materialId = z.coerce.number().int().positive();
@@ -11,5 +12,8 @@ export const createOfferSchema = z.object({
   quantity_kg: kilograms,
   price_per_kg: z.coerce.number().int().positive().max(2147483647),
   delivery_conditions: z.string().optional(),
-  expires_at: z.iso.date().optional(),
+  expires_at: z.iso.date().refine(
+    (date) => date >= todayInBogota(),
+    "El plazo no puede estar en el pasado",
+  ).optional(),
 });

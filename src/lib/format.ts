@@ -11,10 +11,21 @@ const kgFormatter = new Intl.NumberFormat("es-CO", {
 });
 
 const dateFormatter = new Intl.DateTimeFormat("es-CO", {
+  timeZone: "America/Bogota",
   day: "2-digit",
   month: "short",
   year: "numeric",
 });
+
+/** Fecha de hoy en Bogota como YYYY-MM-DD. */
+export function todayInBogota(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Bogota",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
 
 /** Pesos colombianos sin decimales. */
 export function formatCOP(n: number): string {

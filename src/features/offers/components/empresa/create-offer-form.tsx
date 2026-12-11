@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createOfferAction } from "@/features/offers/actions";
 import type { MaterialType } from "@/features/offers/queries";
 import { initialActionResult } from "@/lib/action-result";
-import { formatCOP, MATERIAL_CONDITION_LABELS } from "@/lib/format";
+import { formatCOP, MATERIAL_CONDITION_LABELS, todayInBogota } from "@/lib/format";
 
 const selectClass =
   "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30";
@@ -100,7 +100,7 @@ export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="expires_at">Plazo</Label>
-        <Input id="expires_at" name="expires_at" type="date" />
+        <Input id="expires_at" name="expires_at" type="date" min={todayInBogota()} />
       </div>
       {state.error ? (
         <Alert variant="destructive">
