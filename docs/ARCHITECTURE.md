@@ -1,0 +1,99 @@
+# Arquitectura
+
+## Vista general
+
+```
+                    Navegador (movil primero)
+   ┌─────────────────────────────────────────────────────────┐
+   │ Next.js App Router                                      │
+   │  Client Components: formularios (react-hook-form + zod),│
+   │  mapa (react-leaflet, solo cliente), QR (qrcode.react)  │
+   └───────────────┬─────────────────────────────────────────┘
+                   │ Server Actions / Route Handlers / RSC
+   ┌───────────────▼─────────────────────────────────────────┐
+   │ Servidor Next.js (Vercel)                               │
+   │  src/lib/supabase/server.ts  -> cliente con cookies      │
+   │  src/lib/rpc.ts              -> envoltorios tipados RPC  │
+   │  src/proxy.ts (Next 16)      -> refresca sesion (Sprint 1)│
+   └───────────────┬─────────────────────────────────────────┘
+                   │ PostgREST (supabase-js) con el JWT del usuario
+   ┌───────────────▼─────────────────────────────────────────┐
+   │ Supabase                                                │
+   │  Auth  -> trigger handle_new_user crea profiles          │
+   │  Postgres: tablas + RLS + funciones RPC (logica)         │
+   │  Storage: bucket "evidence" (fotos)                      │
+   │  Realtime: offers, collections, shipments, spots         │
+   └─────────────────────────────────────────────────────────┘
+```
+
+No hay backend aparte. La logica de negocio vive en Postgres:
+
+- **Lecturas** con `select` directo desde Server Components; RLS filtra por usuario.
+- **Altas simples** (`offers`, `spots`, `profiles`) con `insert`/`update` directo; RLS valida rol y propiedad.
+- **Transiciones de estado** solo por RPC (`accept_offer`, `assign_route`, `submit_collection`, `review_collection`, `ship_batch`, `confirm_receipt`, `become_collector`). Nunca con `update` desde la app.
+
+## Decisiones
+
+| Decision | Motivo |
+|---|---|
+| Logica en funciones SQL `security definer` | Una sola fuente de verdad para las reglas; la app no puede saltarse validaciones. Ahorra un backend en un hackathon de 24 h. |
+| RPC llamadas desde el servidor de Next | Las claves y la sesion viajan en cookies httpOnly; los formularios usan Server Actions y `revalidatePath`. |
+| Reciclador individual = organizacion de un miembro | Un unico flujo de rutas, entregas y lotes para ambos casos (`organizations.is_individual`). |
+| Route groups `(auth)` y `(app)` | Separan layouts (publico vs. con navegacion por rol) sin afectar las URLs. |
+| `src/features/<dominio>` | Codigo de dominio (componentes, acciones, esquemas zod, consultas) junto, para que cada worktree del Sprint 2 toque carpetas distintas. |
+| Mapa solo en cliente | Leaflet usa `window`; se carga con `next/dynamic` y `ssr: false`. Capas: satelital Esri World Imagery y OpenStreetMap. |
+| Tipos generados de Supabase | `src/types/database.ts` se regenera con `supabase gen types`; hoy es un placeholder con enums y firmas RPC escritas a mano. |
+| PWA, IA, chat y pagos reales fuera del MVP | Alcance de 24 h. La pantalla de pago es una maqueta. |
+
+## Estructura
+
+```
+src/
+  app/
+    (auth)/login, registro           paginas publicas
+    (app)/empresa|organizacion|reciclador|avistador/...   paneles por rol
+    lote/[code]/                     trazabilidad del lote (autenticado)
+    impacto/                         tablero de impacto
+  features/<dominio>/                components/, actions.ts, schemas.ts, queries.ts (desde Sprint 1)
+  components/ui/                     componentes shadcn (generados, no editar a mano salvo ajustes)
+  components/layout/                 shell, navegacion por rol, cabecera
+  lib/supabase/                      clientes browser, server y helper de middleware
+  lib/rpc.ts                         firmas tipadas de las RPC
+  lib/utils.ts                       `cn` de shadcn
+  types/database.ts                  tipos generados de Supabase
+supabase/migrations, seed.sql        esquema y semilla (fuente de verdad)
+```
+
+## Convenciones
+
+- **Idioma:** UI, rutas y documentacion en espanol; identificadores de codigo en ingles (coinciden con las tablas).
+- **TypeScript estricto**, sin `any`. Tipos de filas desde `Database`, no redefinidos a mano.
+- **Server first:** Server Components por defecto; `"use client"` solo para interactividad (formularios, mapa, QR).
+- **Mutaciones:** Server Actions en `features/<dominio>/actions.ts`, que validan con zod y llaman a `lib/rpc.ts` o a `insert`/`update` permitidos por RLS.
+- **Validacion:** el mismo esquema zod en el formulario (react-hook-form + `@hookform/resolvers/zod`) y en la Server Action.
+- **Errores de RPC:** los mensajes de `raise exception` ya estan en espanol; se muestran tal cual al usuario.
+- **Fotos:** subida al bucket `evidence` con ruta `<user_id>/<uuid>.<ext>`; se guarda la URL publica en `photo_url`.
+- **Estilos:** Tailwind + componentes shadcn; sin CSS a medida salvo `globals.css`.
+- **Commits:** Conventional Commits en espanol (ver `AGENTS.md`).
+
+## Observaciones del esquema
+
+El esquema no se modifico en el Sprint 0. Estos puntos quedan para decidir; ninguno bloquea el MVP.
+
+1. **Trazabilidad del lote limitada por RLS.** `lote/[code]` se pensó para cualquier usuario autenticado, pero `shipments_read` solo deja leer a la organizacion que envia y a la empresa duena de la oferta. Un reciclador o avistador vera la pagina vacia. Opciones: una vista o RPC publica de trazabilidad, o limitar la pagina a esos dos roles.
+2. **Vistas sin `security_invoker`.** `leaderboard` e `impact_stats` se ejecutan con permisos del dueño y saltan la RLS. Para `impact_stats` es lo deseado (agregados). `leaderboard` expone nombre y puntos de todos los recicladores; parece intencional, pero conviene confirmarlo.
+3. **`submit_collection` no valida contra la oferta.** No comprueba que `p_material` y `p_condition` coincidan con los de la oferta ni limita el peso. Una entrega de otro material cuenta para completar la oferta en `ship_batch`.
+4. **Pertenencia a organizaciones sin control.** `become_collector(p_org)` y el registro con `org_id` en `user_metadata` aceptan cualquier organizacion. Cualquiera puede unirse a cualquier organizacion. Para la demo basta; en produccion haria falta invitacion o aprobacion.
+5. **Datos personales visibles.** `profiles_read` permite a cualquier autenticado leer `phone` y `company_name` de todos los perfiles.
+6. **Vencimiento pasivo.** `expires_at` solo se revisa al aceptar. Una oferta vencida sigue en `pendiente` y no hay estado `vencida`; la UI debe filtrarla.
+7. **`impact_stats.collectors`** cuenta perfiles con rol `reciclador` y `organizacion`, no solo recicladores.
+8. **Esquema no idempotente.** Tipos, politicas de Storage y el bucket fallan si se vuelve a ejecutar sin reiniciar (procedimiento en `supabase/README.md`).
+9. **Entregas sin ruta.** `collections.route_id` es opcional, pero la unica via de alta (`submit_collection`) siempre exige una ruta. Un reciclador individual debe asignarse una ruta a si mismo antes de entregar (`can_manage_org()` lo permite porque `is_individual`).
+10. **Lote sin rechazo.** `shipment_status` solo tiene `enviado` y `recibido`; `confirm_receipt` acepta `received_kg` menor que `total_kg` sin otro efecto.
+11. **Bucket `evidence` publico** y con subida para cualquier autenticado, sin limite de ruta por usuario.
+12. **El lote no cierra la oferta.** `ship_batch` deja la oferta en `en_proceso` hasta `confirm_receipt`. Mientras tanto se pueden asignar rutas y aprobar entregas nuevas que no entran al lote. La UI debe ocultar esas acciones cuando ya hay un lote.
+13. **El reciclador individual aprueba sus propias entregas.** `can_manage_org()` es verdadero para el y `review_collection` solo exige que la entrega sea de su organizacion. Puede sumarse puntos sin control externo.
+14. **El reportante cambia el estado del foco.** `spots_update_own` solo valida `reporter_id`, asi que el autor puede poner `status` en cualquier valor.
+15. **Rol autoasignado en el registro.** `handle_new_user` toma `role` de `user_metadata`; cualquiera puede registrarse como empresa u organizacion.
+16. **`impact_stats.cop_paid`** suma `offers.total_value` (kg pedidos por precio), no lo recibido (`received_kg`).
+17. **Vistas posiblemente legibles por `anon`.** El esquema solo otorga permisos a `authenticated`, pero Supabase aplica privilegios por defecto que dan `select` a `anon` sobre objetos nuevos de `public`. Las tablas quedan protegidas porque sus politicas son `to authenticated`. Las vistas `leaderboard` e `impact_stats`, que saltan la RLS, podrian leerse con la anon key sin sesion. Hay que comprobarlo en el proyecto real en el Sprint 1.
