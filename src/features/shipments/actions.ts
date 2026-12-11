@@ -23,6 +23,8 @@ export async function shipBatchAction(
     revalidatePath("/organizacion/ofertas");
     revalidatePath("/organizacion/rutas");
     revalidatePath("/organizacion/entregas");
+    revalidatePath("/reciclador/rutas");
+    revalidatePath("/reciclador/entrega");
     revalidatePath("/lote/[code]", "page");
     const db = await createClient();
     const { data } = await db.from("shipments").select("code").eq("id", id).single().throwOnError();
@@ -46,6 +48,8 @@ export async function confirmReceiptAction(
     revalidatePath("/empresa/ofertas");
     revalidatePath("/organizacion/ofertas");
     revalidatePath("/empresa/pago");
+    revalidatePath("/reciclador/rutas");
+    revalidatePath("/reciclador/entrega");
     revalidatePath("/impacto");
     revalidatePath("/lote/[code]", "page");
     return { ok: true, message: "Recepción confirmada" };

@@ -76,7 +76,7 @@ export default async function Page() {
                         </div>
                       )}
                     </dl>
-                    {status === "asignada" && (
+                    {status === "asignada" && offer.status === "en_proceso" && !offer.shipment && (
                       <Link
                         href={{ pathname: "/reciclador/entrega", query: { route: id } }}
                         className={buttonVariants({ className: "mt-auto self-start" })}

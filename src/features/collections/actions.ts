@@ -6,6 +6,7 @@ import { parseForm, toActionError, type ActionResult } from "@/lib/action-result
 import { requireProfile, requireRole } from "@/features/auth/queries";
 import { reviewCollection, submitCollection } from "@/lib/rpc";
 import { uploadEvidence } from "@/lib/storage";
+import { createClient } from "@/lib/supabase/server";
 import { reviewCollectionSchema, submitCollectionSchema } from "./schemas";
 
 export async function submitCollectionAction(
@@ -15,6 +16,14 @@ export async function submitCollectionAction(
   try {
     const profile = await requireRole("reciclador");
     const values = parseForm(submitCollectionSchema, formData);
+    const db = await createClient();
+    const { data: route } = await db.from("routes").select("offer_id").eq("id", values.route_id)
+      .maybeSingle().throwOnError();
+    if (route) {
+      const { data: shipment } = await db.from("shipments").select("id").eq("offer_id", route.offer_id)
+        .maybeSingle().throwOnError();
+      if (shipment) throw new Error("La oferta ya tiene un lote enviado");
+    }
     const photoUrl = values.photo ? await uploadEvidence(values.photo, profile.id) : undefined;
     await submitCollection({
       p_route: values.route_id,
@@ -55,6 +64,7 @@ export async function reviewCollectionAction(
     revalidatePath("/organizacion/entregas");
     revalidatePath("/organizacion/lotes");
     revalidatePath("/organizacion/recicladores");
+    revalidatePath("/reciclador/rutas");
     revalidatePath("/reciclador/entrega");
     revalidatePath("/reciclador/puntos");
     revalidatePath("/impacto");

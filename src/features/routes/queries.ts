@@ -12,11 +12,11 @@ export function canManageOrg(profile: Profile): boolean {
 export type Collector = Pick<Profile, "id" | "full_name" | "subrole">;
 export type Route = Tables<"routes"> & {
   collector: Collector;
-  offer: Tables<"offers"> & { material: Material };
+  offer: Tables<"offers"> & { material: Material; shipment: { id: string } | null };
   spot: Tables<"spots"> | null;
 };
 
-const fields = "*, collector:profiles(id,full_name,subrole), offer:offers(*,material:material_types(category,presentation)), spot:spots(*)";
+const fields = "*, collector:profiles(id,full_name,subrole), offer:offers(*,material:material_types(category,presentation),shipment:shipments(id)), spot:spots(*)";
 
 export async function listOrgRoutes(): Promise<Route[]> {
   const { org_id } = await requireProfile();
@@ -31,6 +31,13 @@ export async function listMyRoutes(): Promise<Route[]> {
   const db = await createClient();
   return (await db.from("routes").select(fields).eq("collector_id", profile.id)
     .order("created_at", { ascending: false }).throwOnError()).data;
+}
+
+/** Rutas asignadas a las que aun se puede entregar: oferta en proceso y sin lote. */
+export async function listDeliverableRoutes(): Promise<Route[]> {
+  return (await listMyRoutes()).filter(
+    ({ status, offer }) => status === "asignada" && offer.status === "en_proceso" && !offer.shipment,
+  );
 }
 
 export async function listOrgCollectors(): Promise<Collector[]> {

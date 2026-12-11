@@ -22,7 +22,7 @@ En los formularios, `?` indica campo opcional. `photo` admite un archivo de imag
 
 ## Rutas (`routes`)
 
-`Route` incluye la fila de `routes`, `collector`, `offer` con `material` y `spot` completo o null. `Collector` contiene `id`, `full_name` y `subrole`. El helper puro `canManageOrg` comprueba `org_id` y el rol organización o reciclador individual.
+`Route` incluye la fila de `routes`, `collector`, `offer` con `material`, `shipment` (lote o null) y `spot` completo o null. `Collector` contiene `id`, `full_name` y `subrole`. El helper puro `canManageOrg` comprueba `org_id` y el rol organización o reciclador individual.
 
 - `listOrgRoutes(): Promise<Route[]>`
 - `listMyRoutes(): Promise<Route[]>`
@@ -69,7 +69,7 @@ En los formularios, `?` indica campo opcional. `photo` admite un archivo de imag
 | Acción | Campos de FormData | Rol | Páginas revalidadas |
 |---|---|---|---|
 | `reportSpotAction` | `title`, `description?`, `lat`, `lng`, `material_type_id?`, `est_kg?`, `photo?` | Avistador o reciclador | `/empresa/mapa`, `/reciclador/mapa`, `/avistador/mapa`, `/avistador/mis-reportes`, `/organizacion/rutas` |
-| `becomeCollectorAction` | `org_id?` | Avistador | Layout raíz `/` |
+| `becomeCollectorAction` | `kind` (`individual` o `miembro`), `org_id` (uuid, solo si `miembro`) | Avistador | Layout raíz `/` |
 
 ## Puntos e impacto (`rewards`)
 

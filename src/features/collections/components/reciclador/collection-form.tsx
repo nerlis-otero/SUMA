@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,8 @@ import { MATERIAL_CONDITION_LABELS } from "@/lib/format";
 
 type RouteOption = { id: string; label: string; materialTypeId: number };
 
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
+
 const selectClassName =
   "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
@@ -29,16 +31,20 @@ export function CollectionForm({
   materialTypes: MaterialType[];
 }) {
   const [state, formAction, pending] = useActionState(submitCollectionAction, initialActionResult);
-  const [routeId, setRouteId] = useState(requestedRouteId);
+  const requestedMissing = requestedRouteId != null && !routes.some(({ id }) => id === requestedRouteId);
+  const [routeId, setRouteId] = useState(requestedMissing ? "" : (requestedRouteId ?? routes[0]?.id ?? ""));
   const [materialOverride, setMaterialOverride] = useState<string>();
   const [weight, setWeight] = useState("");
   const [condition, setCondition] = useState("");
   const [origin, setOrigin] = useState("");
   const [photoInfo, setPhotoInfo] = useState<string | null>(null);
-  const route = routes.find(({ id }) => id === routeId) ?? routes[0];
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [compressing, setCompressing] = useState(false);
+  const photoSeq = useRef(0);
+  const route = routes.find(({ id }) => id === routeId);
 
   // La revalidación puede quitar la última ruta asignada después del envío.
-  if (state.ok || !route) {
+  if (state.ok || routes.length === 0) {
     return (
       <Alert>
         <AlertDescription>
@@ -52,20 +58,34 @@ export function CollectionForm({
   return (
     <Card>
       <CardContent>
-        <form action={formAction} className="space-y-4">
+        <form
+          action={formAction}
+          className="space-y-4"
+          onSubmit={(event) => {
+            if (compressing || photoError) event.preventDefault();
+          }}
+        >
+          {requestedMissing && (
+            <Alert>
+              <AlertDescription>
+                La ruta solicitada ya no está disponible para entregar. Elige una ruta de la lista.
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="space-y-2">
             <Label htmlFor="route_id">Ruta</Label>
             <select
               id="route_id"
               name="route_id"
               className={selectClassName}
-              value={route.id}
+              value={routeId}
               onChange={(event) => {
                 setRouteId(event.target.value);
                 setMaterialOverride(undefined);
               }}
               required
             >
+              <option value="" disabled>Elige una ruta</option>
               {routes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
           </div>
@@ -91,10 +111,11 @@ export function CollectionForm({
               id="material_type_id"
               name="material_type_id"
               className={selectClassName}
-              value={materialOverride ?? String(route.materialTypeId)}
+              value={materialOverride ?? (route ? String(route.materialTypeId) : "")}
               onChange={(event) => setMaterialOverride(event.target.value)}
               required
             >
+              <option value="" disabled>Selecciona el material</option>
               {materialTypes.map(({ id, category, presentation }) => (
                 <option key={id} value={id}>{category} · {presentation}</option>
               ))}
@@ -139,19 +160,33 @@ export function CollectionForm({
               capture="environment"
               onChange={async (event) => {
                 const input = event.currentTarget;
+                const seq = ++photoSeq.current;
                 const file = input.files?.[0];
-                if (!file) return setPhotoInfo(null);
+                setPhotoError(null);
+                if (!file) {
+                  setCompressing(false);
+                  return setPhotoInfo(null);
+                }
+                setCompressing(true);
                 setPhotoInfo("Optimizando foto...");
                 const result = await compressImage(file);
+                if (seq !== photoSeq.current) return;
+                setCompressing(false);
                 if (result !== file) {
                   const dt = new DataTransfer();
                   dt.items.add(result);
                   input.files = dt.files;
                 }
+                if (result.size > MAX_PHOTO_BYTES) {
+                  setPhotoInfo(null);
+                  setPhotoError("La foto pesa más de 4 MB. Elige una más liviana.");
+                  return;
+                }
                 setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
               }}
             />
             {photoInfo && <p className="text-sm text-muted-foreground">{photoInfo}</p>}
+            {photoError && <p className="text-sm text-destructive">{photoError}</p>}
           </div>
 
           {state.error && (
@@ -160,7 +195,7 @@ export function CollectionForm({
             </Alert>
           )}
 
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending || compressing || photoError != null}>
             {pending ? "Enviando…" : "Enviar entrega"}
           </Button>
         </form>

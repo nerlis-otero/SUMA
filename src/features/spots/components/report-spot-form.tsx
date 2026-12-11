@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,12 +16,21 @@ import type { MaterialType } from "@/features/offers/queries";
 import { reportSpotAction } from "../actions";
 import { selectClass } from "./select-class";
 
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
+
 export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
   const [state, formAction, pending] = useActionState(reportSpotAction, initialActionResult);
   const [clientError, setClientError] = useState<string | null>(null);
   const [photoInfo, setPhotoInfo] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [compressing, setCompressing] = useState(false);
+  const photoSeq = useRef(0);
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    if (compressing || photoError) {
+      event.preventDefault();
+      return;
+    }
     const data = new FormData(event.currentTarget);
     const lat = String(data.get("lat") ?? "");
     const lng = String(data.get("lng") ?? "");
@@ -33,7 +42,7 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
     setClientError(null);
   }
 
-  const error = clientError ?? state.error;
+  const error = clientError ?? photoError ?? state.error;
 
   return (
     <form action={formAction} onSubmit={onSubmit} className="space-y-4">
@@ -76,14 +85,27 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
           capture="environment"
           onChange={async (event) => {
             const input = event.currentTarget;
+            const seq = ++photoSeq.current;
             const file = input.files?.[0];
-            if (!file) return setPhotoInfo(null);
+            setPhotoError(null);
+            if (!file) {
+              setCompressing(false);
+              return setPhotoInfo(null);
+            }
+            setCompressing(true);
             setPhotoInfo("Optimizando foto...");
             const result = await compressImage(file);
+            if (seq !== photoSeq.current) return;
+            setCompressing(false);
             if (result !== file) {
               const dt = new DataTransfer();
               dt.items.add(result);
               input.files = dt.files;
+            }
+            if (result.size > MAX_PHOTO_BYTES) {
+              setPhotoInfo(null);
+              setPhotoError("La foto pesa más de 4 MB. Elige una más liviana.");
+              return;
             }
             setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
           }}
@@ -105,7 +127,7 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
           </AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || compressing || photoError != null}>
         {pending ? "Enviando…" : "Reportar foco"}
       </Button>
     </form>
