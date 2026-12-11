@@ -3,10 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import type { Database } from "@/types/database";
 
-/**
- * Refresca la sesion de Supabase y devuelve la respuesta con las cookies
- * actualizadas. Sin redirecciones por rol (eso llega en el Sprint 1).
- */
+/** Refresca la sesión y devuelve el usuario y la respuesta con las cookies actualizadas. */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -37,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   );
 
   // No ejecutar logica entre createServerClient y getUser(): refresca el token.
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  return supabaseResponse;
+  return { response: supabaseResponse, user };
 }
