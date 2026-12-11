@@ -7,11 +7,11 @@ Conecta a quienes recuperan plastico de playas, canales y zonas turisticas con l
 
 1. Una **empresa** transformadora publica una oferta: material, estado, kg, precio por kg, plazo y condiciones de entrega.
 2. Una **organizacion recicladora** la acepta y asigna rutas a sus **recicladores**.
-3. Cada reciclador entrega un formulario con peso, tipo, estado, origen y foto. La organizacion lo aprueba y el reciclador suma puntos.
+3. Cada reciclador entrega un formulario con peso, tipo, estado, origen y foto. La organizacion lo aprueba y el reciclador ve su progreso.
 4. Cuando los kg aprobados completan la oferta, la organizacion envia el lote con un codigo QR.
 5. La empresa confirma la recepcion y la oferta queda completada.
 
-Los **avistadores** (personas o comercios) reportan focos de residuos con foto y ubicacion, y pueden pasar a ser recicladores.
+Los **avistadores** (personas o comercios) reportan focos de residuos con foto y ubicacion, y pueden pasar a ser recicladores. Un reciclador se une a una organizacion con su codigo de invitacion; el reciclador independiente reporta focos pero no acepta ofertas.
 
 ## Stack
 
@@ -50,6 +50,7 @@ La base de datos se crea siguiendo `supabase/README.md`.
 - `docs/SPRINTS.md`: plan de trabajo por sprints.
 - `docs/API.md`: contrato de la capa de dominio (consultas y acciones).
 - `docs/DEMO.md`: usuarios de demo y guion de presentacion.
+- `docs/CAMBIOS-FRONTEND.md`: cambios pendientes en `src/` para la migracion 0004.
 - `AGENTS.md`: reglas del proyecto para agentes de codigo.
 
 ## Estado
@@ -57,3 +58,5 @@ La base de datos se crea siguiendo `supabase/README.md`.
 MVP funcional y desplegado. Los cuatro roles recorren el flujo central completo: oferta, aceptacion, ruta, entrega con foto, aprobacion con puntos, lote con QR, trazabilidad publica sin sesion y confirmacion de recepcion. Incluye mapa satelital de focos, tablero de impacto y maqueta de pago.
 
 Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.
+
+Pendiente: la migracion `0004_invitaciones_y_roles.sql` (codigos de invitacion, reciclador independiente sin gestion, "Mi progreso") se ejecuta junto con los cambios de frontend de `docs/CAMBIOS-FRONTEND.md`.

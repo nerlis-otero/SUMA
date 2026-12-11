@@ -172,6 +172,19 @@ Propósito: agrupa recicladores. Un reciclador individual es una organización d
 - Lectura: cualquier autenticado (`organizations_read`, `using (true)`).
 - Escritura: ninguna directa; se crea en `handle_new_user` y `become_collector`.
 
+### `organization_invites` (0004)
+
+Propósito: código de invitación secreto de cada organización no individual.
+
+| Columna | Tipo | Null | Default / restricción |
+|---|---|---|---|
+| `org_id` | uuid | no | PK, FK `organizations(id)` `on delete cascade` |
+| `code` | text | no | UNIQUE, CHECK formato `RYG-XXXX-XXXX` (alfabeto `23456789ABCDEFGHJKMNPQRSTUVWXYZ`) |
+| `created_at` | timestamptz | no | `now()` |
+
+- Lectura (`organization_invites_read_own`): solo la cuenta de la organización (`org_id = my_org() and my_role() = 'organizacion'`). Los miembros no lo ven. Sin acceso para `anon`.
+- Escritura: ninguna desde el cliente. El trigger `organizations_issue_invite` crea el código al insertar una organización no individual; `regenerate_invite_code()` lo reemplaza.
+
 ### `profiles`
 
 Propósito: datos de cada usuario (1:1 con `auth.users`). Se crea automáticamente por trigger.
@@ -188,7 +201,7 @@ Propósito: datos de cada usuario (1:1 con `auth.users`). Se crea automáticamen
 | `created_at` | timestamptz | no | `now()` |
 
 - Lectura: cualquier autenticado (`profiles_read`); incluye `phone`.
-- Escritura: `insert` sin política (denegado; lo hace el trigger). `update` solo del propio perfil (`profiles_update_own`): `using id = auth.uid()` y `with check id = auth.uid() and role = my_role() and org_id is not distinct from my_org()`, es decir, no puede cambiar `role` ni `org_id` (sí `subrole`, nombre, empresa, teléfono). El cambio de rol solo ocurre por `become_collector`.
+- Escritura: `insert` sin política (denegado; lo hace el trigger). `update` solo del propio perfil (`profiles_update_own`): `using id = auth.uid()` y `with check id = auth.uid() and role = my_role() and org_id is not distinct from my_org()`, es decir, no puede cambiar `role` ni `org_id` (sí `subrole`, nombre, empresa, teléfono). El cambio de rol solo ocurre por `become_collector` y `join_organization`.
 
 ### `material_types`
 
@@ -226,7 +239,7 @@ Propósito: focos de residuos reportados por avistadores/comercios (y reciclador
 - Índice: `spots(status)`.
 - Lectura: cualquier autenticado.
 - Insert: `reporter_id = auth.uid()` y `my_role() in ('avistador','reciclador')`.
-- Update: solo el reportante (`reporter_id = auth.uid()` antes y después). Sin restricción de columnas: puede editar `status`.
+- Update: solo el reportante (`reporter_id = auth.uid()` antes y después). Desde 0004, solo las columnas `title`, `description`, `lat`, `lng`, `photo_url`, `material_type_id` y `est_kg` (grant por columna); `status` no.
 - `status` también cambia por `assign_route` y `submit_collection`.
 
 ### `offers`
@@ -353,7 +366,7 @@ Propósito: libro de puntos de los recicladores.
 
 ## Funciones
 
-Todas `security definer` con `search_path = public`, ejecutables por `authenticated`.
+Todas `security definer` con `search_path = public`, ejecutables por `authenticated`. Excepciones de 0004: `generate_invite_code`, `issue_invite_code` y `org_for_invite` son internas (sin `execute` para clientes) e `invite_code_is_valid` también la puede llamar `anon`.
 
 ### Auxiliares
 
@@ -361,7 +374,7 @@ Todas `security definer` con `search_path = public`, ejecutables por `authentica
 |---|---|---|
 | `my_role()` | `user_role` | Rol del perfil de `auth.uid()` |
 | `my_org()` | uuid | `org_id` del perfil de `auth.uid()` |
-| `can_manage_org()` | boolean | Verdadero si el perfil tiene `org_id` y (`role = 'organizacion'` **o** su organización es `is_individual`). Un `miembro` de una organización no individual da falso; un `miembro` que se une a una organización individual (vía registro con `org_id` o `become_collector(p_org)`) da verdadero |
+| `can_manage_org()` | boolean | Desde 0004: verdadero solo si el perfil tiene `org_id` y `role = 'organizacion'`. Antes también lo era para el reciclador individual |
 
 ### Trigger `handle_new_user` (`on_auth_user_created`, after insert en `auth.users`)
 
@@ -377,7 +390,8 @@ options: {
     full_name?: string,      // default ''
     company_name?: string,
     phone?: string,
-    org_id?: string          // uuid; solo para reciclador 'miembro'
+    invite_code?: string     // RYG-XXXX-XXXX; obligatorio para reciclador 'miembro' (0004)
+    // org_id ya no se acepta: si llega, el registro falla
   }
 }
 ```
@@ -385,7 +399,7 @@ options: {
 | `role` | Efecto |
 |---|---|
 | `organizacion` | Crea `organizations(name)` con `company_name`, o si vacío `full_name`, o `'Organizacion'`; `org_id` = esa organización; `subrole` queda `null` salvo que se envíe (se conserva el valor enviado) |
-| `reciclador` | Si `subrole` falta o es `individual`: crea organización `is_individual = true` (nombre = `full_name` o `'Reciclador'`), `subrole = 'individual'`. En otro caso: `subrole = 'miembro'` y `org_id` = `org_id` del metadata (puede quedar `null`) |
+| `reciclador` | Si `subrole` falta o es `individual`: crea organización `is_individual = true` (nombre = `full_name` o `'Reciclador'`), `subrole = 'individual'`. En otro caso: `subrole = 'miembro'` y `org_id` = organización del `invite_code`. Si el código no existe, o si llega `org_id`, el registro falla (0004) |
 | `avistador` | `subrole = coalesce(subrole, 'persona')` |
 | `empresa` | `subrole = null`, sin organización |
 
@@ -395,9 +409,14 @@ Un `role` fuera del enum hace fallar el cast y por tanto el registro.
 
 | Función | Resumen |
 |---|---|
-| `become_collector(p_org uuid default null)` | Solo un `avistador` puede llamarla. Sin `p_org`: crea organización individual y pasa a `reciclador/individual`. Con `p_org`: pasa a `reciclador/miembro` de esa organización |
+| `become_collector(p_org uuid default null)` | Solo un `avistador` puede llamarla. Sin `p_org`: crea organización individual y pasa a `reciclador/individual`. Con `p_org`: falla con `'Usa el codigo de invitacion de la organizacion'` (0004) |
+| `join_organization(p_code)` → uuid | Avistador o reciclador individual: pasa a `reciclador/miembro` de la organización del código (0004) |
+| `my_invite_code()` → text | Organización: su código de invitación (0004) |
+| `regenerate_invite_code()` → text | Organización: código nuevo; el anterior deja de servir (0004) |
+| `invite_code_is_valid(p_code)` → boolean | Público (`anon` incluido): si el código existe (0004) |
+| `my_progress()` → jsonb | Reciclador: rutas, entregas, kg, focos, ofertas y lotes propios (0004) |
 | `accept_offer(p_offer)` | Oferta `pendiente` y no vencida → `en_proceso` |
-| `assign_route(p_offer, p_collector, p_spot, p_notes)` → uuid | Crea la ruta |
+| `assign_route(p_offer, p_collector, p_spot, p_notes)` → uuid | Crea la ruta; desde 0004 el foco debe estar `reportado` |
 | `submit_collection(p_route, p_weight, p_material, p_condition, p_origin, p_photo)` → uuid | Crea la entrega y completa la ruta |
 | `review_collection(p_collection, p_approve)` | Aprueba/rechaza; si aprueba, suma puntos |
 | `ship_batch(p_offer)` → uuid | Crea lote + items |
@@ -433,10 +452,10 @@ El seed no es idempotente (sin `on conflict`): correrlo dos veces viola `unique 
 
 ## Inconsistencias y riesgos observados en el esquema
 
-1. **Cambio de estado de `spots` sin protección**: `spots_update_own` permite al reportante poner cualquier `status` (el encabezado dice que las transiciones van por RPC).
-2. **Unión libre a organizaciones**: `handle_new_user` (`org_id` del metadata) y `become_collector(p_org)` aceptan cualquier `org_id` sin invitación ni aprobación; solo un uuid inexistente falla (por FK).
+1. **Cambio de estado de `spots` sin protección**: `spots_update_own` permite al reportante poner cualquier `status` (el encabezado dice que las transiciones van por RPC). Resuelto en 0004 con un grant de `update` por columna.
+2. **Unión libre a organizaciones**: `handle_new_user` (`org_id` del metadata) y `become_collector(p_org)` aceptan cualquier `org_id` sin invitación ni aprobación; solo un uuid inexistente falla (por FK). Resuelto en 0004 con códigos de invitación.
 3. **Rol autoasignado en el registro**: `role` viene del metadata del cliente, así que cualquiera puede registrarse como `empresa` u `organizacion`.
-4. **Autoaprobación**: `can_manage_org()` es verdadero para el reciclador individual, que puede aprobar sus propias entregas y ganar puntos.
+4. **Autoaprobación**: `can_manage_org()` es verdadero para el reciclador individual, que puede aprobar sus propias entregas y ganar puntos. Resuelto en 0004: el individual no gestiona.
 5. **Vistas con y sin `security_invoker`**: `leaderboard` e `impact_stats` ignoran el RLS (probablemente intencional; exponen puntos y nombres a todo autenticado), mientras `offer_progress` sí lo aplica y devuelve 0 a quien no ve las entregas.
 6. **Privacidad**: `profiles_read` expone `phone` y `company_name` de todos a cualquier autenticado.
 7. **Acceso de `anon` por verificar**: no hay grants explícitos a `anon`, pero los privilegios por defecto de Supabase podrían permitirle leer `leaderboard` e `impact_stats`, que ignoran el RLS. Comprobarlo en la instancia.

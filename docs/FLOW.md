@@ -1,13 +1,21 @@
 # Flujo y máquinas de estados — "Reciclo y gano"
 
-Fuente de verdad: `supabase/migrations/0001_schema.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
+Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
 
 Convenciones:
 
 - **RPC** = función `security definer` invocada con `supabase.rpc(...)`. Las tablas `routes`, `collections`, `shipments`, `shipment_items` y `rewards_ledger` **no tienen políticas ni grants de `insert`/`update`**: solo se modifican por RPC.
 - **`update` por RLS** = el cliente hace `update` directo; solo existe para `offers`, `spots` y `profiles`.
-- `can_manage_org()` es verdadero para el rol `organizacion` con `org_id`, **o** para un reciclador cuya organización es `is_individual` (ver `DATA_MODEL.md`).
+- `can_manage_org()` es verdadero solo para el rol `organizacion` con `org_id` (desde 0004; antes también para el reciclador individual).
 - `my_org()` es el `org_id` del perfil que llama.
+
+## Pertenencia a una organización (0004)
+
+- Cada organización no individual tiene un código de invitación secreto `RYG-XXXX-XXXX` (`organization_invites`). Solo su cuenta lo lee (`my_invite_code()`) y lo puede cambiar (`regenerate_invite_code()`, que invalida el anterior).
+- Un reciclador miembro se registra con `invite_code` en `options.data`. Si llega `org_id` o un código que no existe, el alta falla. La app valida antes con `invite_code_is_valid(p_code)`, que se puede llamar sin sesión.
+- Un avistador o un reciclador individual se une con `join_organization(p_code)` y pasa a reciclador `miembro`. Un miembro recibe `'Ya perteneces a una organizacion'`.
+- `become_collector()` sin argumento sigue creando al reciclador individual; con `p_org` lanza `'Usa el codigo de invitacion de la organizacion'`.
+- El reciclador individual reporta focos y ve el mapa, pero no acepta ofertas, no asigna rutas, no revisa entregas ni envía lotes.
 
 ## Flujo central (secuencia)
 
@@ -15,7 +23,7 @@ Convenciones:
 sequenceDiagram
     autonumber
     actor E as Empresa
-    actor O as Organización<br/>(o reciclador individual)
+    actor O as Organización
     actor R as Reciclador
     participant DB as Supabase (RPC + RLS)
 
@@ -57,7 +65,7 @@ stateDiagram-v2
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
 | — | `pendiente` | `insert` en `offers` (política `offers_insert`) | `empresa` | `company_id = auth.uid()`, `my_role() = 'empresa'`, `status = 'pendiente'`; `quantity_kg > 0`, `price_per_kg > 0` |
-| `pendiente` | `en_proceso` | RPC `accept_offer(p_offer)` | Organización / reciclador individual | `can_manage_org()`; la oferta está en `status = 'pendiente'` **y** `(expires_at is null or expires_at > now())`. Fija `accepted_by_org = my_org()`. Si no actualiza ninguna fila: `'La oferta no esta disponible'` |
+| `pendiente` | `en_proceso` | RPC `accept_offer(p_offer)` | Organización | `can_manage_org()`; la oferta está en `status = 'pendiente'` **y** `(expires_at is null or expires_at > now())`. Fija `accepted_by_org = my_org()`. Si no actualiza ninguna fila: `'La oferta no esta disponible'` |
 | `pendiente` | `cancelada` | `update` directo (política `offers_update_company`) | `empresa` dueña | `using`: `company_id = auth.uid() and status = 'pendiente'`; `with check`: `company_id = auth.uid() and status in ('pendiente','cancelada') and accepted_by_org is null` |
 | `en_proceso` | `completada` | RPC `confirm_receipt(p_shipment, p_received_kg)` (efecto lateral) | `empresa` dueña | Ver lote (sección 4). Se hace `update offers set status='completada'` sin comprobar el estado previo |
 
@@ -88,7 +96,7 @@ stateDiagram-v2
 
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
-| — | `asignada` | RPC `assign_route(p_offer, p_collector, p_spot, p_notes)` | Organización / reciclador individual | `can_manage_org()`; existe oferta con `id = p_offer and accepted_by_org = my_org() and status = 'en_proceso'`; existe perfil `id = p_collector and org_id = my_org() and role = 'reciclador'`. Si `p_spot` no es nulo: foco `reportado → asignado` (solo si estaba `reportado`) |
+| — | `asignada` | RPC `assign_route(p_offer, p_collector, p_spot, p_notes)` | Organización | `can_manage_org()`; existe oferta con `id = p_offer and accepted_by_org = my_org() and status = 'en_proceso'`; existe perfil `id = p_collector and org_id = my_org() and role = 'reciclador'`. Si `p_spot` no es nulo, el foco debe estar `reportado` (si no: `'El foco ya fue asignado o recogido'`) y pasa a `asignado` |
 | `asignada` | `completada` | RPC `submit_collection(...)` (efecto lateral) | Reciclador asignado | Ruta con `id = p_route and collector_id = auth.uid() and status = 'asignada'`; la oferta de la ruta sigue `en_proceso`. Si hay `spot_id`, el foco pasa a `recogido` |
 
 ### Huecos (ruta)
@@ -96,8 +104,8 @@ stateDiagram-v2
 - Una ruta admite **una sola** entrega en llamadas secuenciales: al enviarla queda `completada`. No hay `for update` ni `UNIQUE(route_id)`, así que dos envíos concurrentes de la misma ruta podrían crear dos entregas. Para más entregas hay que asignar otra ruta.
 - No hay cancelación, reasignación ni vencimiento de rutas.
 - Si la entrega se **rechaza**, la ruta permanece `completada` (no vuelve a `asignada`).
-- Un usuario con rol `organizacion` no puede ser `p_collector` (se exige `role = 'reciclador'`); el reciclador individual se asigna a sí mismo.
-- No se valida que el mismo foco no esté ya asignado a otra ruta.
+- Un usuario con rol `organizacion` no puede ser `p_collector` (se exige `role = 'reciclador'`); el reciclador individual ya no gestiona: trabaja en ofertas como miembro de una organización.
+- Desde 0004 un foco ya `asignado` o `recogido` no se puede asignar a otra ruta.
 
 ---
 
@@ -117,15 +125,15 @@ stateDiagram-v2
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
 | — | `pendiente` | RPC `submit_collection(p_route, p_weight, p_material, p_condition, p_origin, p_photo)` | Reciclador (`collector_id = auth.uid()`) | Ruta propia en `asignada`; oferta de la ruta en `en_proceso`; `weight_kg > 0` (CHECK). Hereda `offer_id`, `org_id`, `collector_id`, `spot_id` de la ruta |
-| `pendiente` | `aprobada` | RPC `review_collection(p_collection, true)` | Organización / reciclador individual | `can_manage_org()`; entrega con `org_id = my_org() and review = 'pendiente'` (bloqueada `for update`). Inserta en `rewards_ledger` `(weight_kg * points_per_kg)::int` puntos, `reason = 'Entrega aprobada'` (0 si el material no existe) |
-| `pendiente` | `rechazada` | RPC `review_collection(p_collection, false)` | Organización / reciclador individual | Mismas que arriba; sin puntos |
+| `pendiente` | `aprobada` | RPC `review_collection(p_collection, true)` | Organización | `can_manage_org()`; entrega con `org_id = my_org() and review = 'pendiente'` (bloqueada `for update`). Inserta en `rewards_ledger` `(weight_kg * points_per_kg)::int` puntos, `reason = 'Entrega aprobada'` (0 si el material no existe) |
+| `pendiente` | `rechazada` | RPC `review_collection(p_collection, false)` | Organización | Mismas que arriba; sin puntos |
 
 ### Huecos (entrega)
 
 - `aprobada` y `rechazada` son terminales: no se puede revertir ni corregir, y los puntos otorgados no tienen reverso.
 - `rechazada` no guarda motivo (no hay columna de comentario).
 - `submit_collection` no valida que `p_material` / `p_condition` coincidan con los de la oferta, ni limita el peso.
-- Un reciclador individual es su propia organización y puede aprobar sus propias entregas (`can_manage_org()` es verdadero para él).
+- Desde 0004 el reciclador individual no revisa entregas: `can_manage_org()` es falso para él.
 - El foco se marca `recogido` al enviar la entrega, aunque luego sea rechazada.
 - Las entregas aún `pendiente` al enviar el lote no entran al lote y quedan sin vincular.
 - Concurrencia: `ship_batch` suma el peso aprobado y luego inserta los ítems en dos consultas; con `READ COMMITTED`, una aprobación concurrente puede hacer que `total_kg` no coincida con la suma de `shipment_items`.
@@ -145,7 +153,7 @@ stateDiagram-v2
 
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
-| — | `enviado` | RPC `ship_batch(p_offer)` | Organización / reciclador individual | `can_manage_org()`; oferta con `id = p_offer and accepted_by_org = my_org() and status = 'en_proceso'` (bloqueada `for update`); no existe un lote para esa oferta; `sum(weight_kg)` de entregas `aprobada` de la oferta **>= `quantity_kg`** (si no: `'Faltan % kg aprobados...'`). Genera `code = 'LOTE-' + 8 hex en mayúscula`, `total_kg` = suma aprobada, y un `shipment_items` por cada entrega aprobada |
+| — | `enviado` | RPC `ship_batch(p_offer)` | Organización | `can_manage_org()`; oferta con `id = p_offer and accepted_by_org = my_org() and status = 'en_proceso'` (bloqueada `for update`); no existe un lote para esa oferta; `sum(weight_kg)` de entregas `aprobada` de la oferta **>= `quantity_kg`** (si no: `'Faltan % kg aprobados...'`). Genera `code = 'LOTE-' + 8 hex en mayúscula`, `total_kg` = suma aprobada, y un `shipment_items` por cada entrega aprobada |
 | `enviado` | `recibido` | RPC `confirm_receipt(p_shipment, p_received_kg)` | `empresa` dueña de la oferta | Lote con `sh.id = p_shipment and o.company_id = auth.uid() and sh.status = 'enviado'`. Fija `received_kg = coalesce(p_received_kg, total_kg)`, `received_at = now()` y la oferta pasa a `completada` |
 
 ### Huecos (lote)
@@ -175,13 +183,13 @@ stateDiagram-v2
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
 | — | `reportado` | `insert` en `spots` (política `spots_insert`) | `avistador` o `reciclador` | `reporter_id = auth.uid()`, `my_role() in ('avistador','reciclador')`; `lat`/`lng` obligatorios. El default es `reportado`, pero la política no restringe `status`: se puede insertar en cualquier estado |
-| `reportado` | `asignado` | RPC `assign_route` con `p_spot` | Organización / reciclador individual | `update spots set status='asignado' where id = p_spot and status = 'reportado'`; si el foco ya estaba `asignado` o `recogido` no cambia y la ruta se crea igual |
+| `reportado` | `asignado` | RPC `assign_route` con `p_spot` | Organización | `update spots set status='asignado' where id = p_spot and status = 'reportado'`; si el foco ya estaba `asignado` o `recogido`, la RPC falla y no crea la ruta |
 | `reportado` / `asignado` | `recogido` | RPC `submit_collection` (efecto lateral) | Reciclador asignado | La ruta tiene `spot_id`; se hace `update spots set status='recogido' where id = r.spot_id` sin filtrar el estado previo |
 | cualquiera | cualquiera | `update` directo (política `spots_update_own`) | Quien reportó | `reporter_id = auth.uid()` antes y después. **No restringe columnas ni valores de `status`** |
 
 ### Huecos (foco)
 
-- El reportante puede cambiar `status` a mano (incluso a `recogido` o de vuelta a `reportado`); el flujo por RPC no está protegido en ese punto.
+- Desde 0004 el reportante solo edita título, descripción, ubicación, foto, material y kg; `status` cambia solo por RPC.
 - No hay verificación/moderación del reporte ni vencimiento de focos.
 - Un foco no está ligado a una oferta hasta que se le asigna una ruta; `collections.spot_id` se copia de la ruta.
 - Solo `avistador` y `reciclador` pueden reportar; `empresa` y `organizacion` no (los reciclador individuales sí, por su rol).
@@ -193,5 +201,5 @@ stateDiagram-v2
 
 1. Nada se vence solo: sin jobs/triggers temporales; `expires_at` es solo un filtro en `accept_offer`.
 2. Estados terminales sin reverso (`cancelada`, `rechazada`, `recibido`, `completada`).
-3. Autoaprobación posible en el reciclador individual.
+3. Autoaprobación del reciclador individual: resuelta en 0004 (el individual no gestiona).
 4. Sin notificaciones en el esquema; la UI depende de Realtime sobre `offers`, `collections`, `shipments`, `spots` (no `routes` ni `rewards_ledger`).

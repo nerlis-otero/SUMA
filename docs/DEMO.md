@@ -18,7 +18,7 @@ Define estas variables en `.env.local` o en el entorno. Las variables del entorn
 node scripts/demo-datos.mjs
 ```
 
-Al terminar, el script imprime los correos, roles y contraseñas, además de los códigos de lote con sus rutas `/lote/<code>`. Si falta la URL o la clave pública, muestra la configuración necesaria y sale con código `2`. Puedes volver a ejecutarlo con los mismos correos después de un fallo. El script retoma los pasos pendientes de la carga y conserva el avance que ya hiciste en la app. Ejecuta una sola instancia a la vez para ese conjunto de cuentas.
+Al terminar, el script imprime los correos, roles y contraseñas, el código de invitación de la organización y los códigos de lote con sus rutas `/lote/<code>`. Los miembros nuevos se registran con ese código (migración 0004). Si falta la URL o la clave pública, muestra la configuración necesaria y sale con código `2`. Puedes volver a ejecutarlo con los mismos correos después de un fallo. El script retoma los pasos pendientes de la carga y conserva el avance que ya hiciste en la app. Ejecuta una sola instancia a la vez para ese conjunto de cuentas.
 
 ## Cuentas
 
@@ -28,7 +28,7 @@ Al terminar, el script imprime los correos, roles y contraseñas, además de los
 | Asociación Recicladores La Boquilla | Organización | `organizacion@reciclo.demo` | `+org` | `org.demo@<dominio>` |
 | Lina Martínez | Recicladora miembro | `reciclador1@reciclo.demo` | `+reciclador-1` | `reciclador-1.demo@<dominio>` |
 | Andrés Rojas | Reciclador miembro | `reciclador2@reciclo.demo` | `+reciclador-2` | `reciclador-2.demo@<dominio>` |
-| Camila Torres | Recicladora individual | `independiente@reciclo.demo` | `+individual` | `individual.demo@<dominio>` |
+| Camila Torres | Recicladora individual (reporta focos; no gestiona ofertas) | `independiente@reciclo.demo` | `+individual` | `individual.demo@<dominio>` |
 | María Pérez | Avistadora persona | `avistador@reciclo.demo` | `+persona` | `persona.demo@<dominio>` |
 | Hotel Brisa de Bocagrande | Avistador comercio | `hotel@reciclo.demo` | `+comercio` | `comercio.demo@<dominio>` |
 
@@ -45,6 +45,6 @@ Antes de empezar, abre sesiones separadas con el hotel, la empresa, la organizac
 | 0:55–1:20 | **Andrés** · `/reciclador/rutas`. Abre **Registrar entrega** desde la ruta de Bocagrande. Muestra los campos de peso, material, origen y foto. Guarda 25 kg de PET Cristal suelto, estado limpio, con origen `Playa de Bocagrande`. |
 | 1:20–1:55 | **Organización** · `/organizacion/entregas`. Aprueba los 35 kg de Lina de `Playa de Marbella` y los 25 kg de Andrés. Abre `/organizacion/lotes` y envía la oferta de 60 kg. El lote de 42 kg que ya está enviado sirve para mostrar el QR si se acaba el tiempo. |
 | 1:55–2:25 | **Visitante** · escanea el QR desde un móvil sin sesión. En `/lote/<code>`, muestra el material, los orígenes y el estado. **Empresa** · `/empresa/lotes`. Confirma la recepción del lote que acabas de escanear y vuelve a cargar su página pública para ver el cambio. El lote de 75 kg ya figura como recibido desde el inicio. |
-| 2:25–3:00 | **Empresa** · `/impacto`. Muestra los kg recuperados, las ofertas completadas, los focos limpiados y la clasificación de recicladores por puntos. |
+| 2:25–3:00 | **Empresa** · `/impacto`. Muestra los kg recuperados, las ofertas completadas y los focos limpiados. **Andrés** · `/reciclador/progreso` muestra su progreso: kg aprobados, rutas, entregas y lotes. |
 
 Para repetir el guion con las mismas cuentas después de completar el envío en vivo, muestra la entrega en el historial y usa el QR del lote de 60 kg ya recibido.
