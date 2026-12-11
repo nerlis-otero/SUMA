@@ -1,9 +1,15 @@
-// Formulario para publicar una oferta; insert directo en offers bajo RLS. RPC: ninguna.
+// Formulario para publicar una oferta de material. RPC: ninguna (insert bajo RLS).
 
-export default function Page() {
+import { CreateOfferForm } from "@/features/offers/components/empresa/create-offer-form";
+import { listMaterialTypes } from "@/features/offers/queries";
+
+export default async function Page() {
+  const materials = await listMaterialTypes();
+
   return (
-    <main>
-      <h1>Nueva oferta</h1>
+    <main className="max-w-xl space-y-4">
+      <h1 className="text-2xl font-semibold">Nueva oferta</h1>
+      <CreateOfferForm materials={materials} />
     </main>
   );
 }
