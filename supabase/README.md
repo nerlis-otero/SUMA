@@ -1,0 +1,54 @@
+# Base de datos (Supabase)
+
+| Archivo | Contenido |
+|---|---|
+| `migrations/0001_schema.sql` | Tipos, tablas, funciones RPC, vistas, RLS, permisos, bucket `evidence` y publicacion Realtime. |
+| `seed.sql` | Catalogo inicial de `material_types` (precios de referencia ACOPLASTICOS, mayo 2025). |
+
+Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambio va en una migracion nueva (`0002_...sql`).
+
+## Primera ejecucion (proyecto Supabase en la nube)
+
+1. Crea un proyecto en [supabase.com](https://supabase.com) y abre **SQL Editor**.
+2. Pega y ejecuta `migrations/0001_schema.sql` completo, **una sola vez**.
+3. Pega y ejecuta `seed.sql`.
+4. En **Project Settings > API** copia la URL y la `anon key` a `.env.local` (ver `.env.example` en la raiz).
+5. En **Authentication > Providers > Email** desactiva "Confirm email" durante el hackathon para registrar usuarios de prueba sin correo.
+
+## Reiniciar en desarrollo
+
+El esquema no es idempotente (los `create type`, `create policy` y el bucket fallan si ya existen). Para empezar de cero, en el SQL Editor:
+
+```sql
+drop schema public cascade;
+create schema public;
+grant usage on schema public to anon, authenticated, service_role;
+```
+
+Despues vuelve a ejecutar `0001_schema.sql` y `seed.sql`. Si las politicas de `storage.objects` (`evidence_read`, `evidence_upload`) ya existen, borralas antes:
+
+```sql
+drop policy if exists evidence_read on storage.objects;
+drop policy if exists evidence_upload on storage.objects;
+```
+
+Tambien hay que borrar los usuarios de **Authentication > Users**, porque sus perfiles se crearon con el trigger `on_auth_user_created`.
+
+## Con la CLI de Supabase (opcional)
+
+```bash
+pnpm dlx supabase login
+pnpm dlx supabase link --project-ref <project-ref>
+pnpm dlx supabase db push          # aplica migrations/
+psql "$DATABASE_URL" -f supabase/seed.sql
+```
+
+## Generar los tipos de TypeScript
+
+Despues de aplicar el esquema, regenera `src/types/database.ts`:
+
+```bash
+pnpm dlx supabase gen types typescript --project-id <project-ref> --schema public > src/types/database.ts
+```
+
+Repite este paso cada vez que cambie el esquema.
