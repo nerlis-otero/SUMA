@@ -21,7 +21,9 @@ No hay backend aparte: la logica de negocio esta en las funciones SQL de `supaba
 
 ## Arranque
 
-Requisitos: Node 20 o superior y pnpm.
+Produccion: https://hackathon-econova.vercel.app
+
+Requisitos: Node 20.9 o superior y pnpm.
 
 ```bash
 pnpm install
@@ -36,6 +38,9 @@ La base de datos se crea siguiendo `supabase/README.md`.
 | `pnpm dev` | Servidor de desarrollo |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Build de produccion |
+| `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e` | Recorre el flujo central completo contra Supabase con usuarios nuevos |
+| `pnpm demo` | Carga usuarios, focos, ofertas y lotes de demo (ver `docs/DEMO.md`) |
+| `BASE_URL=<url> pnpm smoke` | Pide cada pagina de cada rol con los usuarios de demo y busca errores |
 
 ## Documentacion
 
@@ -43,8 +48,12 @@ La base de datos se crea siguiendo `supabase/README.md`.
 - `docs/FLOW.md`: estados de oferta, ruta, entrega, lote y foco.
 - `docs/DATA_MODEL.md`: tablas, relaciones, RLS y vistas.
 - `docs/SPRINTS.md`: plan de trabajo por sprints.
+- `docs/API.md`: contrato de la capa de dominio (consultas y acciones).
+- `docs/DEMO.md`: usuarios de demo y guion de presentacion.
 - `AGENTS.md`: reglas del proyecto para agentes de codigo.
 
 ## Estado
 
-Sprint 0 terminado: arquitectura, esqueleto y documentacion. Las paginas son placeholders y la autenticacion todavia no esta conectada.
+MVP funcional y desplegado. Los cuatro roles recorren el flujo central completo: oferta, aceptacion, ruta, entrega con foto, aprobacion con puntos, lote con QR, trazabilidad publica sin sesion y confirmacion de recepcion. Incluye mapa satelital de focos, tablero de impacto y maqueta de pago.
+
+Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.

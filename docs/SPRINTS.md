@@ -2,6 +2,10 @@
 
 Hackathon de menos de 24 horas. Objetivo: **un MVP que recorra el flujo central de punta a punta**. El frontend es funcional y sobrio (componentes shadcn sin diseño a medida); la prioridad es que la logica y los datos funcionen.
 
+## Estado
+
+Sprints 0 a 4 terminados. Verificacion: `pnpm e2e` (flujo completo contra Supabase) y `pnpm smoke` (todas las paginas de cada rol, en local y en produccion) pasan. El Sprint 3 corrio en paralelo con el 2 porque el mapa y el QR no dependian de las paginas.
+
 ## Forma de ejecucion
 
 - Todo se trabaja en `main`, en este mismo directorio. No hay worktrees por sprint ni fusiones.
