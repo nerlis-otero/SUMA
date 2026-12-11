@@ -69,9 +69,10 @@ Cada worktree implementa en `src/lib/rpc.ts` solo las funciones de su rol (una f
 
 - Cada worktree toca solo sus carpetas: `src/app/(app)/<rol>/**` y `src/features/<dominio>/**` que le correspondan.
 - Archivos compartidos (`src/lib/rpc.ts`, `src/components/layout/**`, `src/types/database.ts`, `package.json`): cambios minimos y localizados. Si un worktree necesita una dependencia nueva, la pide al humano y se agrega en `main` antes de seguir.
-- `src/types/database.ts` solo se regenera en `main`, nunca dentro de un worktree del Sprint 2 o 3.
+- `src/types/database.ts` se genera una vez en `s1-base` y despues solo en `main`, nunca dentro de un worktree del Sprint 2 o 3.
 - Las migraciones nuevas (`supabase/migrations/0002_...`) solo las crea un worktree por sprint y se anuncian antes.
-- Fusionar a `main` en orden: el worktree con menos cambios compartidos primero.
+- Propiedad de rutas fuera de los paneles por rol: `(auth)` es de `s1-auth`; `src/proxy.ts`, `src/app/(app)/layout.tsx` y `src/components/layout` son de `s1-base`; `lote/[code]` es de `s3-lote-qr`; `impacto` es de `s3-impacto`.
+- Las fusiones a `main` las hace el humano (los agentes no fusionan), en orden: el worktree con menos cambios compartidos primero.
 
 ## Pendientes anotados en el Sprint 0
 

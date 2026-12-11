@@ -17,7 +17,7 @@ Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambi
 
 ## Reiniciar en desarrollo
 
-El esquema no es idempotente (los `create type`, `create policy` y el bucket fallan si ya existen). Para empezar de cero, en el SQL Editor:
+El esquema no es idempotente: `create type`, `create table`, `create function` y `create policy` fallan si ya existen (el bucket no, usa `on conflict do nothing`). Para empezar de cero, en el SQL Editor:
 
 ```sql
 drop schema public cascade;

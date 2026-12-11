@@ -30,7 +30,7 @@ No hay backend aparte. La logica de negocio vive en Postgres:
 
 - **Lecturas** con `select` directo desde Server Components; RLS filtra por usuario.
 - **Altas simples** (`offers`, `spots`, `profiles`) con `insert`/`update` directo; RLS valida rol y propiedad.
-- **Transiciones de estado** solo por RPC (`accept_offer`, `assign_route`, `submit_collection`, `review_collection`, `ship_batch`, `confirm_receipt`, `become_collector`). Nunca con `update` desde la app.
+- **Transiciones de estado** solo por RPC (`accept_offer`, `assign_route`, `submit_collection`, `review_collection`, `ship_batch`, `confirm_receipt`, `become_collector`). Unica excepcion: la empresa cancela su oferta `pendiente` con `update` (politica `offers_update_company`).
 
 ## Decisiones
 
@@ -80,14 +80,14 @@ supabase/migrations, seed.sql        esquema y semilla (fuente de verdad)
 
 El esquema no se modifico en el Sprint 0. Estos puntos quedan para decidir; ninguno bloquea el MVP.
 
-1. **Trazabilidad del lote limitada por RLS.** `lote/[code]` se pensó para cualquier usuario autenticado, pero `shipments_read` solo deja leer a la organizacion que envia y a la empresa duena de la oferta. Un reciclador o avistador vera la pagina vacia. Opciones: una vista o RPC publica de trazabilidad, o limitar la pagina a esos dos roles.
+1. **Trazabilidad del lote limitada por RLS.** `lote/[code]` se pensó para cualquier usuario autenticado, pero `shipments_read` solo deja leer a los miembros de la organizacion que envia (incluidos sus recicladores) y a la empresa duena de la oferta. Un avistador o un reciclador de otra organizacion vera la pagina vacia. Opciones: una vista o RPC publica de trazabilidad, o limitar la pagina a esos dos roles.
 2. **Vistas sin `security_invoker`.** `leaderboard` e `impact_stats` se ejecutan con permisos del dueño y saltan la RLS. Para `impact_stats` es lo deseado (agregados). `leaderboard` expone nombre y puntos de todos los recicladores; parece intencional, pero conviene confirmarlo.
-3. **`submit_collection` no valida contra la oferta.** No comprueba que `p_material` y `p_condition` coincidan con los de la oferta ni limita el peso. Una entrega de otro material cuenta para completar la oferta en `ship_batch`.
-4. **Pertenencia a organizaciones sin control.** `become_collector(p_org)` y el registro con `org_id` en `user_metadata` aceptan cualquier organizacion. Cualquiera puede unirse a cualquier organizacion. Para la demo basta; en produccion haria falta invitacion o aprobacion.
+3. **`submit_collection` no valida contra la oferta.** No comprueba que `p_material` y `p_condition` coincidan con los de la oferta, y el peso solo debe ser positivo, sin tope relativo a la oferta. Una entrega de otro material cuenta para completar la oferta en `ship_batch`.
+4. **Pertenencia a organizaciones sin control.** `become_collector(p_org)` y el registro con `org_id` en `user_metadata` aceptan cualquier organizacion. Cualquiera puede unirse a cualquier organizacion. Si se une a una organizacion individual, `can_manage_org()` le da permisos de administrador (aceptar ofertas, asignar rutas, aprobar entregas, enviar lotes). Para la demo basta; en produccion haria falta invitacion o aprobacion.
 5. **Datos personales visibles.** `profiles_read` permite a cualquier autenticado leer `phone` y `company_name` de todos los perfiles.
 6. **Vencimiento pasivo.** `expires_at` solo se revisa al aceptar. Una oferta vencida sigue en `pendiente` y no hay estado `vencida`; la UI debe filtrarla.
 7. **`impact_stats.collectors`** cuenta perfiles con rol `reciclador` y `organizacion`, no solo recicladores.
-8. **Esquema no idempotente.** Tipos, politicas de Storage y el bucket fallan si se vuelve a ejecutar sin reiniciar (procedimiento en `supabase/README.md`).
+8. **Esquema no idempotente.** Tipos, tablas, funciones y politicas (incluidas las de Storage) fallan si se vuelve a ejecutar sin reiniciar; el bucket usa `on conflict do nothing` (procedimiento en `supabase/README.md`).
 9. **Entregas sin ruta.** `collections.route_id` es opcional, pero la unica via de alta (`submit_collection`) siempre exige una ruta. Un reciclador individual debe asignarse una ruta a si mismo antes de entregar (`can_manage_org()` lo permite porque `is_individual`).
 10. **Lote sin rechazo.** `shipment_status` solo tiene `enviado` y `recibido`; `confirm_receipt` acepta `received_kg` menor que `total_kg` sin otro efecto.
 11. **Bucket `evidence` publico** y con subida para cualquier autenticado, sin limite de ruta por usuario.

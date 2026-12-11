@@ -58,12 +58,12 @@ stateDiagram-v2
 |---|---|---|---|---|
 | — | `pendiente` | `insert` en `offers` (política `offers_insert`) | `empresa` | `company_id = auth.uid()`, `my_role() = 'empresa'`, `status = 'pendiente'`; `quantity_kg > 0`, `price_per_kg > 0` |
 | `pendiente` | `en_proceso` | RPC `accept_offer(p_offer)` | Organización / reciclador individual | `can_manage_org()`; la oferta está en `status = 'pendiente'` **y** `(expires_at is null or expires_at > now())`. Fija `accepted_by_org = my_org()`. Si no actualiza ninguna fila: `'La oferta no esta disponible'` |
-| `pendiente` | `cancelada` | `update` directo (política `offers_update_company`) | `empresa` dueña | `using`: `company_id = auth.uid() and status = 'pendiente'`; `with check`: `status in ('pendiente','cancelada') and accepted_by_org is null` |
+| `pendiente` | `cancelada` | `update` directo (política `offers_update_company`) | `empresa` dueña | `using`: `company_id = auth.uid() and status = 'pendiente'`; `with check`: `company_id = auth.uid() and status in ('pendiente','cancelada') and accepted_by_org is null` |
 | `en_proceso` | `completada` | RPC `confirm_receipt(p_shipment, p_received_kg)` (efecto lateral) | `empresa` dueña | Ver lote (sección 4). Se hace `update offers set status='completada'` sin comprobar el estado previo |
 
 Notas:
 
-- Mientras está `pendiente`, la empresa puede editar cualquier columna (cantidad, precio, condiciones, `expires_at`) por el mismo `update`; `total_value` es columna generada (`quantity_kg * price_per_kg`).
+- Mientras está `pendiente`, la empresa puede editar cantidad, precio, condiciones, material y `expires_at` por el mismo `update`, sin cambiar `company_id` ni fijar `accepted_by_org`; `total_value` es columna generada (`quantity_kg * price_per_kg`).
 - `en_proceso`, `completada` y `cancelada` no admiten `update` de la empresa (la política `using` exige `pendiente`).
 
 ### Huecos (oferta)
@@ -93,7 +93,7 @@ stateDiagram-v2
 
 ### Huecos (ruta)
 
-- Una ruta admite **una sola** entrega: al enviarla queda `completada`. Para más entregas hay que asignar otra ruta.
+- Una ruta admite **una sola** entrega en llamadas secuenciales: al enviarla queda `completada`. No hay `for update` ni `UNIQUE(route_id)`, así que dos envíos concurrentes de la misma ruta podrían crear dos entregas. Para más entregas hay que asignar otra ruta.
 - No hay cancelación, reasignación ni vencimiento de rutas.
 - Si la entrega se **rechaza**, la ruta permanece `completada` (no vuelve a `asignada`).
 - Un usuario con rol `organizacion` no puede ser `p_collector` (se exige `role = 'reciclador'`); el reciclador individual se asigna a sí mismo.
@@ -128,6 +128,7 @@ stateDiagram-v2
 - Un reciclador individual es su propia organización y puede aprobar sus propias entregas (`can_manage_org()` es verdadero para él).
 - El foco se marca `recogido` al enviar la entrega, aunque luego sea rechazada.
 - Las entregas aún `pendiente` al enviar el lote no entran al lote y quedan sin vincular.
+- Concurrencia: `ship_batch` suma el peso aprobado y luego inserta los ítems en dos consultas; con `READ COMMITTED`, una aprobación concurrente puede hacer que `total_kg` no coincida con la suma de `shipment_items`.
 
 ---
 
@@ -173,7 +174,7 @@ stateDiagram-v2
 
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
-| — | `reportado` | `insert` en `spots` (política `spots_insert`) | `avistador` o `reciclador` | `reporter_id = auth.uid()`, `my_role() in ('avistador','reciclador')`; `lat`/`lng` obligatorios |
+| — | `reportado` | `insert` en `spots` (política `spots_insert`) | `avistador` o `reciclador` | `reporter_id = auth.uid()`, `my_role() in ('avistador','reciclador')`; `lat`/`lng` obligatorios. El default es `reportado`, pero la política no restringe `status`: se puede insertar en cualquier estado |
 | `reportado` | `asignado` | RPC `assign_route` con `p_spot` | Organización / reciclador individual | `update spots set status='asignado' where id = p_spot and status = 'reportado'`; si el foco ya estaba `asignado` o `recogido` no cambia y la ruta se crea igual |
 | `reportado` / `asignado` | `recogido` | RPC `submit_collection` (efecto lateral) | Reciclador asignado | La ruta tiene `spot_id`; se hace `update spots set status='recogido' where id = r.spot_id` sin filtrar el estado previo |
 | cualquiera | cualquiera | `update` directo (política `spots_update_own`) | Quien reportó | `reporter_id = auth.uid()` antes y después. **No restringe columnas ni valores de `status`** |

@@ -7,7 +7,7 @@ Fuente de verdad: `supabase/migrations/0001_schema.sql` (esquema, RLS, funciones
 ```mermaid
 erDiagram
     AUTH_USERS ||--|| PROFILES : "id (trigger on_auth_user_created)"
-    ORGANIZATIONS ||--o{ PROFILES : "org_id"
+    ORGANIZATIONS |o--o{ PROFILES : "org_id (opcional)"
     PROFILES ||--o{ SPOTS : "reporter_id"
     PROFILES ||--o{ OFFERS : "company_id"
     ORGANIZATIONS |o--o{ OFFERS : "accepted_by_org"
@@ -151,7 +151,7 @@ Máquinas de estado y transiciones: ver `FLOW.md`.
 ## Reglas generales de RLS y permisos
 
 - RLS activo en las 10 tablas.
-- `grant select on all tables` a `authenticated` (incluye vistas); `grant insert, update` solo sobre `spots`, `offers`, `profiles`. **`anon` no tiene grants**: nada es legible sin sesión.
+- `grant select on all tables` a `authenticated` (incluye vistas); `grant insert, update` solo sobre `spots`, `offers`, `profiles`. El esquema no da grants explícitos a `anon`, pero Supabase aplica privilegios por defecto sobre objetos nuevos de `public`, así que los permisos **efectivos** de `anon` hay que verificarlos en la instancia. Las tablas quedan protegidas porque sus políticas son `to authenticated`; las vistas sin `security_invoker` no.
 - No hay políticas de `delete` ni grants de `delete` en ninguna tabla.
 - Tablas sin `insert`/`update` desde el cliente (`organizations`, `routes`, `collections`, `shipments`, `shipment_items`, `rewards_ledger`, `material_types`): se escriben únicamente vía triggers/RPC `security definer`.
 - `grant execute on all functions` a `authenticated`.
@@ -241,7 +241,7 @@ Propósito: oferta tipo bounty publicada por una empresa.
 | `material_condition` | `material_condition` | no | — |
 | `quantity_kg` | numeric(10,2) | no | CHECK `> 0` |
 | `price_per_kg` | integer | no | CHECK `> 0` (COP) |
-| `total_value` | numeric(14,2) | no | **generada** `quantity_kg * price_per_kg` (stored) |
+| `total_value` | numeric(14,2) | sí (declarada; nunca nula porque sus operandos son obligatorios) | **generada** `quantity_kg * price_per_kg` (stored) |
 | `delivery_conditions` | text | sí | — |
 | `expires_at` | timestamptz | sí | tiempo de espera para aceptar |
 | `status` | `offer_status` | no | `'pendiente'` |
@@ -341,7 +341,7 @@ Propósito: libro de puntos de los recicladores.
 | `created_at` | timestamptz | no | `now()` |
 
 - Lectura (`rewards_read_own`): solo `profile_id = auth.uid()`.
-- Escritura: solo `review_collection` al aprobar (`weight_kg * points_per_kg`, truncado a entero).
+- Escritura: solo `review_collection` al aprobar (`weight_kg * points_per_kg` convertido con `::int`, que redondea; puede dar 0 con pesos muy bajos).
 
 ## Vistas
 
@@ -361,7 +361,7 @@ Todas `security definer` con `search_path = public`, ejecutables por `authentica
 |---|---|---|
 | `my_role()` | `user_role` | Rol del perfil de `auth.uid()` |
 | `my_org()` | uuid | `org_id` del perfil de `auth.uid()` |
-| `can_manage_org()` | boolean | Verdadero si el perfil tiene `org_id` y (`role = 'organizacion'` **o** su organización es `is_individual`). Un reciclador `miembro` da falso |
+| `can_manage_org()` | boolean | Verdadero si el perfil tiene `org_id` y (`role = 'organizacion'` **o** su organización es `is_individual`). Un `miembro` de una organización no individual da falso; un `miembro` que se une a una organización individual (vía registro con `org_id` o `become_collector(p_org)`) da verdadero |
 
 ### Trigger `handle_new_user` (`on_auth_user_created`, after insert en `auth.users`)
 
@@ -439,7 +439,7 @@ El seed no es idempotente (sin `on conflict`): correrlo dos veces viola `unique 
 4. **Autoaprobación**: `can_manage_org()` es verdadero para el reciclador individual, que puede aprobar sus propias entregas y ganar puntos.
 5. **Vistas con y sin `security_invoker`**: `leaderboard` e `impact_stats` ignoran el RLS (probablemente intencional; exponen puntos y nombres a todo autenticado), mientras `offer_progress` sí lo aplica y devuelve 0 a quien no ve las entregas.
 6. **Privacidad**: `profiles_read` expone `phone` y `company_name` de todos a cualquier autenticado.
-7. **`anon` sin acceso**: `impact_stats` no puede mostrarse en una portada pública sin sesión con el esquema actual.
+7. **Acceso de `anon` por verificar**: no hay grants explícitos a `anon`, pero los privilegios por defecto de Supabase podrían permitirle leer `leaderboard` e `impact_stats`, que ignoran el RLS. Comprobarlo en la instancia.
 8. **Coherencia de material**: `submit_collection` no compara `p_material`/`p_condition` con la oferta.
 9. **`collections.route_id` nullable** aunque el único camino de alta siempre lo informa; `offers` no valida `expires_at` futuro al insertar.
 10. **Sin `delete`**: ninguna tabla permite borrar; `routes.offer_id` tiene `on delete cascade` pero `collections.route_id` no, así que un borrado de oferta con rutas con entregas fallaría.
