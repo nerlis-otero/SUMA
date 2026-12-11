@@ -46,3 +46,17 @@ export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = 
 export function homeForRole(role: UserRole): string {
   return NAV_BY_ROLE[role][0].href;
 }
+
+export function navForProfile(profile: { role: UserRole; subrole: string | null }) {
+  const links = NAV_BY_ROLE[profile.role];
+  if (profile.role === "reciclador" && profile.subrole === "individual") {
+    return [
+      ...links,
+      { href: "/organizacion/ofertas", label: "Ofertas" },
+      { href: "/organizacion/rutas", label: "Asignar rutas" },
+      { href: "/organizacion/entregas", label: "Revisar entregas" },
+      { href: "/organizacion/lotes", label: "Lotes" },
+    ];
+  }
+  return links;
+}

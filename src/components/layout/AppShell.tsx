@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/auth/actions";
 import type { Profile } from "@/features/auth/queries";
-import { homeForRole, NAV_BY_ROLE, ROLE_LABELS } from "@/features/auth/roles";
+import { homeForRole, navForProfile, ROLE_LABELS } from "@/features/auth/roles";
 
 export function AppShell({
   profile,
@@ -36,7 +36,7 @@ export function AppShell({
             </div>
           </div>
           <nav aria-label="Navegación principal" className="flex gap-4 overflow-x-auto px-1 py-2">
-            {NAV_BY_ROLE[profile.role].map(({ href, label }) => (
+            {navForProfile(profile).map(({ href, label }) => (
               <Link key={href} href={href} className="shrink-0 text-sm hover:underline">
                 {label}
               </Link>
