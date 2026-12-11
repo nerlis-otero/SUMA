@@ -19,10 +19,11 @@ Sin backend aparte: lecturas con `select` bajo RLS, altas simples con `insert`/`
 ## Convenciones
 
 - UI, rutas y documentacion en espanol; codigo e identificadores en ingles.
-- Sin `any`. Tipos de filas desde `src/types/database.ts`, que se genera con `supabase gen types` (ver `supabase/README.md`) y nunca se edita a mano.
+- Sin `any`. Tipos de filas desde `src/types/database.ts`. Mientras no haya proyecto Supabase conectado se mantiene a mano con la forma exacta de `supabase gen types`; despues se regenera (ver `supabase/README.md`) y no se edita a mano.
 - Server Components por defecto; `"use client"` solo para formularios, mapa y QR.
 - Codigo de dominio en `src/features/<dominio>/` (`components/`, `actions.ts`, `schemas.ts`, `queries.ts`).
-- Server Actions validan con el mismo esquema zod que el formulario.
+- Formularios: `<form action={serverAction}>` con `useActionState` para mostrar errores; react-hook-form solo si el formulario lo necesita. Las Server Actions validan con zod y devuelven `{ ok: boolean; error?: string }`.
+- Frontend sobrio: componentes shadcn de `src/components/ui`, sin diseño a medida. La prioridad es que el flujo funcione.
 - El mapa se importa con `next/dynamic` y `ssr: false`.
 - Respeta las reglas de propiedad de archivos por worktree de `docs/SPRINTS.md`.
 
@@ -35,6 +36,7 @@ Sin backend aparte: lecturas con `select` bajo RLS, altas simples con `insert`/`
 ## Reglas de git
 
 - Trabaja solo en el worktree y la rama actuales. No crees, borres ni cambies de worktree o rama.
+- **Workers de Orca:** si tu tarea trae IDs de Task y Dispatch, no ejecutes ningun comando de git que escriba (ni `add` ni `commit`); el coordinador commitea. Escribe solo en las rutas de tu tarea. No corras `pnpm build` (choca con otros workers); verifica con `pnpm exec tsc --noEmit` y `pnpm exec eslint <tus rutas>`. No corras `pnpm add` salvo que tu tarea lo diga.
 - Commits frecuentes y atomicos, con el repo coherente en cada uno.
 - `git add` con rutas explicitas. Nunca `git add -A`, `git add .` ni `git commit -a`. Revisa `git status` antes de commitear.
 - Mensajes en espanol, imperativo, Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `build:`, `refactor:`), asunto de 72 caracteres como maximo, sin punto final.
