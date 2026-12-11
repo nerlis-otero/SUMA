@@ -12,6 +12,7 @@ Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambi
 1. Crea un proyecto en [supabase.com](https://supabase.com) y abre **SQL Editor**.
 2. Pega y ejecuta `migrations/0001_schema.sql` completo, **una sola vez**.
 3. Pega y ejecuta `migrations/0002_trazabilidad_publica.sql` (funcion `get_batch_trace` para ver el lote por QR sin iniciar sesion).
+   Despues `migrations/0003_trazabilidad_privada.sql` (oculta el nombre del reciclador individual en el QR publico).
 4. Pega y ejecuta `seed.sql`.
 5. En **Project Settings > API** copia la URL y la `anon key` a `.env.local` (ver `.env.example` en la raiz).
 6. En **Authentication > Providers > Email** desactiva "Confirm email" durante el hackathon para registrar usuarios de prueba sin correo.
