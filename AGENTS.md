@@ -1,0 +1,51 @@
+# Reglas del proyecto para agentes
+
+Proyecto: **Reciclo y gano**, MVP de hackathon (menos de 24 horas). Lee `README.md`, `docs/ARCHITECTURE.md`, `docs/FLOW.md` y `docs/SPRINTS.md` antes de empezar.
+
+## Stack (no se cambia)
+
+- Next.js App Router, TypeScript estricto, Tailwind, shadcn/ui.
+- Supabase (Postgres, Auth, Storage, Realtime, RLS) con `@supabase/ssr`.
+- react-leaflet con capa satelital Esri y OpenStreetMap.
+- zod + react-hook-form (`@hookform/resolvers`), `qrcode.react`.
+- pnpm. Despliegue en Vercel.
+
+No agregues dependencias fuera de esta lista sin que el humano lo apruebe. Los componentes de shadcn (`pnpm dlx shadcn@latest add <componente>`) si estan permitidos.
+
+## Arquitectura en una linea
+
+Sin backend aparte: lecturas con `select` bajo RLS, altas simples con `insert`/`update` permitidos por RLS, y **toda transicion de estado por RPC** (`src/lib/rpc.ts`), llamada desde el servidor de Next.
+
+## Convenciones
+
+- UI, rutas y documentacion en espanol; codigo e identificadores en ingles.
+- Sin `any`. Tipos de filas desde `src/types/database.ts`, que se genera con `supabase gen types` (ver `supabase/README.md`) y nunca se edita a mano.
+- Server Components por defecto; `"use client"` solo para formularios, mapa y QR.
+- Codigo de dominio en `src/features/<dominio>/` (`components/`, `actions.ts`, `schemas.ts`, `queries.ts`).
+- Server Actions validan con el mismo esquema zod que el formulario.
+- El mapa se importa con `next/dynamic` y `ssr: false`.
+- Respeta las reglas de propiedad de archivos por worktree de `docs/SPRINTS.md`.
+
+## Base de datos
+
+- `supabase/migrations/0001_schema.sql` y `supabase/seed.sql` no se modifican. Un cambio va en una migracion nueva y se anuncia antes.
+- No uses la `service_role` key en la app.
+- Si ves un problema del esquema, anotalo en `docs/ARCHITECTURE.md`, seccion "Observaciones del esquema".
+
+## Reglas de git
+
+- Trabaja solo en el worktree y la rama actuales. No crees, borres ni cambies de worktree o rama.
+- Commits frecuentes y atomicos, con el repo coherente en cada uno.
+- `git add` con rutas explicitas. Nunca `git add -A`, `git add .` ni `git commit -a`. Revisa `git status` antes de commitear.
+- Mensajes en espanol, imperativo, Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `build:`, `refactor:`), asunto de 72 caracteres como maximo, sin punto final.
+- Ningun mensaje lleva trailers de atribucion (`Co-Authored-By`, `Claude-Session`, "Generated with ..."), ni menciona herramientas de IA. El hook `.githooks/commit-msg` los limpia; activalo con `git config core.hooksPath .githooks` si no lo esta.
+- Despues de cada commit revisa `git log -1 --format=%B`.
+- No cambies `user.name` ni `user.email`, no uses `--author` ni `--no-verify`. No hagas push, no abras pull requests, no fusiones ramas, no reescribas commits salvo el ultimo y solo si no se ha publicado.
+- `.claude/` y `.env*.local` no se versionan.
+
+## Que no hacer
+
+- No implementar trabajo de otro sprint ni de otro worktree.
+- No hacer `update` de columnas de estado desde la app: usa la RPC.
+- No pagos reales, PWA, IA ni chat hasta que el plan lo indique.
+- No dejar `pnpm lint` o `pnpm build` en rojo al terminar.
