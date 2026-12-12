@@ -36,6 +36,7 @@ export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = 
     { href: "/reciclador/progreso", label: "Mi progreso" },
     { href: "/reciclador/reportar", label: "Reportar" },
     { href: "/reciclador/mapa", label: "Mapa" },
+    impactLink,
   ],
   avistador: [
     { href: "/avistador/reportar", label: "Reportar" },

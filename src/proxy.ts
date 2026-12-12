@@ -7,8 +7,8 @@ const protectedPaths = [
   "/organizacion",
   "/reciclador",
   "/avistador",
-  "/impacto",
 ];
+// /impacto es publico: sin sesion muestra solo cifras agregadas (impact_stats).
 
 export async function proxy(request: NextRequest) {
   if (
