@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import "./globals.css";
 
 // Sans serif neutra para toda la interfaz. El wordmark SUMA no usa esta
@@ -46,7 +47,7 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${brandFont.variable} h-full scroll-smooth antialiased`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

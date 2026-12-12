@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
+import type { ReactNode } from "react";
 
-import { cn } from "@/lib/utils";
+import { DURATION, EASE_EXPO } from "@/components/motion/tokens";
 
 /**
- * Revela su contenido con un fundido + subida cuando entra en pantalla.
- * Respeta prefers-reduced-motion (aparece sin animacion).
+ * Revela su contenido una sola vez cuando entra en pantalla (fundido, leve
+ * subida y desenfoque que se aclara). Con reduced-motion solo se desvanece.
  */
 export function Reveal({
   children,
@@ -14,41 +15,19 @@ export function Reveal({
   className,
 }: {
   children: ReactNode;
+  /** Retraso en milisegundos. */
   delay?: number;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // Sin rama especial para reduced-motion: la clase motion-reduce:transition-none
-    // y la regla global de animaciones cortas lo cubren; el observer marca visible igual.
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setSeen(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={cn(
-        "transition-all duration-700 ease-out motion-reduce:transition-none",
-        seen ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0",
-        className,
-      )}
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 18, filter: "blur(4px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.15, margin: "0px 0px -40px 0px" }}
+      transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: delay / 1000 }}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

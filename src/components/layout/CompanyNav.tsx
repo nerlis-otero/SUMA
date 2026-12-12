@@ -1,9 +1,11 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { SPRING_SNAPPY } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string };
@@ -124,12 +126,20 @@ export function CompanyNav({
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
+                "relative isolate inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-200 touch-manipulation",
                 active
-                  ? "bg-primary font-semibold text-primary-foreground"
+                  ? "font-semibold text-primary-foreground"
                   : "text-foreground/75 hover:bg-secondary hover:text-foreground",
               )}
             >
+              {active ? (
+                <motion.span
+                  layoutId="nav-pill-mobile"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 -z-10 rounded-full bg-primary shadow-[0_4px_14px_rgba(30,108,184,0.28)]"
+                  aria-hidden="true"
+                />
+              ) : null}
               {iconForHref(href)}
               {label}
             </Link>
@@ -149,13 +159,23 @@ export function CompanyNav({
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors",
+              "group/nav relative isolate flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors duration-200",
               active
-                ? "bg-primary font-semibold text-primary-foreground shadow-xs"
+                ? "font-semibold text-primary-foreground"
                 : "text-foreground/75 hover:bg-secondary hover:text-foreground",
             )}
           >
-            {iconForHref(href)}
+            {active ? (
+              <motion.span
+                layoutId="nav-pill-sidebar"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 -z-10 rounded-xl bg-primary shadow-[0_6px_18px_rgba(30,108,184,0.25)]"
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:translate-x-0.5">
+              {iconForHref(href)}
+            </span>
             <span>{label}</span>
           </Link>
         );
