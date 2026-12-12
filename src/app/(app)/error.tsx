@@ -16,6 +16,7 @@ export default function Error({
         <AlertDescription>
           <p>Algo salió mal.</p>
           <p>{error.message}</p>
+          <p className="mt-1 text-xs">Si el error persiste tras una actualización reciente, recarga la página.</p>
         </AlertDescription>
       </Alert>
       <Button onClick={reset}>Reintentar</Button>

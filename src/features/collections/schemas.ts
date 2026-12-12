@@ -12,5 +12,8 @@ export const submitCollectionSchema = z.object({
 
 export const reviewCollectionSchema = z.object({
   collection_id: z.uuid(),
-  approve: z.enum(["true", "false"]).transform(value => value === "true"),
+  approve: z.enum(["true", "false"]).transform((value) => value === "true"),
+  weight_kg: kilograms.optional(),
+  material_type_id: materialId.optional(),
+  material_condition: condition.optional(),
 });

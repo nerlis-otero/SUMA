@@ -14,7 +14,13 @@ const fields = "*, offer:offers!inner(*,material:material_types(category,present
 
 export async function listShippableOffers(): Promise<OfferWithProgress[]> {
   const offers = await listOrgOffers();
-  return offers.filter(offer => offer.status === "en_proceso" && !offer.shipment && offer.approved_kg >= offer.quantity_kg);
+  return offers.filter(
+    (offer) =>
+      offer.status === "en_proceso" &&
+      !offer.shipment &&
+      offer.approved_kg >= offer.quantity_kg &&
+      offer.pending_kg === 0,
+  );
 }
 
 export async function listOrgShipments(): Promise<Shipment[]> {

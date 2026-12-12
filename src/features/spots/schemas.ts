@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasValidInviteFormat } from "@/features/auth/schemas";
 import { kilograms, materialId } from "@/features/offers/schemas";
 
 export const reportSpotSchema = z.object({
@@ -11,10 +12,20 @@ export const reportSpotSchema = z.object({
   photo: z.file().optional(),
 });
 
+const inviteCodeField = z
+  .string()
+  .trim()
+  .min(1, "El código de invitación es obligatorio")
+  .refine(hasValidInviteFormat, "El código de invitación no es válido");
+
 export const becomeCollectorSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("individual") }),
   z.object({
     kind: z.literal("miembro"),
-    org_id: z.string().trim().pipe(z.uuid("El código de la organización no es válido")),
+    invite_code: inviteCodeField,
   }),
 ]);
+
+export const joinOrganizationSchema = z.object({
+  invite_code: inviteCodeField,
+});

@@ -7,6 +7,15 @@ export const ROLE_VALUES = [
   "avistador",
 ] as const;
 
+export function hasValidInviteFormat(value: string): boolean {
+  const cleaned = value.replace(/[\s-]+/g, "").toUpperCase();
+  const body =
+    cleaned.startsWith("RYG") && cleaned.length === 11
+      ? cleaned.slice(3)
+      : cleaned;
+  return /^[A-Z0-9]{8}$/.test(body);
+}
+
 export const signInSchema = z.object({
   email: z.email("Ingresa un correo valido"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
@@ -23,7 +32,7 @@ export const signUpSchema = z
     role: z.enum(ROLE_VALUES, { message: "Selecciona un rol" }),
     subrole: z.enum(["persona", "comercio", "individual", "miembro"]).optional(),
     company_name: z.string().trim().optional(),
-    org_id: z.string().trim().optional(),
+    invite_code: z.string().trim().optional(),
   })
   .superRefine((v, ctx) => {
     const issue = (path: string, message: string) =>
@@ -49,10 +58,10 @@ export const signUpSchema = z
     }
 
     if (v.role === "reciclador" && v.subrole === "miembro") {
-      if (!v.org_id) {
-        issue("org_id", "El codigo de la organizacion es obligatorio");
-      } else if (!z.uuid().safeParse(v.org_id).success) {
-        issue("org_id", "El codigo de la organizacion no es valido");
+      if (!v.invite_code) {
+        issue("invite_code", "El código de invitación es obligatorio");
+      } else if (!hasValidInviteFormat(v.invite_code)) {
+        issue("invite_code", "El código de invitación no es válido");
       }
     }
   });

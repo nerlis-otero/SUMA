@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -31,6 +32,28 @@ export function AssignRouteForm({
       {(state.error || state.message) && (
         <Alert variant={state.error ? "destructive" : "default"}>
           <AlertDescription>{state.error ?? state.message}</AlertDescription>
+        </Alert>
+      )}
+      {(!offers.length || !collectors.length) && (
+        <Alert className="rounded-2xl border-[#D5E6F5] bg-[#F3F9FE]">
+          <AlertDescription className="space-y-1 text-sm text-[#1B3B5F]">
+            {!offers.length ? (
+              <p>
+                No hay ofertas en proceso para asignar.{" "}
+                <Link href="/organizacion/ofertas" className="font-semibold text-[#257BC0] underline">
+                  Acepta una oferta
+                </Link>
+              </p>
+            ) : null}
+            {!collectors.length ? (
+              <p>
+                Tu organización aún no tiene recicladores vinculados.{" "}
+                <Link href="/organizacion/recicladores" className="font-semibold text-[#257BC0] underline">
+                  Genera una invitación
+                </Link>
+              </p>
+            ) : null}
+          </AlertDescription>
         </Alert>
       )}
       <fieldset disabled={pending || !canAssign} className="grid min-w-0 gap-4 sm:grid-cols-2">

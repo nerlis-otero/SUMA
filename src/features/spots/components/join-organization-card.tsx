@@ -1,0 +1,63 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { CardWaveBottom } from "@/components/brand/BottleIcons";
+import { CollectorRoleIcon } from "@/components/brand/SumaIcons";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { initialActionResult } from "@/lib/action-result";
+
+import { joinOrganizationAction } from "../actions";
+
+export function JoinOrganizationCard() {
+  const [state, formAction, pending] = useActionState(
+    joinOrganizationAction,
+    initialActionResult,
+  );
+
+  return (
+    <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="space-y-4 p-6 pb-4">
+        <div className="flex items-start gap-3.5">
+          <CollectorRoleIcon className="size-14 shrink-0" />
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold text-[#1B3B5F]">
+              Unirme a una organización
+            </h2>
+            <p className="text-sm text-[#4C6B8A]">
+              Si una organización recicladora te compartió un código de invitación de un solo uso, ingrésalo aquí para recibir rutas de sus ofertas.
+            </p>
+          </div>
+        </div>
+
+        <form action={formAction} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="join_invite_code">Código de invitación</Label>
+            <Input
+              id="join_invite_code"
+              name="invite_code"
+              placeholder="RYG-XXXX-XXXX"
+              required
+            />
+          </div>
+          {state.error ? (
+            <Alert variant="destructive">
+              <AlertDescription>{state.error}</AlertDescription>
+            </Alert>
+          ) : null}
+          <Button
+            type="submit"
+            disabled={pending}
+            className="rounded-full bg-[#257BC0] px-6 font-semibold text-white hover:bg-[#1E69A8]"
+          >
+            {pending ? "Uniéndome…" : "Unirme a organización →"}
+          </Button>
+        </form>
+      </div>
+      <CardWaveBottom variant="ocean" />
+    </article>
+  );
+}

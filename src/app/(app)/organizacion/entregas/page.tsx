@@ -4,15 +4,19 @@ import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { CollectionCard } from "@/features/collections/components/organizacion/collection-card";
 import { PendingCollections } from "@/features/collections/components/organizacion/pending-collections";
 import { listOrgCollections } from "@/features/collections/queries";
+import { listMaterialTypes } from "@/features/offers/queries";
 import { listOrgShipments } from "@/features/shipments/queries";
 
 export default async function Page() {
-  const [pending, approved, rejected, shipments] = await Promise.all([
+  const [pending, approved, rejected, shipments, materials] = await Promise.all([
     listOrgCollections("pendiente"),
     listOrgCollections("aprobada"),
     listOrgCollections("rechazada"),
     listOrgShipments(),
+    listMaterialTypes(),
   ]);
+  const shippedOffers = new Set(shipments.map((shipment) => shipment.offer_id));
+  const pendingOpen = pending.filter((collection) => !shippedOffers.has(collection.offer_id));
   const history = [...approved, ...rejected].sort(
     (first, second) => Date.parse(second.created_at) - Date.parse(first.created_at),
   );
@@ -21,17 +25,14 @@ export default async function Page() {
     <main className="space-y-8">
       <CompanyPageHeader
         title="Entregas"
-        subtitle="Verifica el peso, estado y foto de evidencia antes de aprobar cada entrega."
+        subtitle="Confirma peso, material y estado recibido con su foto antes de aprobar cada entrega."
       />
 
       <section aria-labelledby="pendientes" className="space-y-4">
         <h2 id="pendientes" className="text-lg font-bold text-[#1B3B5F]">
           Pendientes
         </h2>
-        <PendingCollections
-          collections={pending}
-          shippedOfferIds={shipments.map((shipment) => shipment.offer_id)}
-        />
+        <PendingCollections collections={pendingOpen} materials={materials} />
       </section>
 
       <section aria-labelledby="historial" className="space-y-4">
@@ -45,7 +46,7 @@ export default async function Page() {
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {history.map((collection) => (
-              <CollectionCard key={collection.id} collection={collection} />
+              <CollectionCard key={collection.id} collection={collection} materials={materials} />
             ))}
           </div>
         )}

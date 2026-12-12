@@ -140,6 +140,54 @@ export type Database = {
         };
         Relationships: [];
       };
+      organization_invites: {
+        Row: {
+          code: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          org_id: string;
+          revoked_at: string | null;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          org_id: string;
+          revoked_at?: string | null;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          org_id?: string;
+          revoked_at?: string | null;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "organization_invites_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "organization_invites_used_by_fkey";
+            columns: ["used_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           company_name: string | null;
@@ -289,6 +337,9 @@ export type Database = {
         Row: {
           collector_id: string;
           created_at: string;
+          declared_material_condition: Database["public"]["Enums"]["material_condition"];
+          declared_material_type_id: number;
+          declared_weight_kg: number;
           id: string;
           material_condition: Database["public"]["Enums"]["material_condition"];
           material_type_id: number;
@@ -297,6 +348,8 @@ export type Database = {
           origin: string | null;
           photo_url: string | null;
           review: Database["public"]["Enums"]["review_status"];
+          reviewed_at: string | null;
+          reviewed_by: string | null;
           route_id: string | null;
           spot_id: string | null;
           weight_kg: number;
@@ -304,6 +357,9 @@ export type Database = {
         Insert: {
           collector_id: string;
           created_at?: string;
+          declared_material_condition?: Database["public"]["Enums"]["material_condition"];
+          declared_material_type_id?: number;
+          declared_weight_kg?: number;
           id?: string;
           material_condition: Database["public"]["Enums"]["material_condition"];
           material_type_id: number;
@@ -312,6 +368,8 @@ export type Database = {
           origin?: string | null;
           photo_url?: string | null;
           review?: Database["public"]["Enums"]["review_status"];
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
           route_id?: string | null;
           spot_id?: string | null;
           weight_kg: number;
@@ -319,6 +377,9 @@ export type Database = {
         Update: {
           collector_id?: string;
           created_at?: string;
+          declared_material_condition?: Database["public"]["Enums"]["material_condition"];
+          declared_material_type_id?: number;
+          declared_weight_kg?: number;
           id?: string;
           material_condition?: Database["public"]["Enums"]["material_condition"];
           material_type_id?: number;
@@ -327,6 +388,8 @@ export type Database = {
           origin?: string | null;
           photo_url?: string | null;
           review?: Database["public"]["Enums"]["review_status"];
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
           route_id?: string | null;
           spot_id?: string | null;
           weight_kg?: number;
@@ -587,20 +650,46 @@ export type Database = {
         Args: { p_shipment: string; p_received_kg?: number };
         Returns: undefined;
       };
+      create_invite: {
+        Args: never;
+        Returns: Json;
+      };
       get_batch_trace: {
         Args: { p_code: string };
         Returns: Json;
       };
+      invite_code_is_valid: {
+        Args: { p_code: string };
+        Returns: boolean;
+      };
+      join_organization: {
+        Args: { p_code: string };
+        Returns: string;
+      };
       my_org: {
         Args: never;
         Returns: string;
+      };
+      my_progress: {
+        Args: never;
+        Returns: Json;
       };
       my_role: {
         Args: never;
         Returns: Database["public"]["Enums"]["user_role"];
       };
       review_collection: {
-        Args: { p_collection: string; p_approve: boolean };
+        Args: {
+          p_collection: string;
+          p_approve: boolean;
+          p_weight?: number;
+          p_material?: number;
+          p_condition?: Database["public"]["Enums"]["material_condition"];
+        };
+        Returns: undefined;
+      };
+      revoke_invite: {
+        Args: { p_code: string };
         Returns: undefined;
       };
       ship_batch: {
