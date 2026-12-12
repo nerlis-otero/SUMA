@@ -9,6 +9,7 @@ Proyecto: **Reciclo y gano**, MVP de hackathon (menos de 24 horas). Lee `README.
 - react-leaflet con capa satelital Esri y OpenStreetMap.
 - zod + react-hook-form (`@hookform/resolvers`), `qrcode.react`.
 - pnpm. Despliegue en Vercel.
+- Solo en desarrollo: `@electric-sql/pglite` para `pnpm sql:test` (pruebas de las migraciones sin Supabase). No se importa desde `src/`.
 
 No agregues dependencias fuera de esta lista sin que el humano lo apruebe. Los componentes de shadcn (`pnpm dlx shadcn@latest add <componente>`) si estan permitidos.
 
@@ -30,6 +31,7 @@ Sin backend aparte: lecturas con `select` bajo RLS, altas simples con `insert`/`
 ## Base de datos
 
 - `supabase/migrations/0001_schema.sql` y `supabase/seed.sql` no se modifican. Un cambio va en una migracion nueva y se anuncia antes.
+- Una migracion nueva se prueba con `pnpm sql:test` antes de anunciarla, y agrega sus casos a `scripts/sql-pruebas.mjs`.
 - No uses la `service_role` key en la app.
 - Si ves un problema del esquema, anotalo en `docs/ARCHITECTURE.md`, seccion "Observaciones del esquema".
 
