@@ -41,6 +41,9 @@ import { cn } from "@/lib/utils";
 /** Segundo en que el logo armado vuela a su sitio; el resto del hero entra desde aqui. */
 export const LOGO_INTRO_FLY_AT = 2.35;
 
+/** Tempo del login: mismo armado, ~2.2x mas rapido, para no demorar el acceso. */
+export const LOGO_INTRO_TEMPO_FAST = 2.2;
+
 type Phase = "assemble" | "fly" | "done";
 
 type LogoIntroState = {
@@ -83,10 +86,13 @@ function usePrefersReducedMotion() {
 export function LogoIntroProvider({
   children,
   enabled = true,
+  tempo = 1,
 }: {
   children: ReactNode;
   /** Con false el proveedor no muestra intro y sus destinos aparecen ya armados. */
   enabled?: boolean;
+  /** Multiplicador de velocidad de toda la intro (1 = ritmo de la portada). */
+  tempo?: number;
 }) {
   const reduce = usePrefersReducedMotion();
   const [phase, setPhase] = useState<Phase>("assemble");
@@ -99,13 +105,13 @@ export function LogoIntroProvider({
       value={{
         phase: effectivePhase,
         active,
-        delay: active ? LOGO_INTRO_FLY_AT : 0,
+        delay: active ? LOGO_INTRO_FLY_AT / tempo : 0,
         targetRef,
       }}
     >
       {children}
       {effectivePhase === "done" ? null : (
-        <LogoIntroOverlay targetRef={targetRef} onPhase={setPhase} />
+        <LogoIntroOverlay targetRef={targetRef} onPhase={setPhase} tempo={tempo} />
       )}
     </LogoIntroContext.Provider>
   );
@@ -139,9 +145,11 @@ const EASE_BOUNCE = [0.215, 0.61, 0.355, 1] as const;
 function LogoIntroOverlay({
   targetRef,
   onPhase,
+  tempo,
 }: {
   targetRef: RefObject<HTMLSpanElement | null>;
   onPhase: (phase: Phase) => void;
+  tempo: number;
 }) {
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const assembly = useRef<AnimationPlaybackControls | null>(null);
@@ -199,11 +207,16 @@ function LogoIntroOverlay({
 
     let cancelled = false;
     const controls = animate(sequence);
+    controls.speed = tempo;
     assembly.current = controls;
+    // El vuelo se acelera menos que el armado para que siga leyendose el recorrido.
+    const flyScale = 1 / Math.min(tempo, 1.6);
 
     controls.then(async () => {
       if (cancelled) return;
       onPhase("fly");
+      // Mientras el logo vuela ya se puede tocar la pagina de abajo.
+      root.style.pointerEvents = "none";
 
       const logo = part("logo");
       const from = logo.getBoundingClientRect();
@@ -221,12 +234,12 @@ function LogoIntroOverlay({
                 y: to.top - from.top,
                 scale: to.width / from.width,
               },
-              { duration: 0.95, ease: EASE_EXPO },
+              { duration: 0.95 * flyScale, ease: EASE_EXPO },
             )
           : // El emblema queda fuera de pantalla (movil): el logo se despide en su sitio.
-            animate(logo, { opacity: 0, scale: 0.7 }, { duration: 0.5, ease: "easeIn" }),
-        animate(part("backdrop"), { opacity: 0 }, { duration: 0.7, delay: 0.1, ease: "easeOut" }),
-        animate(part("ocean"), { y: "105%" }, { duration: 0.8, ease: [0.7, 0, 0.84, 0] }),
+            animate(logo, { opacity: 0, scale: 0.7 }, { duration: 0.5 * flyScale, ease: "easeIn" }),
+        animate(part("backdrop"), { opacity: 0 }, { duration: 0.7 * flyScale, delay: 0.1 * flyScale, ease: "easeOut" }),
+        animate(part("ocean"), { y: "105%" }, { duration: 0.8 * flyScale, ease: [0.7, 0, 0.84, 0] }),
       ]);
 
       if (!cancelled) onPhase("done");
@@ -236,7 +249,7 @@ function LogoIntroOverlay({
       cancelled = true;
       controls.stop();
     };
-  }, [animate, scope, onPhase, targetRef]);
+  }, [animate, scope, onPhase, targetRef, tempo]);
 
   // Un toque o Escape adelanta el armado y pasa directo al vuelo.
   useEffect(() => {
@@ -365,14 +378,20 @@ export function HeroEmblem({
  */
 export function RouteLogoIntro({
   paths,
+  tempo,
   children,
 }: {
   paths: readonly string[];
+  tempo?: number;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const [enabled] = useState(() => paths.includes(pathname));
-  return <LogoIntroProvider enabled={enabled}>{children}</LogoIntroProvider>;
+  return (
+    <LogoIntroProvider enabled={enabled} tempo={tempo}>
+      {children}
+    </LogoIntroProvider>
+  );
 }
 
 /** Fraccion del ancho del logo horizontal que ocupa el icono (viewBox 1285, icono 660). */
@@ -429,7 +448,7 @@ export function AfterLogoIntro({
       className={className}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: EASE_EXPO, delay: delay + 0.2 }}
+      transition={{ duration: 0.6, ease: EASE_EXPO, delay: delay + 0.1 }}
     >
       {children}
     </motion.div>
