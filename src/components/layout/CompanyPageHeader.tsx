@@ -11,7 +11,7 @@ export function CompanyPageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="suma-rise flex flex-wrap items-center justify-between gap-4">
       <div className="space-y-1">
         <div className="flex items-center gap-2.5">
           <svg

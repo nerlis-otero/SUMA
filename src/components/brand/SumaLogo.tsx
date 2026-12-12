@@ -18,13 +18,17 @@ const LOGO_SRC: Record<SumaTone, { horizontal: string; stacked: string }> = {
   },
 };
 
+export type SumaAnimation = "pop" | "float" | "none";
+
 /** Icono SUMA (solo el símbolo), maestro vectorial del kit de marca. */
 export function SumaMark({
   className,
   tone = "color",
+  animate = "pop",
 }: {
   className?: string;
   tone?: SumaTone;
+  animate?: SumaAnimation;
 }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -33,7 +37,12 @@ export function SumaMark({
       alt=""
       width={660}
       height={648}
-      className={cn("size-10 shrink-0 object-contain", className)}
+      className={cn(
+        "size-10 shrink-0 object-contain",
+        animate === "pop" && "suma-pop",
+        animate === "float" && "suma-float",
+        className,
+      )}
     />
   );
 }
@@ -57,14 +66,19 @@ export function SumaLogo({
 }) {
   if (layout === "stacked") {
     return (
-      <span className={cn("inline-flex flex-col items-center gap-1.5", className)}>
+      <span
+        className={cn(
+          "inline-flex flex-col items-center gap-1.5 transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100",
+          className,
+        )}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={LOGO_SRC[tone].stacked}
           alt="SUMA"
           width={998}
           height={939}
-          className={cn("h-24 w-auto object-contain", markClassName)}
+          className={cn("suma-pop h-24 w-auto object-contain", markClassName)}
         />
         {showSubtitle ? (
           <span
@@ -81,14 +95,19 @@ export function SumaLogo({
   }
 
   return (
-    <span className={cn("inline-flex flex-col items-start gap-0.5", className)}>
+    <span
+      className={cn(
+        "inline-flex flex-col items-start gap-0.5 transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100",
+        className,
+      )}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={LOGO_SRC[tone].horizontal}
         alt="SUMA"
         width={1285}
         height={648}
-        className={cn("h-10 w-auto object-contain", markClassName)}
+        className={cn("suma-pop h-10 w-auto object-contain", markClassName)}
       />
       {showSubtitle ? (
         <span

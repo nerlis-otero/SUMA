@@ -156,7 +156,11 @@ export default async function Page({
               <h3 className="text-sm font-bold text-[#1B3B5F]">Recorrido del lote</h3>
               <ol className="mt-3 space-y-4">
                 {steps.map((step, i) => (
-                  <li key={step.title} className="relative flex gap-3">
+                  <li
+                    key={step.title}
+                    style={{ animationDelay: `${i * 160}ms` }}
+                    className="suma-rise relative flex gap-3"
+                  >
                     {i < steps.length - 1 ? (
                       <span
                         aria-hidden="true"
@@ -164,8 +168,9 @@ export default async function Page({
                       />
                     ) : null}
                     <span
+                      style={{ animationDelay: `${i * 160}ms` }}
                       className={cn(
-                        "z-10 grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold",
+                        "suma-pop z-10 grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold",
                         step.done
                           ? "bg-success text-white"
                           : "bg-secondary text-primary ring-1 ring-border",

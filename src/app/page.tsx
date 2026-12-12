@@ -15,6 +15,7 @@ import {
   StepRegisterIcon,
 } from "@/components/brand/SumaIcons";
 import { SumaLogo, SumaMark } from "@/components/brand/SumaLogo";
+import { Reveal } from "@/components/motion/Reveal";
 import { getCurrentProfile } from "@/features/auth/queries";
 import { homeForRole } from "@/features/auth/roles";
 
@@ -82,7 +83,7 @@ export default async function Page() {
     <div id="inicio" className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-[#1B3B5F]">
       {/* Barra de navegación flotante */}
       <header className="sticky top-0 z-30 px-4 pt-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
+        <div className="suma-fade mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
           <Link href="/" className="shrink-0">
             <SumaLogo markClassName="h-8 w-auto min-[400px]:h-9 sm:h-12" />
           </Link>
@@ -169,7 +170,7 @@ export default async function Page() {
 
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-12 lg:gap-6">
             {/* Columna izquierda: mensaje y CTA */}
-            <div className="relative z-10 space-y-6 lg:col-span-6">
+            <div className="suma-rise relative z-10 space-y-6 lg:col-span-6">
               <div className="relative inline-block">
                 <h1 className="text-4xl font-extrabold tracking-tight text-[#1B3B5F] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
                   Juntos por una{" "}
@@ -234,7 +235,7 @@ export default async function Page() {
             </div>
 
             {/* Columna derecha: composición curva con foto de Cartagena y emblema SUMA */}
-            <div className="relative lg:col-span-6">
+            <div className="suma-rise relative lg:col-span-6" style={{ animationDelay: "140ms" }}>
               <div className="relative mx-auto max-w-xl">
                 {/* Fondo orgánico azul/verde detrás de la foto */}
                 <div
@@ -274,7 +275,7 @@ export default async function Page() {
 
                 {/* Emblema circular flotante igual que en el mockup */}
                 <div className="absolute -bottom-5 left-2 rounded-full bg-white p-2 shadow-[0_12px_28px_rgba(27,59,95,0.16)] ring-1 ring-[#D5E6F5] sm:-left-6 sm:bottom-6 sm:p-2.5">
-                  <SumaMark className="size-16 sm:size-22" />
+                  <SumaMark className="size-16 sm:size-22" animate="float" />
                 </div>
               </div>
             </div>
@@ -283,6 +284,7 @@ export default async function Page() {
 
         {/* Tarjeta blanca horizontal de los 4 actores */}
         <section id="beneficios" className="relative z-20 mx-auto -mt-8 max-w-6xl px-4">
+          <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {ROLES.map(({ title, description, Icon }) => (
@@ -301,13 +303,15 @@ export default async function Page() {
               ))}
             </div>
           </div>
+          </Reveal>
         </section>
 
         {/* Sección "¿Cómo funciona?" */}
         <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Texto introductorio izquierda */}
-            <div className="space-y-4 lg:col-span-4">
+            <Reveal className="lg:col-span-4">
+            <div className="space-y-4">
               <div className="inline-block">
                 <h2 className="text-3xl font-extrabold tracking-tight text-[#1B3B5F]">
                   ¿Cómo funciona?
@@ -336,11 +340,13 @@ export default async function Page() {
                 Conoce más <span aria-hidden="true">&gt;</span>
               </a>
             </div>
+            </Reveal>
 
             {/* 4 pasos conectados derecha */}
             <div className="grid gap-6 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4 lg:gap-4">
               {STEPS.map(({ step, description, Icon }, index) => (
-                <div key={step} className="relative flex flex-col items-center text-center">
+                <Reveal key={step} delay={index * 120} className="h-full">
+                <div className="relative flex h-full flex-col items-center text-center">
                   {/* Flecha conectora entre pasos en escritorio */}
                   {index < STEPS.length - 1 ? (
                     <span
@@ -358,6 +364,7 @@ export default async function Page() {
                     {description}
                   </p>
                 </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -365,6 +372,7 @@ export default async function Page() {
 
         {/* Bloque "Sobre SUMA": conecta la portada con la plataforma real */}
         <section id="sobre-suma" className="mx-auto max-w-6xl px-4 pb-14">
+          <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-1.5">
@@ -393,6 +401,7 @@ export default async function Page() {
               </div>
             </div>
           </div>
+          </Reveal>
         </section>
       </main>
 

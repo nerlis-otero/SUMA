@@ -130,6 +130,43 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Animaciones SUMA: entradas suaves,-pop de hitos y barras que crecen.
+   Duraciones cortas (<1s) y respeto total a prefers-reduced-motion. */
+@keyframes suma-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes suma-pop {
+  0% { opacity: 0; transform: scale(0.55); }
+  70% { transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes suma-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes suma-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes suma-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.suma-rise { animation: suma-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.suma-pop { animation: suma-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.suma-grow-x { animation: suma-grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: left; }
+.suma-fade { animation: suma-fade 0.35s ease-out both; }
+.suma-float { animation: suma-float 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

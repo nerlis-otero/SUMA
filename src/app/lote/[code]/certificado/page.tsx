@@ -57,7 +57,7 @@ export default async function Page({
           <PrintButton />
         </div>
 
-        <article className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.09)] ring-1 ring-border print:rounded-none print:p-2 print:shadow-none print:ring-0 sm:p-8">
+        <article className="suma-rise rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.09)] ring-1 ring-border print:rounded-none print:p-2 print:shadow-none print:ring-0 sm:p-8">
           <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-lime pb-5">
             <SumaLogo markClassName="h-14 w-auto" />
             <div className="text-right">

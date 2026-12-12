@@ -61,7 +61,11 @@ export default async function Page() {
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {cards.map((c, idx) => (
-            <Card key={c.label} className="relative overflow-hidden">
+            <Card
+              key={c.label}
+              style={{ animationDelay: `${idx * 70}ms` }}
+              className="suma-rise relative overflow-hidden"
+            >
               <div
                 aria-hidden="true"
                 className={

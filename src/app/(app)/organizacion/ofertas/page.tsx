@@ -104,7 +104,7 @@ export default async function Page() {
                         className="h-2.5 w-full overflow-hidden rounded-full bg-[#E6EFF8]"
                       >
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#257BC0] to-[#82BE37]"
+                          className="suma-grow-x h-full rounded-full bg-gradient-to-r from-[#257BC0] to-[#82BE37]"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { StepEarnIcon } from "@/components/brand/SumaIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
+import { CountUp } from "@/components/motion/CountUp";
 import { requireProfile } from "@/features/auth/queries";
 import { listMyCollections } from "@/features/collections/queries";
 import { JoinOrganizationCard } from "@/features/spots/components/join-organization-card";
@@ -150,10 +151,10 @@ export default async function Page() {
                 Material aprobado
               </p>
               <p className="text-3xl font-extrabold text-[#1B3B5F]">
-                {formatKg(progress.kg_approved)}
+                <CountUp value={progress.kg_approved} format="kg" />
               </p>
               <p className="mt-1 text-sm font-semibold text-success">
-                ≈ {formatCOP(estimatedCOP)} generados*
+                ≈ <CountUp value={estimatedCOP} format="cop" /> generados*
               </p>
             </div>
           </div>
@@ -198,7 +199,7 @@ export default async function Page() {
             <p className="text-xs font-semibold tracking-wide text-[#4C6B8A] uppercase">
               Kg esta semana
             </p>
-            <p className="mt-1 text-2xl font-extrabold text-[#1B3B5F]">{formatKg(kgThisWeek)}</p>
+            <p className="mt-1 text-2xl font-extrabold text-[#1B3B5F]"><CountUp value={kgThisWeek} format="kg" /></p>
             <p className="mt-1 text-xs text-[#4C6B8A]">
               {kgPrevWeek === 0 && kgThisWeek > 0
                 ? "Primera semana con entregas aprobadas registrada"
@@ -228,7 +229,7 @@ export default async function Page() {
               className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E6EFF8]"
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-success to-success-dark transition-all"
+                className="suma-grow-x h-full rounded-full bg-gradient-to-r from-success to-success-dark transition-all"
                 style={{ width: `${milestonePct}%` }}
               />
             </div>
@@ -246,10 +247,11 @@ export default async function Page() {
           Detalle de actividad
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {metrics.map((metric) => (
+          {metrics.map((metric, idx) => (
             <article
               key={metric.label}
-              className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]"
+              style={{ animationDelay: `${idx * 60}ms` }}
+              className="suma-rise relative flex flex-col justify-between overflow-hidden rounded-3xl bg-white p-5 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]"
             >
               <div
                 aria-hidden="true"

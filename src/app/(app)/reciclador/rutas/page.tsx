@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { CountUp } from "@/components/motion/CountUp";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -88,15 +89,15 @@ export default async function Page({
           <dl className="grid min-w-0 flex-1 grid-cols-3 gap-3 sm:gap-4">
             <div className="min-w-0">
               <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Rutas por recoger</dt>
-              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl">{openRoutes.length}</dd>
+              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl"><CountUp value={openRoutes.length} /></dd>
             </div>
             <div className="min-w-0">
               <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Kg aprobados</dt>
-              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl">{formatKg(approvedKg)}</dd>
+              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl"><CountUp value={approvedKg} format="kg" /></dd>
             </div>
             <div className="min-w-0">
               <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Valor generado*</dt>
-              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl">{formatCOP(estimatedCOP)}</dd>
+              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl"><CountUp value={estimatedCOP} format="cop" /></dd>
             </div>
           </dl>
           {openRoutes[0] ? (

@@ -210,7 +210,7 @@ export default async function Page() {
                     >
                       <div
                         className={cn(
-                          "h-full rounded-full transition-all",
+                          "suma-grow-x h-full rounded-full transition-all",
                           useGreenBar
                             ? "bg-gradient-to-r from-success to-success-dark"
                             : "bg-gradient-to-r from-primary to-brand",
