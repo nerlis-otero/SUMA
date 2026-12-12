@@ -8,6 +8,8 @@ import { signOut } from "@/features/auth/actions";
 import type { Profile } from "@/features/auth/queries";
 import { homeForRole, navForProfile, ROLE_LABELS, type UserRole } from "@/features/auth/roles";
 import { cn } from "@/lib/utils";
+import { OnboardingDialog } from "@/features/onboarding/OnboardingDialog";
+import { OnboardingTrigger } from "@/features/onboarding/OnboardingTrigger";
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
   empresa: "bg-[#EAF6DC] text-[#2A5B10]",
@@ -92,6 +94,7 @@ export function CompanyShell({
               <SumaLogo markClassName="h-11 w-auto" />
             </Link>
             <div className="flex min-w-0 items-center gap-2">
+              <OnboardingTrigger role={profile.role} />
               <span className={cn("max-w-36 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold sm:max-w-none", roleBadgeClass)}>
                 {ROLE_LABELS[profile.role]}
               </span>
@@ -128,6 +131,7 @@ export function CompanyShell({
                 <path d="M4.5 16.5C4.5 13.7 6.9 11.5 10 11.5C13.1 11.5 15.5 13.7 15.5 16.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </span>
+            <OnboardingTrigger role={profile.role} />
             <form action={signOut}>
               <Button type="submit" variant="outline" size="sm" className="rounded-full px-3">
                 Salir
@@ -155,6 +159,8 @@ export function CompanyShell({
             />
           </svg>
         </div>
+
+        <OnboardingDialog role={profile.role} />
       </div>
     </div>
   );
