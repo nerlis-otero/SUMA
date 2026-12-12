@@ -48,7 +48,7 @@ function NavIcon({ href }: { href: string }) {
       </svg>
     );
   }
-  if (href.includes("/puntos")) {
+  if (href.includes("/puntos") || href.includes("/progreso")) {
     return (
       <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true">
         <path

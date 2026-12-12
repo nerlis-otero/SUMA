@@ -31,9 +31,9 @@ export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = 
   reciclador: [
     { href: "/reciclador/rutas", label: "Rutas" },
     { href: "/reciclador/entrega", label: "Entrega" },
-    { href: "/reciclador/puntos", label: "Puntos" },
+    { href: "/reciclador/progreso", label: "Mi progreso" },
+    { href: "/reciclador/reportar", label: "Reportar" },
     { href: "/reciclador/mapa", label: "Mapa" },
-    impactLink,
   ],
   avistador: [
     { href: "/avistador/reportar", label: "Reportar" },
@@ -48,15 +48,6 @@ export function homeForRole(role: UserRole): string {
 }
 
 export function navForProfile(profile: { role: UserRole; subrole: string | null }) {
-  const links = NAV_BY_ROLE[profile.role];
-  if (profile.role === "reciclador" && profile.subrole === "individual") {
-    return [
-      ...links,
-      { href: "/organizacion/ofertas", label: "Ofertas" },
-      { href: "/organizacion/rutas", label: "Asignar rutas" },
-      { href: "/organizacion/entregas", label: "Revisar entregas" },
-      { href: "/organizacion/lotes", label: "Lotes" },
-    ];
-  }
-  return links;
+  void profile.subrole;
+  return NAV_BY_ROLE[profile.role];
 }

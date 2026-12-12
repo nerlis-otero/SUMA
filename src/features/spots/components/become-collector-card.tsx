@@ -70,8 +70,13 @@ export function BecomeCollectorCard() {
 
           {kind === "miembro" ? (
             <div className="space-y-2">
-              <Label htmlFor="org_id">Código de la organización</Label>
-              <Input id="org_id" name="org_id" required placeholder="Pega el código que te dio la organización" />
+              <Label htmlFor="invite_code">Código de invitación</Label>
+              <Input
+                id="invite_code"
+                name="invite_code"
+                required
+                placeholder="RYG-XXXX-XXXX"
+              />
             </div>
           ) : null}
 

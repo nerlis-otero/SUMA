@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import type { Collection } from "@/features/collections/queries";
+import type { MaterialType } from "@/features/offers/queries";
 import { formatKg, MATERIAL_CONDITION_LABELS, REVIEW_STATUS_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Enums } from "@/types/database";
@@ -14,11 +15,27 @@ const REVIEW_STYLES: Record<Enums<"review_status">, string> = {
 
 export function CollectionCard({
   collection,
+  materials = [],
   children,
 }: {
   collection: Collection;
+  materials?: MaterialType[];
   children?: ReactNode;
 }) {
+  const weightAdjusted =
+    collection.review !== "pendiente" &&
+    Number(collection.weight_kg) !== Number(collection.declared_weight_kg);
+  const materialAdjusted =
+    collection.review !== "pendiente" &&
+    collection.material_type_id !== collection.declared_material_type_id;
+  const conditionAdjusted =
+    collection.review !== "pendiente" &&
+    collection.material_condition !== collection.declared_material_condition;
+
+  const declaredMaterial = materialAdjusted
+    ? materials.find((m) => m.id === collection.declared_material_type_id)
+    : undefined;
+
   return (
     <article className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
       <div className="space-y-4 p-5 pb-3">
@@ -74,8 +91,10 @@ export function CollectionCard({
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-[#4C6B8A]">Peso:</dt>
-              <dd className="font-semibold text-[#1B3B5F]">
-                {formatKg(collection.weight_kg)}
+              <dd className="text-right font-semibold text-[#1B3B5F]">
+                {weightAdjusted
+                  ? `Declarado ${formatKg(collection.declared_weight_kg)} · Recibido ${formatKg(collection.weight_kg)}`
+                  : formatKg(collection.weight_kg)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -87,8 +106,18 @@ export function CollectionCard({
           </dl>
         </div>
 
+        {(materialAdjusted || conditionAdjusted) && (
+          <p className="rounded-xl bg-[#F3F9FE] px-3 py-1.5 text-xs text-[#4C6B8A]">
+            Declarado inicialmente:{" "}
+            {declaredMaterial
+              ? `${declaredMaterial.category} · ${declaredMaterial.presentation}`
+              : `${collection.material.category} · ${collection.material.presentation}`}{" "}
+            ({MATERIAL_CONDITION_LABELS[collection.declared_material_condition]})
+          </p>
+        )}
+
         {children ? (
-          <div className="flex flex-wrap items-center gap-2 border-t border-[#E6F0FA] pt-3">
+          <div className="space-y-3 border-t border-[#E6F0FA] pt-3">
             {children}
           </div>
         ) : null}

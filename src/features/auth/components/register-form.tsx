@@ -125,10 +125,15 @@ export function RegisterForm() {
 
       {isMember ? (
         <div className="space-y-2">
-          <Label htmlFor="org_id">Codigo de la organizacion</Label>
-          <Input id="org_id" name="org_id" required />
+          <Label htmlFor="invite_code">Código de invitación</Label>
+          <Input
+            id="invite_code"
+            name="invite_code"
+            placeholder="RYG-XXXX-XXXX"
+            required
+          />
           <p className="text-xs text-muted-foreground">
-            La organizacion lo comparte desde su panel.
+            La organización lo genera desde su panel (vigente 15 minutos).
           </p>
         </div>
       ) : null}

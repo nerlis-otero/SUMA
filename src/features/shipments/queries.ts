@@ -12,9 +12,19 @@ export type Shipment = Tables<"shipments"> & {
 
 const fields = "*, offer:offers!inner(*,material:material_types(category,presentation)), organization:organizations(name)";
 
+/**
+ * Ofertas con los kg aprobados completos y sin lote. Incluye las que aun tienen
+ * entregas pendientes: ShippableOffers las muestra con el aviso de revisarlas
+ * en vez del boton de enviar (ship_batch las rechaza desde 0005).
+ */
 export async function listShippableOffers(): Promise<OfferWithProgress[]> {
   const offers = await listOrgOffers();
-  return offers.filter(offer => offer.status === "en_proceso" && !offer.shipment && offer.approved_kg >= offer.quantity_kg);
+  return offers.filter(
+    (offer) =>
+      offer.status === "en_proceso" &&
+      !offer.shipment &&
+      offer.approved_kg >= offer.quantity_kg,
+  );
 }
 
 export async function listOrgShipments(): Promise<Shipment[]> {

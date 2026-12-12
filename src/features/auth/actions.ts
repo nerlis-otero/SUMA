@@ -85,18 +85,30 @@ export async function signUp(
     role: text(formData, "role"),
     subrole: text(formData, "subrole") || undefined,
     company_name: text(formData, "company_name") || undefined,
-    org_id: text(formData, "org_id") || undefined,
+    invite_code: text(formData, "invite_code") || undefined,
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0].message };
   }
   const v = parsed.data;
 
-  // Solo se envian los datos que aplican al rol; un org_id vacio rompe el trigger.
+  // Solo se envian los datos que aplican al rol; un invite_code vacio rompe el trigger.
   const isMember = v.role === "reciclador" && v.subrole === "miembro";
   const hasSubrole = v.role === "avistador" || v.role === "reciclador";
 
   const supabase = await createClient();
+  if (isMember) {
+    const { data: valid } = await supabase.rpc("invite_code_is_valid", {
+      p_code: v.invite_code!,
+    });
+    if (!valid) {
+      return {
+        ok: false,
+        error: "El código de invitación no es válido. Pídele uno nuevo a tu organización.",
+      };
+    }
+  }
+
   const { data, error } = await supabase.auth.signUp({
     email: v.email,
     password: v.password,
@@ -107,7 +119,7 @@ export async function signUp(
         full_name: v.full_name,
         company_name: v.company_name || undefined,
         phone: v.phone || undefined,
-        org_id: isMember ? v.org_id : undefined,
+        invite_code: isMember ? v.invite_code : undefined,
       },
     },
   });

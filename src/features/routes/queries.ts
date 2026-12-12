@@ -5,8 +5,7 @@ import type { Profile } from "@/features/auth/queries";
 import type { Material } from "@/features/offers/queries";
 
 export function canManageOrg(profile: Profile): boolean {
-  return profile.org_id != null && (profile.role === "organizacion" ||
-    (profile.role === "reciclador" && profile.subrole === "individual"));
+  return profile.role === "organizacion" && profile.org_id != null;
 }
 
 export type Collector = Pick<Profile, "id" | "full_name" | "subrole">;

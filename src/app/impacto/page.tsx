@@ -82,9 +82,11 @@ export default async function Page() {
         </div>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-[#1B3B5F]">Top 10 recicladores</h2>
+          <h2 className="text-lg font-bold text-[#1B3B5F]">
+            Top 10 recicladores por kg recuperados
+          </h2>
           {top.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aun no hay puntos.</p>
+            <p className="text-sm text-muted-foreground">Aun no hay entregas aprobadas.</p>
           ) : (
             <Card className="overflow-hidden pb-0">
               <CardContent>
@@ -93,8 +95,7 @@ export default async function Page() {
                     <TableRow>
                       <TableHead>#</TableHead>
                       <TableHead>Reciclador</TableHead>
-                      <TableHead className="text-right">Kg</TableHead>
-                      <TableHead className="text-right">Puntos</TableHead>
+                      <TableHead className="text-right">Kg recuperados</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -102,11 +103,8 @@ export default async function Page() {
                       <TableRow key={r.profile_id ?? i}>
                         <TableCell className="font-semibold text-[#257BC0]">{i + 1}</TableCell>
                         <TableCell className="font-medium">{r.full_name ?? "Sin nombre"}</TableCell>
-                        <TableCell className="text-right">
-                          {formatKg(r.kg ?? 0)}
-                        </TableCell>
                         <TableCell className="text-right font-semibold text-[#2A5B10]">
-                          {r.points ?? 0}
+                          {formatKg(r.kg ?? 0)}
                         </TableCell>
                       </TableRow>
                     ))}

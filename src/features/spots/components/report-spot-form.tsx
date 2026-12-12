@@ -9,19 +9,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPickerLazy } from "@/features/map";
+import type { MaterialType } from "@/features/offers/queries";
 import { initialActionResult, type ActionResult } from "@/lib/action-result";
 import { compressImage, formatFileSize } from "@/lib/compress-image";
-import type { MaterialType } from "@/features/offers/queries";
 
 import { reportSpotAction } from "../actions";
 import { selectClass } from "./select-class";
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
-export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
+export function ReportSpotForm({
+  materials,
+  afterReportHref = "/avistador/mis-reportes",
+  afterReportLabel = "Mis reportes",
+}: {
+  materials: MaterialType[];
+  afterReportHref?: string;
+  afterReportLabel?: string;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
-  // Cambia tras cada reporte guardado: vuelve a montar el mapa y borra el punto.
   const [sentCount, setSentCount] = useState(0);
   const [isSubmitting, startTransition] = useTransition();
   const [clientError, setClientError] = useState<string | null>(null);
@@ -30,15 +37,13 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
   const [compressing, setCompressing] = useState(false);
   const photoSeq = useRef(0);
 
-  // El formulario se envia a mano (sin action=) para que React no lo reinicie:
-  // tras un error se conservan los campos; solo se limpian si se guardo.
   const [state, formAction, pending] = useActionState(
     async (prev: ActionResult, data: FormData) => {
       const result = await reportSpotAction(prev, data);
       if (result.ok) {
         formRef.current?.reset();
         setPhotoInfo(null);
-        setSentCount((count) => count + 1);
+        setSentCount((n) => n + 1);
       }
       requestAnimationFrame(() =>
         statusRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
@@ -47,13 +52,16 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
     },
     initialActionResult,
   );
-  const busy = pending || isSubmitting;
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || compressing || photoError) return;
+    if (isSubmitting || pending || compressing || photoError) {
+      return;
+    }
     const data = new FormData(event.currentTarget);
-    if (String(data.get("lat") ?? "") === "" || String(data.get("lng") ?? "") === "") {
+    const lat = String(data.get("lat") ?? "");
+    const lng = String(data.get("lng") ?? "");
+    if (lat === "" || lng === "") {
       setClientError("Marca la ubicación del foco en el mapa antes de enviar.");
       requestAnimationFrame(() =>
         statusRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
@@ -65,26 +73,32 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
   }
 
   const error = clientError ?? photoError ?? state.error;
+  const busy = isSubmitting || pending;
 
   return (
     <form ref={formRef} onSubmit={onSubmit} className="space-y-4">
-      <div ref={statusRef} aria-live="polite" className="space-y-2 empty:hidden">
+      <div ref={statusRef} aria-live="polite">
         {error ? (
-          <Alert variant="destructive">
+          <Alert variant="destructive" className="rounded-2xl">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
-        ) : null}
-        {!error && state.ok && state.message ? (
-          <Alert>
-            <AlertDescription>
-              {state.message}{" "}
-              <Link href="/avistador/mis-reportes" className="font-medium underline">
-                Ver mis reportes
+        ) : state.ok ? (
+          <Alert className="rounded-2xl border-[#CBE6B0] bg-[#F2FAEC]">
+            <AlertDescription className="text-[#1B3B5F]">
+              <span className="font-semibold">
+                {state.message ?? "Foco reportado. Ya aparece en el mapa"}{" "}
+              </span>
+              <Link
+                href={afterReportHref}
+                className="font-semibold text-[#257BC0] underline underline-offset-4"
+              >
+                {afterReportLabel}
               </Link>
             </AlertDescription>
           </Alert>
         ) : null}
       </div>
+
       <div className="space-y-2">
         <Label htmlFor="title">Título</Label>
         <Input id="title" name="title" required placeholder="Botellas en la playa de Bocagrande" />
@@ -151,6 +165,7 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
         />
         {photoInfo ? <p className="text-sm text-muted-foreground">{photoInfo}</p> : null}
       </div>
+
       <Button
         type="submit"
         disabled={busy || compressing || photoError != null}

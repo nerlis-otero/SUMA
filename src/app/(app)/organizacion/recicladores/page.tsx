@@ -1,36 +1,46 @@
-// Recicladores de la organización y su código de invitación.
+// Recicladores de la organización e invitaciones de un solo uso (15 minutos).
 
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
-import { requireProfile } from "@/features/auth/queries";
+import {
+  InvitesPanel,
+  type OrgInviteItem,
+} from "@/features/routes/components/organizacion/invites-panel";
 import { listOrgCollectors } from "@/features/routes/queries";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function Page() {
-  const [profile, collectors] = await Promise.all([requireProfile(), listOrgCollectors()]);
+  const db = await createClient();
+  const [collectors, invitesResult] = await Promise.all([
+    listOrgCollectors(),
+    db
+      .from("organization_invites")
+      .select(
+        "code, created_at, expires_at, used_at, revoked_at, used_by:profiles!organization_invites_used_by_fkey(full_name)",
+      )
+      .order("created_at", { ascending: false })
+      .throwOnError(),
+  ]);
+
+  const nowMs = new Date().getTime();
+  const invites: OrgInviteItem[] = invitesResult.data.map((row) => ({
+    code: row.code,
+    created_at: row.created_at,
+    expires_at: row.expires_at,
+    used_at: row.used_at,
+    revoked_at: row.revoked_at,
+    used_by: row.used_by,
+    isExpired: Date.parse(row.expires_at) <= nowMs,
+  }));
 
   return (
     <main className="space-y-8">
       <CompanyPageHeader
         title="Recicladores"
-        subtitle="Comparte el código de invitación y consulta los miembros de tu organización."
+        subtitle="Genera códigos de un solo uso para vincular recicladores y revisa los miembros actuales."
       />
 
-      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
-        <div className="space-y-3 p-6 pb-4">
-          <h2 className="text-base font-bold text-[#1B3B5F]">
-            Código de invitación
-          </h2>
-          <p className="text-sm text-[#4C6B8A]">
-            Comparte este código: los recicladores lo usan al registrarse como miembros.
-          </p>
-          <div className="rounded-2xl bg-[#F2F8FD] p-3.5 ring-1 ring-[#D5E6F5]">
-            <code className="select-all break-all font-mono text-sm font-semibold text-[#257BC0]">
-              {profile.org_id}
-            </code>
-          </div>
-        </div>
-        <CardWaveBottom variant="green" />
-      </div>
+      <InvitesPanel invites={invites} />
 
       <section aria-labelledby="miembros" className="space-y-4">
         <h2 id="miembros" className="text-lg font-bold text-[#1B3B5F]">

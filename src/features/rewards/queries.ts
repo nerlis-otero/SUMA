@@ -16,7 +16,7 @@ export async function getMyPoints(): Promise<MyPoints> {
 
 export async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   const db = await createClient();
-  return (await db.from("leaderboard").select("*").order("points", { ascending: false }).order("full_name").throwOnError()).data;
+  return (await db.from("leaderboard").select("*").order("kg", { ascending: false }).order("full_name").throwOnError()).data;
 }
 
 export async function getImpactStats(): Promise<ImpactStats> {

@@ -171,10 +171,13 @@ export default async function Page() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {collections.map(({ id, weight_kg, review, created_at }) => (
+                  {collections.map(({ id, weight_kg, declared_weight_kg, review, created_at }) => (
                     <TableRow key={id}>
                       <TableCell className="font-semibold text-[#1B3B5F]">
-                        {formatKg(weight_kg)}
+                        {review !== "pendiente" &&
+                        Number(weight_kg) !== Number(declared_weight_kg)
+                          ? `Declarado ${formatKg(declared_weight_kg)} · Recibido ${formatKg(weight_kg)}`
+                          : formatKg(weight_kg)}
                       </TableCell>
                       <TableCell>
                         <span

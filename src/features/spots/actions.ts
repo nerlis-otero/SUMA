@@ -4,10 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { parseForm, toActionError, type ActionResult } from "@/lib/action-result";
 import { requireProfile, requireRole } from "@/features/auth/queries";
-import { becomeCollector } from "@/lib/rpc";
+import { becomeCollector, joinOrganization } from "@/lib/rpc";
 import { uploadEvidence } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
-import { becomeCollectorSchema, reportSpotSchema } from "./schemas";
+import {
+  becomeCollectorSchema,
+  joinOrganizationSchema,
+  reportSpotSchema,
+} from "./schemas";
 
 export async function reportSpotAction(
   _prev: ActionResult,
@@ -33,10 +37,12 @@ export async function reportSpotAction(
     }).throwOnError();
     revalidatePath("/empresa/mapa");
     revalidatePath("/reciclador/mapa");
+    revalidatePath("/reciclador/progreso");
+    revalidatePath("/reciclador/reportar");
     revalidatePath("/avistador/mapa");
     revalidatePath("/avistador/mis-reportes");
     revalidatePath("/organizacion/rutas");
-    return { ok: true, message: "Foco reportado. Ya aparece en el mapa." };
+    return { ok: true, message: "Foco reportado. Ya aparece en el mapa" };
   } catch (error) {
     unstable_rethrow(error);
     return toActionError(error);
@@ -50,7 +56,27 @@ export async function becomeCollectorAction(
   try {
     await requireRole("avistador");
     const values = parseForm(becomeCollectorSchema, formData);
-    await becomeCollector({ p_org: values.kind === "miembro" ? values.org_id : undefined });
+    if (values.kind === "miembro") {
+      await joinOrganization({ p_code: values.invite_code });
+    } else {
+      await becomeCollector({});
+    }
+    revalidatePath("/", "layout");
+  } catch (error) {
+    unstable_rethrow(error);
+    return toActionError(error);
+  }
+  redirect("/reciclador/rutas");
+}
+
+export async function joinOrganizationAction(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  try {
+    await requireRole("reciclador");
+    const values = parseForm(joinOrganizationSchema, formData);
+    await joinOrganization({ p_code: values.invite_code });
     revalidatePath("/", "layout");
   } catch (error) {
     unstable_rethrow(error);
