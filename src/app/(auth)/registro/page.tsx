@@ -12,13 +12,13 @@ export default async function Page() {
     redirect(homeForRole(profile.role));
   }
   return (
-    <div className="suma-rise overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]">
+    <div className="suma-rise overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-border">
       <div className="space-y-5 p-6 pb-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#1B3B5F]">
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
             Crear cuenta
           </h1>
-          <p className="text-sm text-[#4C6B8A]">
+          <p className="text-sm text-muted-foreground">
             Elige tu rol y súmate a la economía circular del plástico en Cartagena.
           </p>
         </div>

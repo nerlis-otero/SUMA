@@ -14,7 +14,7 @@ export default async function Page() {
         title="Reportar foco"
         subtitle="Tómale la foto al foco: SUMI, la IA de SUMA, te ayuda a identificar el material. Luego márcalo en el mapa."
       />
-      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
         <div className="p-6 pb-4">
           <ReportSpotForm materials={materials} />
         </div>

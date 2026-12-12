@@ -15,14 +15,14 @@ import type { Enums } from "@/types/database";
 const SPOT_BADGE: Record<Enums<"spot_status">, string> = {
   reportado: "bg-[#FEECEC] text-[#B42318]",
   asignado: "bg-[#FFF6DF] text-[#8E5B00]",
-  recogido: "bg-[#EAF6DC] text-[#2A5B10]",
+  recogido: "bg-accent text-[#2A5B10]",
 };
 
 export default async function Page() {
   const spots = await listMySpots();
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Mis reportes"
         subtitle="Haz seguimiento al estado de cada foco reportado en Cartagena."
@@ -40,11 +40,11 @@ export default async function Page() {
       />
 
       {spots.length === 0 ? (
-        <div className="rounded-3xl bg-white p-10 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-          <p className="text-base font-medium text-[#1B3B5F]">
+        <div className="rounded-3xl bg-white p-10 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-border">
+          <p className="text-base font-medium text-foreground">
             Aún no has reportado focos.
           </p>
-          <p className="mt-1 text-sm text-[#4C6B8A]">
+          <p className="mt-1 text-sm text-muted-foreground">
             Reporta plástico acumulado en playas, caños o comercios para que un reciclador lo recoja.
           </p>
         </div>
@@ -52,19 +52,19 @@ export default async function Page() {
         <ul className="suma-stagger grid gap-4 md:grid-cols-2">
           {spots.map((spot) => (
             <li key={spot.id} className="min-w-0">
-              <article className="flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+              <article className="flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
                 <div className="flex items-center gap-3 p-4 pb-3 sm:gap-3.5 sm:p-5">
                   {spot.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={spot.photo_url}
                       alt={spot.title}
-                      className="size-14 shrink-0 rounded-2xl object-cover ring-1 ring-[#D5E6F5] sm:size-16"
+                      className="size-14 shrink-0 rounded-2xl object-cover ring-1 ring-border sm:size-16"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#EEF7FD] sm:size-16 text-[#257BC0] ring-1 ring-[#D5E6F5]"
+                      className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#EEF7FD] sm:size-16 text-primary ring-1 ring-border"
                     >
                       <svg viewBox="0 0 24 24" fill="none" className="size-7">
                         <path
@@ -77,10 +77,10 @@ export default async function Page() {
                     </span>
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="line-clamp-2 text-base leading-snug font-bold break-words text-[#1B3B5F] sm:line-clamp-1">
+                    <p className="line-clamp-2 text-base leading-snug font-bold break-words text-foreground sm:line-clamp-1">
                       {spot.title}
                     </p>
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4C6B8A]">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                       {formatDate(spot.created_at)}
                       {/* En movil la etiqueta va bajo el titulo para no robarle ancho. */}
                       <span

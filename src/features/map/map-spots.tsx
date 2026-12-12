@@ -1,6 +1,6 @@
 import type { MapSpot } from "@/features/spots/queries";
 
-import { SPOT_STATUS_COLORS } from "./spot-status";
+import { SpotGlyph } from "./spot-glyph";
 
 export function toMapSpots(spots: MapSpot[]) {
   return spots.map(({ material, ...spot }) => ({
@@ -14,9 +14,9 @@ export function SpotCounts({ spots }: { spots: MapSpot[] }) {
   for (const { status } of spots) counts[status] += 1;
 
   const items = [
-    { label: "Reportados", value: counts.reportado, color: SPOT_STATUS_COLORS.reportado },
-    { label: "Asignados", value: counts.asignado, color: SPOT_STATUS_COLORS.asignado },
-    { label: "Recogidos", value: counts.recogido, color: SPOT_STATUS_COLORS.recogido },
+    { label: "Reportados", value: counts.reportado, status: "reportado" },
+    { label: "Asignados", value: counts.asignado, status: "asignado" },
+    { label: "Recogidos", value: counts.recogido, status: "recogido" },
   ] as const;
 
   return (
@@ -24,13 +24,9 @@ export function SpotCounts({ spots }: { spots: MapSpot[] }) {
       {items.map((item) => (
         <li
           key={item.label}
-          className="inline-flex items-center gap-2 rounded-full bg-[#F3F9FE] px-3.5 py-1 font-medium text-[#1B3B5F] ring-1 ring-[#D5E6F5]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#F3F9FE] px-3.5 py-1 font-medium text-foreground ring-1 ring-border"
         >
-          <span
-            aria-hidden="true"
-            className="size-2.5 rounded-full"
-            style={{ backgroundColor: item.color }}
-          />
+          <SpotGlyph status={item.status} size={16} />
           <span>
             {item.label}: <strong>{item.value}</strong>
           </span>

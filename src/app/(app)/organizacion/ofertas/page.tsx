@@ -12,8 +12,8 @@ import type { Enums } from "@/types/database";
 
 function OrgOfferBadge({ status }: { status: Enums<"offer_status"> }) {
   const styles: Record<Enums<"offer_status">, string> = {
-    en_proceso: "bg-[#E3F1FC] text-[#257BC0]",
-    completada: "bg-[#EAF6DC] text-[#2A5B10]",
+    en_proceso: "bg-[#E3F1FC] text-primary",
+    completada: "bg-accent text-[#2A5B10]",
     pendiente: "bg-[#FFF6DF] text-[#8E5B00]",
     cancelada: "bg-[#FEECEC] text-[#B42318]",
   };
@@ -31,7 +31,7 @@ export default async function Page() {
   ]);
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <div className="relative">
         <CompanyPageHeader title="Ofertas" />
         {/* Detalle decorativo costero en escritorio */}
@@ -42,11 +42,11 @@ export default async function Page() {
 
       <section aria-labelledby="disponibles" className="space-y-4">
         <div className="flex items-center gap-2">
-          <svg viewBox="0 0 20 20" fill="none" className="size-5 text-[#1B3B5F]" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" className="size-5 text-foreground" aria-hidden="true">
             <rect x="2.5" y="6" width="15" height="10.5" rx="2" fill="#1B3B5F" fillOpacity="0.12" stroke="#1B3B5F" strokeWidth="1.6" />
             <path d="M7 6V4.5C7 3.7 7.7 3 8.5 3H11.5C12.3 3 13 3.7 13 4.5V6" stroke="#1B3B5F" strokeWidth="1.6" />
           </svg>
-          <h2 id="disponibles" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="disponibles" className="text-lg font-bold text-foreground">
             Disponibles
           </h2>
         </div>
@@ -55,11 +55,11 @@ export default async function Page() {
 
       <section aria-labelledby="mis-ofertas" className="space-y-4">
         <div className="flex items-center gap-2">
-          <svg viewBox="0 0 20 20" fill="none" className="size-5 text-[#257BC0]" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" className="size-5 text-primary" aria-hidden="true">
             <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.6" />
             <path d="M6.8 10.2L9 12.4L13.5 7.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <h2 id="mis-ofertas" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="mis-ofertas" className="text-lg font-bold text-foreground">
             Mis ofertas
           </h2>
         </div>
@@ -78,19 +78,19 @@ export default async function Page() {
               return (
                 <article
                   key={offer.id}
-                  className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
+                  className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border"
                 >
                   <div className="flex items-start gap-3 p-5 pb-3">
                     <PetBottleIllustration presentation={offer.material.presentation} />
                     <div className="min-w-0 flex-1 space-y-3">
                       <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h3 className="text-base font-bold text-[#1B3B5F]">
+                        <h3 className="text-base font-bold text-foreground">
                           {offer.material.category} · {offer.material.presentation}
                         </h3>
                         <OrgOfferBadge status={offer.status} />
                       </div>
-                      <p className="text-sm text-[#4C6B8A]">
-                        <strong className="font-semibold text-[#1B3B5F]">
+                      <p className="text-sm text-muted-foreground">
+                        <strong className="font-semibold text-foreground">
                           {formatKg(offer.approved_kg)}
                         </strong>{" "}
                         aprobados de {formatKg(offer.quantity_kg)} pedidos

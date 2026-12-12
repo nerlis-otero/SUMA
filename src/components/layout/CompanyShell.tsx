@@ -1,21 +1,27 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { SumaLogo } from "@/components/brand/SumaLogo";
+import { SumaLogo, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
 import { CompanyNav } from "@/components/layout/CompanyNav";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/auth/actions";
 import type { Profile } from "@/features/auth/queries";
-import { homeForRole, navForProfile, ROLE_LABELS, type UserRole } from "@/features/auth/roles";
-import { cn } from "@/lib/utils";
+import {
+  homeForRole,
+  navForProfile,
+  profileHref,
+  ROLE_LABELS,
+  type UserRole,
+} from "@/features/auth/roles";
 import { OnboardingDialog } from "@/features/onboarding/OnboardingDialog";
 import { OnboardingTrigger } from "@/features/onboarding/OnboardingTrigger";
+import { cn } from "@/lib/utils";
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
-  empresa: "bg-[#EAF6DC] text-[#2A5B10]",
-  organizacion: "bg-[#EAF6DC] text-[#2A5B10]",
-  reciclador: "bg-[#E3F1FC] text-[#257BC0]",
+  empresa: "bg-[#EEF0F4] text-foreground",
+  organizacion: "bg-accent text-[#2A5B10]",
+  reciclador: "bg-[#E3F1FC] text-primary",
   avistador: "bg-[#E2F5F1] text-[#146C5F]",
 };
 
@@ -28,11 +34,17 @@ export function CompanyShell({
 }) {
   const navItems = navForProfile(profile);
   const displayName =
-    profile.company_name?.trim() || profile.full_name || ROLE_LABELS[profile.role];
+    profile.company_name?.trim() || profile.full_name.trim() || ROLE_LABELS[profile.role];
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
   const roleBadgeClass = ROLE_BADGE_STYLES[profile.role];
+  const profileLink = profileHref(profile.role);
 
   return (
-    <div className="relative flex min-h-screen bg-gradient-to-b from-[#EAF4FD] via-[#F4FAFF] to-[#E2F0FB] text-[#1B3B5F]">
+    <div className="relative flex min-h-screen bg-gradient-to-b from-[#EAF4FD] via-[#F4FAFF] to-[#E2F0FB] text-foreground">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -54,7 +66,7 @@ export function CompanyShell({
       </svg>
 
       {/* Sidebar izquierdo en escritorio */}
-      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-[#D5E6F5] bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex">
+      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex">
         <div className="space-y-6 py-6">
           <div className="flex justify-center px-4">
             <Link href={homeForRole(profile.role)} className="inline-flex flex-col items-center gap-1">
@@ -89,16 +101,21 @@ export function CompanyShell({
       {/* Columna principal */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col max-md:pb-[calc(3.75rem+env(safe-area-inset-bottom))]">
         {/* Cabecera móvil */}
-        <header className="sticky top-0 z-30 border-b border-[#D5E6F5] bg-white/95 px-4 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-30 border-b border-border bg-white/95 px-4 backdrop-blur md:hidden">
           <div className="flex items-center justify-between gap-3 py-3">
             <Link href={homeForRole(profile.role)} className="shrink-0">
-              <SumaLogo markClassName="h-11 w-auto" />
+              <SumaLogo markClassName={SUMA_LOGO_HEADER_CLASS} />
             </Link>
             <div className="flex min-w-0 items-center gap-2">
               <OnboardingTrigger role={profile.role} />
-              <span className={cn("max-w-36 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold max-[359px]:hidden sm:max-w-none", roleBadgeClass)}>
-                {ROLE_LABELS[profile.role]}
-              </span>
+              <Link
+                href={profileLink}
+                aria-label="Ver mi perfil"
+                title="Mi perfil"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-white shadow-sm transition-transform hover:scale-105 motion-reduce:transition-none"
+              >
+                {initials}
+              </Link>
               <form action={signOut}>
                 <Button type="submit" variant="outline" size="sm" className="rounded-full">
                   Salir
@@ -112,24 +129,23 @@ export function CompanyShell({
         {/* Cabecera superior en escritorio */}
         <header className="hidden items-center justify-between gap-4 px-8 pt-5 pb-2 md:flex">
           <div className="w-24" aria-hidden="true" />
-          <div className="flex items-center gap-2.5 rounded-full bg-white/95 py-1.5 pr-2 pl-4 shadow-[0_6px_22px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]">
+          <div className="flex items-center gap-2.5 rounded-full bg-white/95 py-1.5 pr-2 pl-4 shadow-[0_6px_22px_rgba(27,59,95,0.08)] ring-1 ring-border">
             <div className="text-right leading-tight">
-              <div className="max-w-44 truncate text-sm font-semibold text-[#1B3B5F]">
+              <div className="max-w-44 truncate text-sm font-semibold text-foreground">
                 {displayName}
               </div>
               <span className={cn("inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold", roleBadgeClass)}>
                 {ROLE_LABELS[profile.role]}
               </span>
             </div>
-            <span
-              className="grid size-8 place-items-center rounded-full bg-[#F1F7FD] text-[#257BC0] ring-1 ring-[#D5E6F5]"
-              aria-hidden="true"
+            <Link
+              href={profileLink}
+              aria-label="Ver mi perfil"
+              title="Mi perfil"
+              className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-white shadow-sm transition-transform hover:scale-105 motion-reduce:transition-none"
             >
-              <svg viewBox="0 0 20 20" fill="none" className="size-4">
-                <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M4.5 16.5C4.5 13.7 6.9 11.5 10 11.5C13.1 11.5 15.5 13.7 15.5 16.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </span>
+              {initials}
+            </Link>
             <OnboardingTrigger role={profile.role} />
             <form action={signOut}>
               <Button type="submit" variant="outline" size="sm" className="rounded-full px-3">
@@ -159,7 +175,7 @@ export function CompanyShell({
           </svg>
         </div>
 
-        <OnboardingDialog role={profile.role} />
+        <OnboardingDialog role={profile.role} userId={profile.id} />
       </div>
     </div>
   );

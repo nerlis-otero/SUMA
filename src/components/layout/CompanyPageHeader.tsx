@@ -36,7 +36,7 @@ export function CompanyPageHeader({
             />
           </svg>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#1B3B5F] sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               {title}
             </h1>
             <svg
@@ -55,7 +55,7 @@ export function CompanyPageHeader({
           </div>
         </div>
         {subtitle ? (
-          <p className="text-sm text-[#4C6B8A]">{subtitle}</p>
+          <p className="text-sm text-muted-foreground">{subtitle}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

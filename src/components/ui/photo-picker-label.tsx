@@ -20,8 +20,8 @@ export function PhotoPickerLabel({
       htmlFor={htmlFor}
       className={cn(
         "flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed px-4 py-3 transition-colors touch-manipulation",
-        "border-[#B9D6EE] bg-[#F4FAFF] text-[#1B3B5F] hover:border-primary hover:bg-[#EAF4FD] active:scale-[0.99] motion-reduce:active:scale-100",
-        "peer-focus-visible:border-primary peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+        "border-[#B9D6EE] bg-[#F4FAFF] text-foreground hover:border-primary hover:bg-[#EAF4FD] active:scale-[0.99] motion-reduce:active:scale-100",
+        "peer-focus-visible:border-primary peer-focus-visible:ring-3 peer-focus-visible:ring-ring",
       )}
     >
       <span

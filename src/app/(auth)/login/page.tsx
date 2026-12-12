@@ -23,9 +23,9 @@ export default async function Page({
   }
 
   return (
-    <div className="suma-rise overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]">
+    <div className="suma-rise overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-border">
       <div className="space-y-5 p-6 pb-4">
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#1B3B5F]">
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
           Iniciar sesión
         </h1>
         <LoginForm next={nextPath} />

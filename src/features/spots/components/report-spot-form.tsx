@@ -17,6 +17,7 @@ import { compressImage, formatFileSize } from "@/lib/compress-image";
 import { reportSpotAction } from "../actions";
 import { selectClass } from "./select-class";
 import { PhotoPickerLabel } from "@/components/ui/photo-picker-label";
+import { Spinner } from "@/components/feedback/Spinner";
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
@@ -105,13 +106,13 @@ export function ReportSpotForm({
           </Alert>
         ) : state.ok ? (
           <Alert className="rounded-2xl border-[#CBE6B0] bg-[#F2FAEC]">
-            <AlertDescription className="text-[#1B3B5F]">
+            <AlertDescription className="text-foreground">
               <span className="font-semibold">
                 {state.message ?? "Foco reportado. Ya aparece en el mapa"}{" "}
               </span>
               <Link
                 href={afterReportHref}
-                className="font-semibold text-[#257BC0] underline underline-offset-4"
+                className="font-semibold text-primary underline underline-offset-4"
               >
                 {afterReportLabel}
               </Link>
@@ -205,8 +206,10 @@ export function ReportSpotForm({
         <Label htmlFor="description">Descripción</Label>
         <Textarea id="description" name="description" rows={3} />
       </div>
-      <div className="space-y-2">
-        <Label>Ubicación</Label>
+      <div role="group" aria-labelledby="spot-location-label" className="space-y-2">
+        <p id="spot-location-label" className="text-sm leading-none font-medium select-none">
+          Ubicación
+        </p>
         <LocationPickerLazy key={sentCount} onChange={() => setClientError(null)} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -239,7 +242,7 @@ export function ReportSpotForm({
         disabled={busy || compressing || photoError != null}
         className="w-full rounded-full sm:w-auto"
       >
-        {busy ? "Enviando…" : "Reportar foco →"}
+        {busy ? <><Spinner /> Enviando…</> : "Reportar foco"}
       </Button>
     </form>
   );

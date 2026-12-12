@@ -1,13 +1,15 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { CircleMarker, Popup } from "react-leaflet";
+import L from "leaflet";
+import { Marker, Popup } from "react-leaflet";
 
 import { SPOT_STATUS_LABELS } from "@/lib/format";
 import type { Enums } from "@/types/database";
 
 import { BaseMap } from "./base-map";
-import { SPOT_STATUSES, SPOT_STATUS_COLORS } from "./spot-status";
+import { SpotGlyph } from "./spot-glyph";
+import { SPOT_STATUSES, spotGlyphSvg } from "./spot-status";
 
 type MapSpot = {
   id: string;
@@ -18,38 +20,44 @@ type MapSpot = {
   subtitle?: string;
 };
 
+// 28 px visibles dentro de un area tactil de 44 px.
+const ICONS = Object.fromEntries(
+  SPOT_STATUSES.map((status) => [
+    status,
+    L.divIcon({
+      className: "suma-spot-icon",
+      html: `<span style="display:grid;place-items:center;width:44px;height:44px;filter:drop-shadow(0 2px 4px rgba(27,59,95,.35))">${spotGlyphSvg(status, 28)}</span>`,
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
+      popupAnchor: [0, -14],
+    }),
+  ]),
+) as Record<Enums<"spot_status">, L.DivIcon>;
+
 export function SpotsMap({ spots }: { spots: MapSpot[] }) {
   return (
     <div className="space-y-3">
       <BaseMap>
         {spots.map(({ id, title, lat, lng, status, subtitle }) => (
-          <CircleMarker
+          <Marker
             key={id}
-            center={[lat, lng]}
-            radius={8}
-            pathOptions={{
-              color: "#fff",
-              weight: 2,
-              fillColor: SPOT_STATUS_COLORS[status],
-              fillOpacity: 1,
-            }}
+            position={[lat, lng]}
+            icon={ICONS[status]}
+            title={`${title}: ${SPOT_STATUS_LABELS[status]}`}
+            keyboard
           >
             <Popup>
               <strong>{title}</strong>
               <div>{SPOT_STATUS_LABELS[status]}</div>
               {subtitle && <div>{subtitle}</div>}
             </Popup>
-          </CircleMarker>
+          </Marker>
         ))}
       </BaseMap>
       <ul aria-label="Leyenda del mapa" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
         {SPOT_STATUSES.map((status) => (
           <li key={status} className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-3 rounded-full"
-              style={{ backgroundColor: SPOT_STATUS_COLORS[status] }}
-            />
+            <SpotGlyph status={status} />
             {SPOT_STATUS_LABELS[status]}
           </li>
         ))}

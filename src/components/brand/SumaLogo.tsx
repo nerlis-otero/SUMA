@@ -2,6 +2,17 @@ import { cn } from "@/lib/utils";
 
 type SumaTone = "color" | "white";
 
+/**
+ * Escala unica de logos por contexto (no inventar tamanos sueltos):
+ * - header: barras superiores (landing, panel movil, impacto, lote)
+ * - featured: login/registro y portadas grandes
+ * - document: certificado y 404
+ * El sidebar usa el logo vertical apilado (h-28) por ser su propio contexto.
+ */
+export const SUMA_LOGO_HEADER_CLASS = "h-10 w-auto min-[400px]:h-11 sm:h-12";
+export const SUMA_LOGO_FEATURED_CLASS = "h-20 w-auto sm:h-24";
+export const SUMA_LOGO_DOCUMENT_CLASS = "h-16 w-auto";
+
 const MARK_SRC: Record<SumaTone, string> = {
   color: "/marca/suma-icono.svg",
   white: "/marca/suma-icono-blanco.svg",

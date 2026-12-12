@@ -23,21 +23,21 @@ export default async function Page() {
   );
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Entregas"
         subtitle="Confirma peso, material y estado recibido con su foto antes de aprobar cada entrega."
       />
 
       <section aria-labelledby="pendientes" className="space-y-4">
-        <h2 id="pendientes" className="text-lg font-bold text-[#1B3B5F]">
+        <h2 id="pendientes" className="text-lg font-bold text-foreground">
           Pendientes
         </h2>
         <PendingCollections collections={pendingOpen} materials={materials} />
       </section>
 
       <section aria-labelledby="historial" className="space-y-4">
-        <h2 id="historial" className="text-lg font-bold text-[#1B3B5F]">
+        <h2 id="historial" className="text-lg font-bold text-foreground">
           Historial
         </h2>
         {history.length === 0 ? (

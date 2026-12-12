@@ -29,16 +29,16 @@ export default async function Page() {
         subtitle="Resumen de ofertas completadas listas para liquidación."
       />
 
-      <Alert className="rounded-2xl border-[#C8DEF1] bg-white">
+      <Alert className="rounded-2xl border-input bg-white">
         <AlertDescription className="text-[#385778]">
           Maqueta: los pagos en línea no están habilitados en el MVP.
         </AlertDescription>
       </Alert>
 
-      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
         <div className="space-y-4 p-6">
           {offers.length === 0 ? (
-            <p className="text-sm text-[#4C6B8A]">
+            <p className="text-sm text-muted-foreground">
               Aún no hay ofertas completadas.
             </p>
           ) : (
@@ -53,11 +53,11 @@ export default async function Page() {
               <TableBody>
                 {offers.map((o) => (
                   <TableRow key={o.id}>
-                    <TableCell className="font-medium text-[#1B3B5F]">
-                      {o.material.category} - {o.material.presentation}
+                    <TableCell className="font-medium text-foreground">
+                      {o.material.category} · {o.material.presentation}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{formatKg(o.quantity_kg)}</TableCell>
-                    <TableCell className="text-right font-semibold whitespace-nowrap text-[#1B3B5F]">
+                    <TableCell className="text-right font-semibold whitespace-nowrap text-foreground">
                       {formatCOP(o.total_value)}
                     </TableCell>
                   </TableRow>
@@ -68,8 +68,8 @@ export default async function Page() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E6F0FA] pt-4">
             <div>
-              <p className="text-xs font-medium text-[#4C6B8A]">Total acumulado</p>
-              <p className="text-xl font-extrabold text-[#1B3B5F]">
+              <p className="text-xs font-medium text-muted-foreground">Total acumulado</p>
+              <p className="text-xl font-extrabold text-foreground">
                 {formatCOP(total)}
               </p>
             </div>

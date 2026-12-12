@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
-import { SumaLogo } from "@/components/brand/SumaLogo";
+import { SumaLogo, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,6 +51,8 @@ export default async function Page({
     hdrs.get("x-forwarded-proto") ??
     (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   const loteUrl = `${proto}://${host}/lote/${encodeURIComponent(trace.code)}`;
+  // La equivalencia en botellas solo vale para PET (1 kg ≈ 40 botellas de 600 ml).
+  const isPet = trace.material.category === "PET";
   const bottles = Math.round(trace.total_kg * 40);
   const bottleText = new Intl.NumberFormat("es-CO").format(bottles);
   const firstItemAt = trace.items.reduce<string | null>(
@@ -65,7 +67,7 @@ export default async function Page({
       desc:
         trace.items.length === 0
           ? "Sin entregas registradas todavía."
-          : `${trace.items.length} entrega(s)${origins.length ? ` · ${origins.join(", ")}` : ""}`,
+          : `${trace.items.length} ${trace.items.length === 1 ? "entrega" : "entregas"}${origins.length ? ` · ${origins.join(", ")}` : ""}`,
       done: trace.items.length > 0,
     },
     {
@@ -85,7 +87,7 @@ export default async function Page({
     },
   ];
   const waText = encodeURIComponent(
-    `Lote ${trace.code} de SUMA: ${formatKg(trace.total_kg)} de ${trace.material.category} - ${trace.material.presentation} recuperados en Cartagena por ${trace.organization}. Mira su trazabilidad: ${loteUrl}`,
+    `Lote ${trace.code} de SUMA: ${formatKg(trace.total_kg)} de ${trace.material.category} · ${trace.material.presentation} recuperados en Cartagena por ${trace.organization}. Mira su trazabilidad: ${loteUrl}`,
   );
 
   return (
@@ -97,13 +99,13 @@ export default async function Page({
       <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
           <Link href="/">
-            <SumaLogo markClassName="h-12 w-auto" showSubtitle />
+            <SumaLogo markClassName={SUMA_LOGO_HEADER_CLASS} showSubtitle />
           </Link>
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
             <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true">
               <path d="M4 10.5L8 14.5L16 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            Trazabilidad verificada
+            Trazabilidad del lote
           </span>
         </div>
       </header>
@@ -116,9 +118,10 @@ export default async function Page({
           />
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-lg font-bold text-[#1B3B5F]">
+              <h1 className="font-mono text-lg font-bold text-foreground">
+                <span className="sr-only">Lote </span>
                 {trace.code}
-              </span>
+              </h1>
               <Badge variant={trace.status === "recibido" ? "default" : "secondary"}>
                 {SHIPMENT_STATUS_LABELS[trace.status]}
               </Badge>
@@ -130,7 +133,7 @@ export default async function Page({
               <Field label="Empresa receptora" value={trace.company} />
               <Field
                 label="Material"
-                value={`${trace.material.category} - ${trace.material.presentation}`}
+                value={`${trace.material.category} · ${trace.material.presentation}`}
               />
               <Field
                 label="Estado pedido"
@@ -145,15 +148,15 @@ export default async function Page({
                     : formatKg(trace.received_kg)
                 }
               />
-              <Field label="Fecha de envio" value={formatDate(trace.shipped_at)} />
+              <Field label="Fecha de envío" value={formatDate(trace.shipped_at)} />
               <Field
-                label="Fecha de recepcion"
+                label="Fecha de recepción"
                 value={trace.received_at ? formatDate(trace.received_at) : "Pendiente"}
               />
             </dl>
 
             <div className="mt-5 border-t border-[#E6F0FA] pt-4">
-              <h3 className="text-sm font-bold text-[#1B3B5F]">Recorrido del lote</h3>
+              <h2 className="text-sm font-bold text-foreground">Recorrido del lote</h2>
               <ol className="mt-3 space-y-4">
                 {steps.map((step, i) => (
                   <li
@@ -185,7 +188,7 @@ export default async function Page({
                       )}
                     </span>
                     <div className="min-w-0 pb-1">
-                      <p className="text-sm font-semibold text-[#1B3B5F]">
+                      <p className="text-sm font-semibold text-foreground">
                         {step.title}
                         {step.date ? (
                           <span className="font-normal text-muted-foreground">
@@ -200,12 +203,21 @@ export default async function Page({
                 ))}
               </ol>
 
-              <p className="mt-4 rounded-2xl bg-[#F2FAEC] px-4 py-3 text-sm text-[#1B3B5F] ring-1 ring-[#CBE6B0]">
-                ≈ <strong>{bottleText} botellas PET de 600 ml</strong> que no llegaron al
-                mar Caribe.
+              <p className="mt-4 rounded-2xl bg-[#F2FAEC] px-4 py-3 text-sm text-foreground ring-1 ring-[#CBE6B0]">
+                {isPet ? (
+                  <>
+                    ≈ <strong>{bottleText} botellas PET de 600 ml</strong> que no llegaron al
+                    mar Caribe.
+                  </>
+                ) : (
+                  <>
+                    <strong>{formatKg(trace.total_kg)} de plástico</strong> que no llegaron al
+                    mar Caribe.
+                  </>
+                )}
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Equivalencia referencial: 1 kg de PET ≈ 40 botellas. No es una
-                  certificación ambiental.
+                  {isPet ? "Equivalencia referencial: 1 kg de PET ≈ 40 botellas. " : ""}
+                  Es una constancia de trazabilidad, no una certificación ambiental.
                 </span>
               </p>
 
@@ -214,7 +226,7 @@ export default async function Page({
                   href={`/lote/${encodeURIComponent(trace.code)}/certificado`}
                   className={cn(buttonVariants({ variant: "brand" }), "rounded-full")}
                 >
-                  Ver certificado
+                  Ver constancia imprimible
                 </Link>
                 <a
                   href={`https://wa.me/?text=${waText}`}
@@ -231,7 +243,7 @@ export default async function Page({
         </Card>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-base font-bold text-[#1B3B5F]">
+          <h2 className="text-base font-bold text-foreground">
             Entregas que componen el lote
           </h2>
           {trace.items.length === 0 ? (
@@ -251,8 +263,8 @@ export default async function Page({
                         />
                       ) : null}
                       <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-                        <span className="font-semibold text-[#1B3B5F]">
-                          {formatKg(item.weight_kg)} · {item.category} -{" "}
+                        <span className="font-semibold text-foreground">
+                          {formatKg(item.weight_kg)} · {item.category} ·{" "}
                           {item.presentation}
                         </span>
                         <span className="text-muted-foreground">
@@ -282,7 +294,7 @@ export default async function Page({
         </section>
       </main>
 
-      <footer className="bg-[#257BC0] py-4 text-center text-sm text-white/95">
+      <footer className="bg-primary py-4 text-center text-sm text-white">
         SUMA · Plástico recuperado de playas, canales y zonas turísticas de Cartagena
       </footer>
     </div>

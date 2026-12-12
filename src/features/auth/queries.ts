@@ -58,3 +58,23 @@ export async function requireRole(role: UserRole): Promise<Profile> {
 
   return profile;
 }
+
+/** Nombre de la organizacion del perfil (organizacion o reciclador miembro). */
+export async function getOrganizationName(orgId: string | null): Promise<string | null> {
+  if (!orgId) {
+    return null;
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .select("name")
+    .eq("id", orgId)
+    .maybeSingle();
+  if (error) {
+    console.error("[auth] No se pudo leer la organizacion:", error.message);
+    return null;
+  }
+
+  return data?.name ?? null;
+}

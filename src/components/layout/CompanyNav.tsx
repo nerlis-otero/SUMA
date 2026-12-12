@@ -133,7 +133,7 @@ export function CompanyNav({
     return (
       <nav
         aria-label="Navegación principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#D5E6F5] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(27,59,95,0.08)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(27,59,95,0.08)] backdrop-blur md:hidden"
       >
         <ul className="mx-auto flex max-w-lg">
           {items.map(({ href, label }) => {
@@ -145,7 +145,7 @@ export function CompanyNav({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-15 flex-col items-center justify-center gap-1 px-0.5 pt-2 pb-1.5 text-[11px] leading-none font-medium transition-colors duration-200 touch-manipulation",
-                    active ? "font-semibold text-primary" : "text-[#4C6B8A] active:text-foreground",
+                    active ? "font-semibold text-primary" : "text-muted-foreground active:text-foreground",
                   )}
                 >
                   <span className="relative isolate grid h-7 w-12 place-items-center">

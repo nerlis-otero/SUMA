@@ -16,6 +16,8 @@ import {
   type CreateInviteResult,
 } from "@/features/routes/invite-actions";
 
+import { InviteShare } from "./invite-share";
+
 export type OrgInviteItem = {
   code: string;
   created_at: string;
@@ -52,20 +54,20 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
   return (
     <div className="space-y-6">
       {/* Generador de código de un solo uso */}
-      <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
         <div className="space-y-4 p-6 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <h2 className="text-base font-bold text-[#1B3B5F]">
+              <h2 className="text-base font-bold text-foreground">
                 Generar código de invitación
               </h2>
-              <p className="text-sm text-[#4C6B8A]">
+              <p className="text-sm text-muted-foreground">
                 Cada código es secreto, sirve para un solo registro y vence en 15 minutos.
               </p>
             </div>
             <form action={createAction}>
               <Button type="submit" variant="brand" disabled={creating} className="rounded-full">
-                {creating ? "Generando…" : "Generar invitación →"}
+                {creating ? "Generando…" : "Generar invitación"}
               </Button>
             </form>
           </div>
@@ -77,21 +79,12 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
           ) : null}
 
           {createState.ok && createState.code ? (
-            <div className="space-y-2 rounded-2xl bg-[#F2FAEC] p-4 ring-1 ring-[#CBE6B0]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <code className="select-all font-mono text-xl font-extrabold tracking-wider text-[#1B3B5F]">
-                  {createState.code}
-                </code>
-                {createState.expiresAt ? (
-                  <span className="rounded-full bg-white px-3 py-0.5 text-xs font-semibold text-[#2A5B10] ring-1 ring-[#CBE6B0]">
-                    Vence: {formatBogotaTimestamp(createState.expiresAt)}
-                  </span>
-                ) : null}
-              </div>
-              <p className="text-xs font-medium text-[#2A5B10]">
-                Compártelo con una sola persona. Sirve para un registro y vence en 15 minutos.
-              </p>
-            </div>
+            <InviteShare
+              key={createState.code}
+              code={createState.code}
+              expiresAt={createState.expiresAt ?? null}
+              expiresLabel={createState.expiresAt ? formatBogotaTimestamp(createState.expiresAt) : null}
+            />
           ) : null}
         </div>
         <CardWaveBottom variant="green" />
@@ -99,7 +92,7 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
 
       {/* Lista de invitaciones */}
       <section aria-labelledby="invitaciones-heading" className="space-y-4">
-        <h2 id="invitaciones-heading" className="text-lg font-bold text-[#1B3B5F]">
+        <h2 id="invitaciones-heading" className="text-lg font-bold text-foreground">
           Invitaciones
         </h2>
 
@@ -115,7 +108,7 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
             description="Genera un código de un solo uso para invitar a un reciclador a tu organización."
           />
         ) : (
-          <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+          <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
             <ul className="suma-stagger divide-y divide-[#E6F0FA] p-2">
               {invites.map((inv) => {
                 const isUsed = inv.used_at != null;
@@ -131,12 +124,12 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
                       : "Vigente";
 
                 const statusClass = isUsed
-                  ? "bg-[#EAF6DC] text-[#2A5B10]"
+                  ? "bg-accent text-[#2A5B10]"
                   : isRevoked
                     ? "bg-[#FEECEC] text-[#B42318]"
                     : inv.isExpired
                       ? "bg-[#FFF6DF] text-[#8E5B00]"
-                      : "bg-[#E3F1FC] text-[#257BC0]";
+                      : "bg-[#E3F1FC] text-primary";
 
                 return (
                   <li
@@ -144,10 +137,10 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
                     className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
                   >
                     <div className="space-y-0.5">
-                      <code className="select-all font-mono font-bold text-[#1B3B5F]">
+                      <code className="select-all font-mono font-bold text-foreground">
                         {inv.code}
                       </code>
-                      <p className="text-xs text-[#4C6B8A]">
+                      <p className="text-xs text-muted-foreground">
                         Vence: {formatBogotaTimestamp(inv.expires_at)}
                       </p>
                     </div>

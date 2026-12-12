@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -10,22 +10,39 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createOfferAction } from "@/features/offers/actions";
 import type { MaterialType } from "@/features/offers/queries";
-import { initialActionResult } from "@/lib/action-result";
+import { initialActionResult, type ActionResult } from "@/lib/action-result";
 import { formatCOP, MATERIAL_CONDITION_LABELS, todayInBogota } from "@/lib/format";
 
 import { selectClass } from "@/components/ui/select-class";
 import { Spinner } from "@/components/feedback/Spinner";
+import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [materialId, setMaterialId] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [price, setPrice] = useState("");
+  // Tras publicar se limpia el formulario para no duplicar la oferta;
+  // si hubo un error, los valores se conservan.
   const [state, formAction, pending] = useActionState(
-    createOfferAction,
+    async (prev: ActionResult, data: FormData) => {
+      const result = await createOfferAction(prev, data);
+      if (result.ok) {
+        formRef.current?.reset();
+        setMaterialId("");
+        setQuantity("");
+        setPrice("");
+      }
+      return result;
+    },
     initialActionResult,
   );
-  const [materialId, setMaterialId] = useState("");
+  const { onSubmit } = useSubmitKeepingValues(formAction);
   const selected = materials.find((m) => String(m.id) === materialId);
+  const total = Number(quantity) * Number(price);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="material_type_id">Material</Label>
         <select
@@ -41,7 +58,7 @@ export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
           </option>
           {materials.map((m) => (
             <option key={m.id} value={m.id}>
-              {m.category} - {m.presentation} (ref. {formatCOP(m.ref_price_cop_kg)}/kg)
+              {m.category} · {m.presentation} (ref. {formatCOP(m.ref_price_cop_kg)}/kg)
             </option>
           ))}
         </select>
@@ -72,8 +89,11 @@ export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
             id="quantity_kg"
             name="quantity_kg"
             type="number"
-            min="0"
+            inputMode="decimal"
+            min="0.01"
             step="any"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
             required
           />
         </div>
@@ -83,17 +103,28 @@ export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
             id="price_per_kg"
             name="price_per_kg"
             type="number"
-            min="0"
-            step="any"
+            inputMode="numeric"
+            min="1"
+            step="1"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
             required
           />
           {selected ? (
             <p className="text-sm text-muted-foreground">
-              Precio de referencia: {formatCOP(selected.ref_price_cop_kg)}/kg
+              Referencia del mercado: {formatCOP(selected.ref_price_cop_kg)}/kg
+              {selected.ref_min_cop_kg != null && selected.ref_max_cop_kg != null
+                ? ` (rango ${formatCOP(selected.ref_min_cop_kg)} a ${formatCOP(selected.ref_max_cop_kg)})`
+                : null}
             </p>
           ) : null}
         </div>
       </div>
+      {total > 0 ? (
+        <p className="text-sm font-semibold text-foreground" aria-live="polite">
+          Valor total de la oferta: {formatCOP(total)}
+        </p>
+      ) : null}
       <div className="space-y-2">
         <Label htmlFor="delivery_conditions">Condiciones de entrega</Label>
         <Textarea id="delivery_conditions" name="delivery_conditions" />
@@ -118,7 +149,7 @@ export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
         </Alert>
       ) : null}
       <Button type="submit" variant="brand" size="lg" className="w-full rounded-full sm:w-auto" disabled={pending}>
-        {pending ? <><Spinner /> Publicando…</> : "Publicar oferta →"}
+        {pending ? <><Spinner /> Publicando…</> : "Publicar oferta"}
       </Button>
     </form>
   );

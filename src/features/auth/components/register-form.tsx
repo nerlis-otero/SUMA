@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/feedback/Spinner";
+import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 const initial: ActionResult = { ok: false };
 
@@ -89,6 +90,7 @@ export function RegisterForm() {
   const [role, setRole] = useState<RoleValue>("reciclador");
   const [subrole, setSubrole] = useState<string>("individual");
   const [showPassword, setShowPassword] = useState(false);
+  const { onSubmit } = useSubmitKeepingValues(action);
 
   if (state.ok) {
     return (
@@ -132,7 +134,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={onSubmit} className="space-y-4">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">¿Cómo quieres participar?</legend>
         <div className="grid grid-cols-2 gap-2.5">
@@ -149,12 +151,12 @@ export function RegisterForm() {
               <span
                 className={cn(
                   "flex min-h-28 flex-col gap-1.5 rounded-2xl border-2 border-border bg-card p-3 sm:p-3.5 transition-all",
-                  "peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+                  "peer-focus-visible:ring-3 peer-focus-visible:ring-ring",
                   "hover:border-primary/60 peer-checked:border-primary peer-checked:bg-secondary peer-checked:shadow-xs",
                   role === r.value && "border-primary bg-secondary shadow-xs",
                 )}
               >
-                <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary peer-checked:bg-primary">
+                <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary">
                   <RoleGlyph role={r.value} />
                 </span>
                 <span className="text-sm font-bold text-foreground">{r.label}</span>
@@ -182,7 +184,7 @@ export function RegisterForm() {
                 <span
                   className={cn(
                     "flex min-h-16 flex-col justify-center rounded-2xl border-2 border-border bg-card px-3.5 py-2.5 transition-all",
-                    "peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+                    "peer-focus-visible:ring-3 peer-focus-visible:ring-ring",
                     "hover:border-primary/60 peer-checked:border-primary peer-checked:bg-secondary",
                     effectiveSub === s.value && "border-primary bg-secondary",
                   )}
@@ -222,6 +224,11 @@ export function RegisterForm() {
             name="invite_code"
             placeholder="RYG-XXXX-XXXX"
             autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            onInput={(event) => {
+              event.currentTarget.value = event.currentTarget.value.toUpperCase();
+            }}
             required
           />
           <p className="text-xs text-muted-foreground">
@@ -255,7 +262,7 @@ export function RegisterForm() {
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             aria-pressed={showPassword}
-            className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5" aria-hidden="true">
               {showPassword ? (

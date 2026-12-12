@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { parseForm, toActionError, type ActionResult } from "@/lib/action-result";
 import { z } from "zod";
 import { requireProfile } from "@/features/auth/queries";
+import { editsCompanyName } from "@/features/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
 const profileSchema = z.object({
@@ -23,7 +24,10 @@ export async function updateProfileAction(
     const db = await createClient();
     await db.from("profiles").update({
       full_name: values.full_name,
-      company_name: formData.has("company_name") ? values.company_name ?? null : undefined,
+      company_name:
+        editsCompanyName(profile) && formData.has("company_name")
+          ? values.company_name ?? null
+          : undefined,
       phone: formData.has("phone") ? values.phone ?? null : undefined,
     }).eq("id", profile.id).select("id").single().throwOnError();
     revalidatePath("/", "layout");

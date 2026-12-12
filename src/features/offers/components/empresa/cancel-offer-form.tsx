@@ -2,12 +2,11 @@
 
 import { useActionState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { ConfirmSubmit } from "@/components/feedback/ConfirmSubmit";
 import { cancelOfferAction } from "@/features/offers/actions";
 import { initialActionResult } from "@/lib/action-result";
-import { Spinner } from "@/components/feedback/Spinner";
 
-export function CancelOfferForm({ offerId }: { offerId: string }) {
+export function CancelOfferForm({ offerId, summary }: { offerId: string; summary?: string }) {
   const [state, formAction, pending] = useActionState(
     cancelOfferAction,
     initialActionResult,
@@ -16,11 +15,21 @@ export function CancelOfferForm({ offerId }: { offerId: string }) {
   return (
     <form action={formAction} className="space-y-1">
       <input type="hidden" name="offer_id" value={offerId} />
-      <Button type="submit" variant="outline" size="sm" className="rounded-full" disabled={pending}>
-        {pending ? <><Spinner /> Cancelando…</> : "Cancelar"}
-      </Button>
+      <ConfirmSubmit
+        variant="outline"
+        size="sm"
+        className="rounded-full"
+        pending={pending}
+        pendingLabel="Cancelando…"
+        title="¿Cancelar esta oferta?"
+        description={`${summary ? `${summary}. ` : ""}Las organizaciones dejarán de verla y no se puede volver a publicar: tendrías que crear una nueva.`}
+        cancelLabel="Mantener oferta"
+        confirmLabel="Cancelar oferta"
+      >
+        Cancelar oferta
+      </ConfirmSubmit>
       {state.error ? (
-        <p className="text-sm text-destructive">{state.error}</p>
+        <p role="alert" className="text-sm text-destructive">{state.error}</p>
       ) : null}
     </form>
   );

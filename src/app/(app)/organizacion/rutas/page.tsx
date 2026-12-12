@@ -21,16 +21,16 @@ export default async function Page() {
   const reportedSpots = spots.filter((spot) => spot.status === "reportado");
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Rutas"
         subtitle="Asigna ofertas en proceso y focos reportados a los recicladores de tu organización."
       />
 
       <section aria-labelledby="asignar-ruta">
-        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
           <div className="space-y-4 p-6 pb-4">
-            <h2 id="asignar-ruta" className="text-lg font-bold text-[#1B3B5F]">
+            <h2 id="asignar-ruta" className="text-lg font-bold text-foreground">
               Asignar ruta
             </h2>
             <AssignRouteForm
@@ -47,39 +47,39 @@ export default async function Page() {
       </section>
 
       <section aria-labelledby="rutas-asignadas" className="space-y-3">
-        <h2 id="rutas-asignadas" className="text-lg font-bold text-[#1B3B5F]">
+        <h2 id="rutas-asignadas" className="text-lg font-bold text-foreground">
           Rutas asignadas
         </h2>
         {routes.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-sm text-[#4C6B8A]">Aún no hay rutas asignadas.</p>
+          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-border">
+            <p className="text-sm text-muted-foreground">Aún no hay rutas asignadas.</p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+          <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
             {/* Movil: lista apilada (sin scroll lateral); desde sm: tabla. */}
             <ul className="suma-stagger divide-y divide-[#E6F0FA] px-4 pt-2 pb-1 sm:hidden" aria-labelledby="rutas-asignadas">
               {routes.map((route) => (
                 <li key={route.id} className="space-y-1 py-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 font-semibold break-words text-[#1B3B5F]">
+                    <p className="min-w-0 font-semibold break-words text-foreground">
                       {route.collector.full_name}
                     </p>
                     <span
                       className={cn(
                         "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
                         route.status === "completada"
-                          ? "bg-[#EAF6DC] text-[#2A5B10]"
-                          : "bg-[#E3F1FC] text-[#257BC0]",
+                          ? "bg-accent text-[#2A5B10]"
+                          : "bg-[#E3F1FC] text-primary",
                       )}
                     >
                       {ROUTE_STATUS_LABELS[route.status]}
                     </span>
                   </div>
-                  <p className="text-sm text-[#1B3B5F]">
+                  <p className="text-sm text-foreground">
                     {route.offer.material.category} · {route.offer.material.presentation} ·{" "}
                     {formatKg(route.offer.quantity_kg)}
                   </p>
-                  <p className="text-sm break-words text-[#4C6B8A]">
+                  <p className="text-sm break-words text-muted-foreground">
                     {route.spot?.title ?? "Sin foco"}
                   </p>
                 </li>
@@ -98,14 +98,14 @@ export default async function Page() {
                 <TableBody>
                   {routes.map((route) => (
                     <TableRow key={route.id}>
-                      <TableCell className="font-semibold text-[#1B3B5F]">
+                      <TableCell className="font-semibold text-foreground">
                         {route.collector.full_name}
                       </TableCell>
                       <TableCell>
                         {route.offer.material.category} · {route.offer.material.presentation} ·{" "}
                         {formatKg(route.offer.quantity_kg)}
                       </TableCell>
-                      <TableCell className="text-[#4C6B8A]">
+                      <TableCell className="text-muted-foreground">
                         {route.spot?.title ?? "Sin foco"}
                       </TableCell>
                       <TableCell>
@@ -113,8 +113,8 @@ export default async function Page() {
                           className={cn(
                             "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
                             route.status === "completada"
-                              ? "bg-[#EAF6DC] text-[#2A5B10]"
-                              : "bg-[#E3F1FC] text-[#257BC0]",
+                              ? "bg-accent text-[#2A5B10]"
+                              : "bg-[#E3F1FC] text-primary",
                           )}
                         >
                           {ROUTE_STATUS_LABELS[route.status]}
