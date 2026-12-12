@@ -24,7 +24,7 @@ next-env.d.ts
 .env*.local
 .env
 
-# ajustes locales del agente (no se versionan)
+# configuracion local (no se versiona)
 .claude/
 
 # varios
