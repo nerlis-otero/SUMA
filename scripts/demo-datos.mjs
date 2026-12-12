@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import { extname, join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
 const accountDefinitions = {
@@ -78,6 +80,48 @@ async function readLocalConfig() {
 
 class MissingSupabaseConfig extends Error {}
 
+// ---------- Fotos de evidencia ----------
+// En DEMO_FOTOS (por defecto scripts/demo-fotos) cada foco usa <clave>.jpg y su
+// entrega <clave>-entrega.jpg (si no existe, la del foco). Claves: las de
+// spotDefinitions. Ver scripts/demo-fotos/README.md.
+const PHOTO_TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // el mismo limite que la app (src/lib/storage.ts)
+
+async function loadPhotos(dir) {
+  let names;
+  try {
+    names = await readdir(dir);
+  } catch (error) {
+    if (error.code === "ENOENT") return new Map();
+    throw error;
+  }
+  const photos = new Map();
+  for (const name of names) {
+    const ext = extname(name).toLowerCase();
+    if (!PHOTO_TYPES[ext]) continue;
+    const bytes = await readFile(join(dir, name));
+    assert.ok(bytes.length <= MAX_PHOTO_BYTES, `${name} pesa mas de 4 MB; reducela antes de subirla`);
+    photos.set(name.slice(0, -ext.length).toLowerCase(), { name, bytes, ext, type: PHOTO_TYPES[ext] });
+  }
+  return photos;
+}
+
+const uploaded = new Map();
+
+/** Sube la foto con la sesion de la cuenta y devuelve su URL publica (una vez por archivo y cuenta). */
+async function uploadPhoto(account, photo) {
+  const cacheKey = `${account.id}:${photo.name}`;
+  if (uploaded.has(cacheKey)) return uploaded.get(cacheKey);
+  // Ruta opaca, como la app: la URL publica no revela el id del usuario.
+  const path = `${randomUUID()}/${randomUUID()}${photo.ext}`;
+  const { error } = await account.db.storage.from("evidence")
+    .upload(path, photo.bytes, { contentType: photo.type });
+  if (error) throw new Error(`No se pudo subir ${photo.name}: ${error.message}`);
+  const url = account.db.storage.from("evidence").getPublicUrl(path).data.publicUrl;
+  uploaded.set(cacheKey, url);
+  return url;
+}
+
 async function step(label, run) {
   try {
     const result = await run();
@@ -106,7 +150,10 @@ async function loadConfig() {
     const [, mailbox, domain] = address;
     emailFor = (alias) => `${mailbox}+${alias}@${domain}`;
   }
-  return { url, key, password: value("DEMO_PASSWORD") || "Reciclo2026!", emailFor };
+  return {
+    url, key, password: value("DEMO_PASSWORD") || "Reciclo2026!", emailFor,
+    photosDir: value("DEMO_FOTOS") || join("scripts", "demo-fotos"),
+  };
 }
 
 // newInviteCode: solo para miembros; se llama si hay que registrar la cuenta (0006: un codigo por registro).
@@ -141,13 +188,21 @@ async function openAccount(db, email, password, metadata, expectedOrg, newInvite
   return { db, email, id: profile.id, orgId: profile.org_id };
 }
 
-async function ensureSpot(reporter, material, spot) {
-  const { data: existing } = await reporter.db.from("spots").select("id")
+async function ensureSpot(reporter, material, spot, photo) {
+  const { data: existing } = await reporter.db.from("spots").select("id,photo_url")
     .eq("reporter_id", reporter.id).eq("title", spot.title).maybeSingle().throwOnError();
-  if (existing) return existing.id;
+  if (existing) {
+    // Focos creados antes sin foto: el autor puede completar photo_url.
+    if (!existing.photo_url && photo) {
+      await reporter.db.from("spots").update({ photo_url: await uploadPhoto(reporter, photo) })
+        .eq("id", existing.id).throwOnError();
+    }
+    return existing.id;
+  }
   const { data: created } = await reporter.db.from("spots").insert({
     reporter_id: reporter.id, material_type_id: material, title: spot.title,
     lat: spot.lat, lng: spot.lng, est_kg: spot.est_kg,
+    photo_url: photo ? await uploadPhoto(reporter, photo) : null,
   }).select("id").single().throwOnError();
   return created.id;
 }
@@ -175,20 +230,29 @@ async function ensureRoute(org, offer, collector, spotId, spec) {
   return { id, status: "asignada" };
 }
 
-async function ensureCollection(org, offer, collector, route, spec) {
+// Entregas que ya existian sin foto: la app no deja editar photo_url (no hay
+// politica de update en collections), asi que se suben las fotos y se junta el
+// SQL para pegarlo en el SQL Editor.
+const photoBackfill = [];
+
+async function ensureCollection(org, offer, collector, route, spec, photo) {
   if (route.status === "asignada") {
     const { data: id } = await collector.db.rpc("submit_collection", {
       p_route: route.id, p_weight: spec.weight, p_material: offer.material_type_id,
       p_condition: offer.material_condition, p_origin: spec.origin,
+      p_photo: photo ? await uploadPhoto(collector, photo) : null,
     }).throwOnError();
     return { id, review: "pendiente" };
   }
-  const { data: existing } = await org.db.from("collections").select("id,review")
+  const { data: existing } = await org.db.from("collections").select("id,review,photo_url")
     .eq("route_id", route.id).single().throwOnError();
+  if (!existing.photo_url && photo) {
+    photoBackfill.push({ id: existing.id, url: await uploadPhoto(collector, photo) });
+  }
   return existing;
 }
 
-async function loadOffer(accounts, spots, material, spec) {
+async function loadOffer(accounts, spots, material, spec, photos) {
   const { empresa: company, org } = accounts;
   const offer = await ensureOffer(company, material, spec);
   if (spec.stage === "pendiente") return offer.id;
@@ -211,7 +275,8 @@ async function loadOffer(accounts, spots, material, spec) {
       const title = spotDefinitions[routeSpec.spot].title;
       const route = await step(`Ruta · ${title}`, () => ensureRoute(org, offer, collector, spotId, routeSpec));
       if (routeSpec.weight === undefined) continue;
-      const collection = await step(`Entrega · ${title}`, () => ensureCollection(org, offer, collector, route, routeSpec));
+      const photo = photos.get(`${routeSpec.spot}-entrega`) ?? photos.get(routeSpec.spot);
+      const collection = await step(`Entrega · ${title}`, () => ensureCollection(org, offer, collector, route, routeSpec, photo));
       if (spec.stage !== "en_proceso" && collection.review === "pendiente") {
         await step(`Aprobar entrega · ${title}`, () => org.db.rpc("review_collection", {
           p_collection: collection.id, p_approve: true,
@@ -236,7 +301,10 @@ async function loadOffer(accounts, spots, material, spec) {
 }
 
 async function main() {
-  const { url, key, password, emailFor } = await step("Leer configuración", loadConfig);
+  const { url, key, password, emailFor, photosDir } = await step("Leer configuración", loadConfig);
+  const photos = await step(`Leer fotos de ${photosDir}`, () => loadPhotos(photosDir));
+  const missing = Object.keys(spotDefinitions).filter((key) => !photos.has(key));
+  if (missing.length) console.log(`AVISO  Focos sin foto en ${photosDir}: ${missing.join(", ")}`);
   const accounts = {};
   for (const [alias, { mailbox, ...metadata }] of Object.entries(accountDefinitions)) {
     const email = emailFor(alias, mailbox);
@@ -268,12 +336,12 @@ async function main() {
 
   const spots = {};
   for (const [key, spot] of Object.entries(spotDefinitions)) {
-    spots[key] = await step(`Foco · ${spot.title}`, () => ensureSpot(accounts[spot.reporter], materials.get(spot.presentation), spot));
+    spots[key] = await step(`Foco · ${spot.title}`, () => ensureSpot(accounts[spot.reporter], materials.get(spot.presentation), spot, photos.get(key)));
   }
 
   const offerIds = [];
   for (const spec of offerDefinitions) {
-    const id = await step(`Oferta · ${spec.name} (${spec.quantity} kg)`, () => loadOffer(accounts, spots, materials.get(spec.presentation), spec));
+    const id = await step(`Oferta · ${spec.name} (${spec.quantity} kg)`, () => loadOffer(accounts, spots, materials.get(spec.presentation), spec, photos));
     offerIds.push(id);
   }
 
@@ -291,6 +359,14 @@ async function main() {
     código: batch.code, estado: batch.status, kg: batch.total_kg,
     ruta: `/lote/${encodeURIComponent(batch.code)}`,
   })));
+
+  if (photoBackfill.length) {
+    console.log("\nEntregas de demo que ya existian sin foto. Las fotos ya se subieron;");
+    console.log("pega esto en el SQL Editor de Supabase para enlazarlas (solo toca photo_url):\n");
+    for (const { id, url } of photoBackfill) {
+      console.log(`update public.collections set photo_url = '${url.replaceAll("'", "''")}' where id = '${id}' and photo_url is null;`);
+    }
+  }
 }
 
 try {

@@ -13,12 +13,15 @@ Define estas variables en `.env.local` o en el entorno. Las variables del entorn
 | `DEMO_EMAIL_BASE` | Opcional. Una dirección válida, por ejemplo `persona@gmail.com`. El script agrega `+empresa`, `+org`, etc. antes de `@`. Tiene prioridad sobre `DEMO_EMAIL_DOMAIN`. |
 | `DEMO_EMAIL_DOMAIN` | Opcional. Un dominio válido para Supabase Auth. Al configurarlo, el script genera direcciones como `empresa.demo@<dominio>`. Si dejas ambas variables de correo sin definir, usa las direcciones de `reciclo.demo` de la tabla de cuentas. |
 | `DEMO_PASSWORD` | Contraseña común. Por defecto, `Reciclo2026!`. Al repetir la carga, usa la contraseña actual de las cuentas. |
+| `DEMO_FOTOS` | Opcional. Carpeta con las fotos de evidencia de focos y entregas. Por defecto, `scripts/demo-fotos` (nombres de archivo en su `README.md`). |
 
 ```sh
 node scripts/demo-datos.mjs
 ```
 
 Al terminar, el script imprime los correos, roles y contraseñas, el código de invitación de la organización y los códigos de lote con sus rutas `/lote/<code>`. Los miembros nuevos se registran con ese código (migración 0004). Si falta la URL o la clave pública, muestra la configuración necesaria y sale con código `2`. Puedes volver a ejecutarlo con los mismos correos después de un fallo. El script retoma los pasos pendientes de la carga y conserva el avance que ya hiciste en la app. Ejecuta una sola instancia a la vez para ese conjunto de cuentas.
+
+**Fotos.** Sin fotos, la trazabilidad de los lotes de demo sale sin evidencia. Pon fotos reales en `scripts/demo-fotos/` con los nombres de su `README.md` y vuelve a ejecutar el script: sube las fotos, completa los focos sin foto y, para las entregas que ya existían, imprime al final las sentencias `update ... photo_url` que se pegan en el SQL Editor (la app no permite editar una entrega). Si falta la foto de un foco, el script lo avisa y sigue.
 
 ## Cuentas
 
