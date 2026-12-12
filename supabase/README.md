@@ -6,6 +6,7 @@
 | `migrations/0002_trazabilidad_publica.sql` | `get_batch_trace(p_code)`: trazabilidad del lote por QR sin sesion. |
 | `migrations/0003_trazabilidad_privada.sql` | Oculta el nombre del reciclador individual en el QR publico. |
 | `migrations/0004_invitaciones_y_roles.sql` | Codigos de invitacion, reciclador individual sin gestion, foco solo asignable si esta `reportado`, `my_progress()`. |
+| `migrations/0005_cierre_con_lote.sql` | El lote cierra la oferta: sin rutas, entregas ni revisiones despues del envio; `ship_batch` exige revisar las pendientes. |
 | `seed.sql` | Catalogo inicial de `material_types` (precios de referencia ACOPLASTICOS, mayo 2025). |
 
 Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambio va en una migracion nueva (`0002_...sql`).
@@ -17,6 +18,7 @@ Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambi
 3. Pega y ejecuta `migrations/0002_trazabilidad_publica.sql` (funcion `get_batch_trace` para ver el lote por QR sin iniciar sesion).
    Despues `migrations/0003_trazabilidad_privada.sql` (oculta el nombre del reciclador individual en el QR publico).
    Despues `migrations/0004_invitaciones_y_roles.sql` (codigos de invitacion y roles). Ejecutala junto con el despliegue del frontend que envia `invite_code` en el registro (ver `docs/CAMBIOS-FRONTEND.md`): antes de eso el registro de miembros falla. Al terminar muestra un aviso con las ofertas de recicladores individuales que volvieron a `pendiente`.
+   `migrations/0005_cierre_con_lote.sql` no cambia firmas de RPC y vale antes o despues de 0004: se puede ejecutar con el frontend actual.
 4. Pega y ejecuta `seed.sql`.
 5. En **Project Settings > API** copia la URL y la `anon key` a `.env.local` (ver `.env.example` en la raiz).
 6. En **Authentication > Providers > Email** desactiva "Confirm email" durante el hackathon para registrar usuarios de prueba sin correo.

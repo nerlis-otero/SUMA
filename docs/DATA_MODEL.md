@@ -419,7 +419,7 @@ Un `role` fuera del enum hace fallar el cast y por tanto el registro.
 | `assign_route(p_offer, p_collector, p_spot, p_notes)` → uuid | Crea la ruta; desde 0004 el foco debe estar `reportado` |
 | `submit_collection(p_route, p_weight, p_material, p_condition, p_origin, p_photo)` → uuid | Crea la entrega y completa la ruta |
 | `review_collection(p_collection, p_approve)` | Aprueba/rechaza; si aprueba, suma puntos |
-| `ship_batch(p_offer)` → uuid | Crea lote + items |
+| `ship_batch(p_offer)` → uuid | Crea lote + items. Desde 0005 exige que no queden entregas pendientes, borra las rutas sin entregar y libera sus focos |
 | `confirm_receipt(p_shipment, p_received_kg)` | Cierra lote y oferta |
 
 Precondiciones detalladas en `FLOW.md`.

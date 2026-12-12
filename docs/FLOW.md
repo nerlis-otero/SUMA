@@ -1,6 +1,6 @@
 # Flujo y máquinas de estados — "Reciclo y gano"
 
-Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
+Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql` y `0005_cierre_con_lote.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
 
 Convenciones:
 
@@ -79,7 +79,7 @@ Notas:
 - No existe transición automática por `expires_at`: una oferta vencida sigue en `pendiente` y visible; solo `accept_offer` la rechaza. No hay estado `vencida`.
 - Una oferta `en_proceso` no se puede cancelar ni liberar (ni la empresa ni la organización); no hay transición `en_proceso → pendiente/cancelada`.
 - `expires_at` solo se evalúa al aceptar; no limita rutas, entregas ni el envío del lote.
-- `ship_batch` no cambia el estado de la oferta: queda `en_proceso` hasta `confirm_receipt`.
+- `ship_batch` no cambia el estado de la oferta: queda `en_proceso` hasta `confirm_receipt`. Desde 0005, con lote enviado la base ya no admite rutas, entregas ni revisiones en esa oferta.
 
 ---
 
@@ -135,8 +135,9 @@ stateDiagram-v2
 - `submit_collection` no valida que `p_material` / `p_condition` coincidan con los de la oferta, ni limita el peso.
 - Desde 0004 el reciclador individual no revisa entregas: `can_manage_org()` es falso para él.
 - El foco se marca `recogido` al enviar la entrega, aunque luego sea rechazada.
-- Las entregas aún `pendiente` al enviar el lote no entran al lote y quedan sin vincular.
-- Concurrencia: `ship_batch` suma el peso aprobado y luego inserta los ítems en dos consultas; con `READ COMMITTED`, una aprobación concurrente puede hacer que `total_kg` no coincida con la suma de `shipment_items`.
+- Desde 0005, `ship_batch` falla si quedan entregas `pendiente` en la oferta (`'Revisa las % entregas pendientes antes de enviar el lote'`); antes quedaban fuera del lote sin vincular.
+- Desde 0005, con lote enviado no se puede revisar ninguna entrega de la oferta (trigger `collections_block_after_shipment`).
+- Concurrencia: antes de 0005, una aprobación concurrente con `ship_batch` podía hacer que `total_kg` no coincidiera con la suma de `shipment_items`. Desde 0005 el trigger de revisión toma la oferta `for share` y `ship_batch` la toma `for update`, así que se ordenan.
 
 ---
 
@@ -153,7 +154,7 @@ stateDiagram-v2
 
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
-| — | `enviado` | RPC `ship_batch(p_offer)` | Organización | `can_manage_org()`; oferta con `id = p_offer and accepted_by_org = my_org() and status = 'en_proceso'` (bloqueada `for update`); no existe un lote para esa oferta; `sum(weight_kg)` de entregas `aprobada` de la oferta **>= `quantity_kg`** (si no: `'Faltan % kg aprobados...'`). Genera `code = 'LOTE-' + 8 hex en mayúscula`, `total_kg` = suma aprobada, y un `shipment_items` por cada entrega aprobada |
+| — | `enviado` | RPC `ship_batch(p_offer)` | Organización | `can_manage_org()`; oferta con `id = p_offer and accepted_by_org = my_org() and status = 'en_proceso'` (bloqueada `for update`); no existe un lote para esa oferta; `sum(weight_kg)` de entregas `aprobada` de la oferta **>= `quantity_kg`** (si no: `'Faltan % kg aprobados...'`); desde 0005, ninguna entrega de la oferta en `pendiente` (si no: `'Revisa las % entregas pendientes antes de enviar el lote'`). Genera `code = 'LOTE-' + 8 hex en mayúscula`, `total_kg` = suma aprobada, y un `shipment_items` por cada entrega aprobada. Desde 0005 borra las rutas `asignada` de la oferta y devuelve sus focos a `reportado` |
 | `enviado` | `recibido` | RPC `confirm_receipt(p_shipment, p_received_kg)` | `empresa` dueña de la oferta | Lote con `sh.id = p_shipment and o.company_id = auth.uid() and sh.status = 'enviado'`. Fija `received_kg = coalesce(p_received_kg, total_kg)`, `received_at = now()` y la oferta pasa a `completada` |
 
 ### Huecos (lote)
@@ -161,7 +162,7 @@ stateDiagram-v2
 - No hay estado para lote **rechazado, parcial o en disputa**: `confirm_receipt` solo marca `recibido`; si `received_kg` difiere de `total_kg` la diferencia no dispara nada (y no se valida `p_received_kg > 0`).
 - No existe cancelación ni re-envío: con `offer_id` único, un lote enviado por error bloquea la oferta.
 - `total_kg` puede superar `quantity_kg` (se envían todas las aprobadas, sin tope).
-- Tras `ship_batch` la oferta sigue `en_proceso`, por lo que aún se pueden asignar rutas y enviar entregas que ya no entrarán al lote.
+- Tras `ship_batch` la oferta sigue `en_proceso` hasta `confirm_receipt`. Desde 0005 los triggers `routes_block_after_shipment` y `collections_block_after_shipment` rechazan rutas, entregas y revisiones nuevas con `'Esta oferta ya tiene un lote enviado'`.
 - `impact_stats.cop_paid` suma `total_value` de la oferta, no `received_kg * price_per_kg`.
 - No hay registro de pago; el "pago" es solo el estado `completada`.
 

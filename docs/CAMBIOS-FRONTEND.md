@@ -209,6 +209,16 @@ Mejoras opcionales en `src/features/routes/components/organizacion/assign-route-
 - Si no hay ofertas, muestra un enlace a `/organizacion/ofertas`. Si no hay recicladores, uno a `/organizacion/recicladores`.
 - Tras un éxito, limpia el foco elegido. React ya reinicia el formulario. El foco asignado desaparece de la lista al revalidar.
 
+## 8b. Cierre con lote (0005)
+
+`0005_cierre_con_lote.sql` no cambia firmas y funciona con el frontend actual: la base ya rechaza lo indebido con un mensaje. Estos ajustes solo evitan que el usuario vea botones que fallan.
+
+| Situación | Error de la base | Ajuste sugerido |
+| --- | --- | --- |
+| Enviar un lote con entregas `pendiente` en la oferta | `Revisa las N entregas pendientes antes de enviar el lote` | En `listShippableOffers` (`src/features/shipments/queries.ts`), exigir además que la oferta no tenga entregas pendientes, o mostrar el aviso junto al botón. |
+| Asignar ruta, entregar o revisar en una oferta con lote | `Esta oferta ya tiene un lote enviado` | Ocultar la oferta en el formulario de rutas y sus entregas en `/organizacion/entregas` cuando `offer.shipment` existe. |
+| Rutas `asignada` sin entregar al enviar el lote | — | `ship_batch` las borra y devuelve sus focos a `reportado`; desaparecen de `/reciclador/rutas` al revalidar. |
+
 ## 9. Cómo verificar
 
 1. `pnpm lint` y `pnpm build` en verde.
