@@ -1,8 +1,10 @@
 # Cambios pendientes en el frontend (`src/`)
 
-Traspaso de las correcciones posteriores a la demo. La base de datos ya está lista en `supabase/migrations/0004_invitaciones_y_roles.sql`, junto con los scripts de `scripts/`. Lo que sigue toca `src/` y le corresponde a quien está rehaciendo el frontend. Cada apartado dice qué archivo cambia y cómo.
+Traspaso de las correcciones posteriores a la demo. La base de datos ya está lista en `supabase/migrations/0004_invitaciones_y_roles.sql` y `0006_invitaciones_un_uso.sql`, junto con los scripts de `scripts/`. Lo que sigue toca `src/` y le corresponde a quien está rehaciendo el frontend. Cada apartado dice qué archivo cambia y cómo.
 
-**Orden de despliegue.** Ejecuta 0004 en el SQL Editor cuando se fusione este frontend, no antes. Con 0004 aplicada y el frontend viejo pasan tres cosas:
+**Orden de despliegue.** Ejecuta 0004 y enseguida 0006 en el SQL Editor cuando se fusione este frontend, no antes.
+
+**Cambio de 0006 (invitaciones de un solo uso).** Ya no hay un código fijo por organización: la organización genera un código por reciclador, que sirve para un solo registro y caduca a los 15 minutos. El registro y "Unirme a una organización" no cambian (el reciclador escribe un código). Cambia la página de recicladores (apartado 4) y desaparecen `my_invite_code` y `regenerate_invite_code`. Con 0004 aplicada y el frontend viejo pasan tres cosas:
 
 - El registro de miembros falla, porque el formulario viejo envía `org_id`.
 - "Quiero ser reciclador" como miembro falla.
@@ -12,9 +14,9 @@ Traspaso de las correcciones posteriores a la demo. La base de datos ya está li
 
 | Cambio | Efecto en la app |
 | --- | --- |
-| Tabla `organization_invites(org_id, code, created_at)` | Un código secreto por organización no individual, con formato `RYG-XXXX-XXXX`. Solo lo lee la cuenta de la organización. |
-| `my_invite_code() → text` | Código de la organización de la sesión. Solo rol `organizacion`. |
-| `regenerate_invite_code() → text` | Genera un código nuevo e invalida el anterior. Los miembros que ya se unieron no cambian. |
+| Tabla `organization_invites(id, org_id, code, created_at, expires_at, used_at, used_by, revoked_at)` (0006) | Un código secreto por organización no individual, con formato `RYG-XXXX-XXXX`. Solo lo lee la cuenta de la organización. |
+| `create_invite() → { code, expires_at }` (0006) | Nueva invitación de un solo uso, vigente 15 minutos. Solo rol `organizacion`. |
+| `revoke_invite(p_code)` (0006) | Anula una invitación propia sin usar. |
 | `invite_code_is_valid(p_code) → boolean` | Se puede llamar sin sesión. Sirve para validar el registro antes de crear la cuenta. |
 | `join_organization(p_code) → uuid` | Un avistador o un reciclador individual pasa a ser reciclador miembro. Un miembro recibe "Ya perteneces a una organizacion". |
 | `handle_new_user` | El miembro se registra con `options.data.invite_code`. Si llega `org_id` o un código inválido, el alta falla. |
@@ -34,31 +36,36 @@ Los códigos se normalizan: `ryg 4k7p 9qxm`, `4K7P9QXM` y `RYG-4K7P-9QXM` valen 
 ```ts
 // Tables
 organization_invites: {
-  Row: { org_id: string; code: string; created_at: string };
-  Insert: { org_id: string; code: string; created_at?: string };
-  Update: { org_id?: string; code?: string; created_at?: string };
+  Row: { id: string; org_id: string; code: string; created_at: string; expires_at: string;
+         used_at: string | null; used_by: string | null; revoked_at: string | null };
+  Insert: { id?: string; org_id: string; code: string; created_at?: string; expires_at?: string;
+            used_at?: string | null; used_by?: string | null; revoked_at?: string | null };
+  Update: { id?: string; org_id?: string; code?: string; created_at?: string; expires_at?: string;
+            used_at?: string | null; used_by?: string | null; revoked_at?: string | null };
   Relationships: [
-    { foreignKeyName: "organization_invites_org_id_fkey"; columns: ["org_id"]; isOneToOne: true;
+    { foreignKeyName: "organization_invites_org_id_fkey"; columns: ["org_id"]; isOneToOne: false;
       referencedRelation: "organizations"; referencedColumns: ["id"] },
+    { foreignKeyName: "organization_invites_used_by_fkey"; columns: ["used_by"]; isOneToOne: false;
+      referencedRelation: "profiles"; referencedColumns: ["id"] },
   ];
 };
 
 // Functions
 invite_code_is_valid: { Args: { p_code: string }; Returns: boolean };
 join_organization: { Args: { p_code: string }; Returns: string };
-my_invite_code: { Args: never; Returns: string };
+create_invite: { Args: never; Returns: Json };          // { code: string; expires_at: string }
 my_progress: { Args: never; Returns: Json };
-regenerate_invite_code: { Args: never; Returns: string };
+revoke_invite: { Args: { p_code: string }; Returns: undefined };
 ```
 
 `src/lib/rpc.ts`: suma los nombres a la unión de `makeRpc` y exporta los envoltorios.
 
 ```ts
-/** Organizacion: codigo de invitacion vigente. */
-export const myInviteCode = makeRpc("my_invite_code");
-/** Organizacion: genera un codigo nuevo e invalida el anterior. */
-export const regenerateInviteCode = makeRpc("regenerate_invite_code");
-/** Publico: true si el codigo existe (para validar el registro). */
+/** Organizacion: invitacion de un solo uso, vigente 15 minutos. Devuelve { code, expires_at }. */
+export const createInvite = makeRpc("create_invite");
+/** Organizacion: anula una invitacion propia sin usar. */
+export const revokeInvite = makeRpc("revoke_invite");
+/** Publico: true si el codigo esta vigente (sin usar, sin anular, sin vencer). No lo consume. */
 export const inviteCodeIsValid = makeRpc("invite_code_is_valid");
 /** Avistador o reciclador individual: se une a la organizacion del codigo. */
 export const joinOrganization = makeRpc("join_organization");
@@ -66,7 +73,7 @@ export const joinOrganization = makeRpc("join_organization");
 export const myProgress = makeRpc("my_progress");
 ```
 
-Las RPC sin argumentos tienen `Args: never`. Para llamarlas como `myInviteCode()`, cambia la firma de lo que devuelve `makeRpc` a `async (...params: [Fns[N]["Args"]] extends [never] ? [] : [Fns[N]["Args"]])` y pasa `params[0]` a `rpc`. Corrige además el comentario de `becomeCollector`: ya no acepta una organización.
+Las RPC sin argumentos tienen `Args: never`. Para llamarlas como `createInvite()`, cambia la firma de lo que devuelve `makeRpc` a `async (...params: [Fns[N]["Args"]] extends [never] ? [] : [Fns[N]["Args"]])` y pasa `params[0]` a `rpc`. Corrige además el comentario de `becomeCollector`: ya no acepta una organización.
 
 ## 2. Registro con código de invitación
 
@@ -106,8 +113,9 @@ else await becomeCollector({});
 
 Archivo: `src/app/(app)/organizacion/recicladores/page.tsx`.
 
-- Hoy muestra `profile.org_id`, que no es secreto: cualquier autenticado lo lee en `organizations`. Muestra el resultado de `myInviteCode()`.
-- Agrega un botón "Generar código nuevo" con una Server Action que llame a `regenerateInviteCode()` y ejecute `revalidatePath("/organizacion/recicladores")`. Debajo, un texto: "El código anterior deja de funcionar. Quienes ya se unieron siguen en la organización".
+- Hoy muestra `profile.org_id`, que no es secreto: cualquier autenticado lo lee en `organizations`. Quítalo.
+- Agrega un botón "Generar invitación" con una Server Action que llame a `createInvite()` y muestre el código y su vencimiento: "Compártelo con una sola persona. Sirve para un registro y vence en 15 minutos".
+- Debajo, la lista de invitaciones con `select code, created_at, expires_at, used_at, revoked_at, used_by:profiles!organization_invites_used_by_fkey(full_name) from organization_invites order by created_at desc` (la RLS ya filtra por organización). Estado: vigente, usada por <nombre>, vencida o anulada. Las vigentes llevan un botón "Anular" que llama a `revokeInvite({ p_code })`. Tras cada acción, `revalidatePath("/organizacion/recicladores")`.
 
 ## 5. El reciclador individual no gestiona
 
@@ -223,6 +231,6 @@ Mejoras opcionales en `src/features/routes/components/organizacion/assign-route-
 
 1. `pnpm lint` y `pnpm build` en verde.
 2. Ejecuta `0004_invitaciones_y_roles.sql` en el SQL Editor. Debe terminar con un aviso: "Ofertas de individuales liberadas: N...".
-3. `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e`: todos los pasos en `OK`. Incluye el registro con código, los rechazos de `org_id` y de códigos inválidos, `join_organization`, `regenerate_invite_code`, el individual sin `accept_offer` y `my_progress`.
+3. `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e`: todos los pasos en `OK`. Incluye el registro con una invitación de un solo uso, su reutilización rechazada, la anulación, los rechazos de `org_id` y de códigos inválidos, `join_organization`, `regenerate_invite_code`, el individual sin `accept_offer` y `my_progress`.
 4. `pnpm demo`: imprime el código de invitación de la organización demo.
 5. `BASE_URL=<url> pnpm smoke`: sin `FALLA` ni `AVISO`. Los avisos señalan cambios de este documento que faltan en ese despliegue: `/reciclador/progreso` y las redirecciones del individual fuera de `/organizacion/*`.

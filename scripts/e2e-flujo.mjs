@@ -93,11 +93,14 @@ async function main() {
     assert.ok(data.org_id, "El perfil no tiene organización");
     return data.org_id;
   });
-  const inviteCode = await step("Leer el código de invitación de la organización", async () => {
-    const { data } = await org.db.rpc("my_invite_code").throwOnError();
-    assert.match(data, INVITE_CODE);
-    return data;
+  const newInvite = (label) => step(label, async () => {
+    const { data } = await org.db.rpc("create_invite").throwOnError();
+    assert.match(data.code, INVITE_CODE);
+    const minutes = (new Date(data.expires_at) - Date.now()) / 60000;
+    assert.ok(minutes > 13 && minutes <= 16, `Vence en ${minutes} minutos`);
+    return data.code;
   });
+  const inviteCode = await newInvite("Generar una invitación de un solo uso (15 minutos)");
   await step("Validar el código sin sesión (minúsculas y espacios)", async () => {
     const typed = inviteCode.toLowerCase().replaceAll("-", " ");
     const { data } = await client().rpc("invite_code_is_valid", { p_code: typed }).throwOnError();
@@ -113,7 +116,18 @@ async function main() {
     () => signUpRequest("miembro-malo", "reciclador", { subrole: "miembro", invite_code: "RYG-2222-2222" }));
   const collector = await signUp("reciclador", { subrole: "miembro", invite_code: inviteCode });
   await verify(collector, "profiles", collector.id, "org_id", orgId);
-  await rejects("El miembro no puede leer el código", () => collector.db.rpc("my_invite_code"),
+  await step("El código usado deja de servir", async () => {
+    const { data } = await client().rpc("invite_code_is_valid", { p_code: inviteCode }).throwOnError();
+    assert.equal(data, false);
+  });
+  await rejects("Rechazar un segundo registro con el mismo código",
+    () => signUpRequest("miembro-repetido", "reciclador", { subrole: "miembro", invite_code: inviteCode }));
+  await step("La organización ve quién usó el código", async () => {
+    const { data } = await org.db.from("organization_invites").select("used_by")
+      .eq("code", inviteCode).single().throwOnError();
+    assert.equal(data.used_by, collector.id);
+  });
+  await rejects("El miembro no puede generar códigos", () => collector.db.rpc("create_invite"),
     /Solo una organizacion/);
   await step("El miembro no ve filas de organization_invites", async () => {
     const { data } = await collector.db.from("organization_invites").select("code").throwOnError();
@@ -189,22 +203,21 @@ async function main() {
   });
 
   // ---------- Unirse con codigo y regenerarlo ----------
+  const joinCode = await newInvite("Generar una invitación para el individual");
   await step("El individual se une a la organización con el código", () => independent.db
-    .rpc("join_organization", { p_code: inviteCode }).throwOnError());
+    .rpc("join_organization", { p_code: joinCode }).throwOnError());
   await verify(independent, "profiles", independent.id, "subrole", "miembro");
   await verify(independent, "profiles", independent.id, "org_id", orgId);
   await rejects("Un miembro no puede cambiarse de organización",
-    () => collector.db.rpc("join_organization", { p_code: inviteCode }), /Ya perteneces/);
-  const newCode = await step("Generar un código nuevo", async () => {
-    const { data } = await org.db.rpc("regenerate_invite_code").throwOnError();
-    assert.match(data, INVITE_CODE);
-    assert.notEqual(data, inviteCode);
-    return data;
-  });
-  await step("El código anterior deja de servir", async () => {
-    const { data } = await client().rpc("invite_code_is_valid", { p_code: inviteCode }).throwOnError();
+    () => collector.db.rpc("join_organization", { p_code: joinCode }), /Ya perteneces/);
+  const revoked = await newInvite("Generar una invitación para anularla");
+  await step("La organización anula la invitación", () => org.db
+    .rpc("revoke_invite", { p_code: revoked }).throwOnError());
+  await step("El código anulado deja de servir", async () => {
+    const { data } = await client().rpc("invite_code_is_valid", { p_code: revoked }).throwOnError();
     assert.equal(data, false);
   });
+  const newCode = await newInvite("Generar una invitación para el vecino");
   await rejects("Rechazar become_collector con id de organización",
     () => reporter.db.rpc("become_collector", { p_org: orgId }), /codigo de invitacion/);
   const neighbor = await signUp("avistador", { subrole: "persona" }, "vecino");

@@ -172,18 +172,25 @@ Propósito: agrupa recicladores. Un reciclador individual es una organización d
 - Lectura: cualquier autenticado (`organizations_read`, `using (true)`).
 - Escritura: ninguna directa; se crea en `handle_new_user` y `become_collector`.
 
-### `organization_invites` (0004)
+### `organization_invites` (0004, 0006)
 
-Propósito: código de invitación secreto de cada organización no individual.
+Propósito: invitaciones de un solo uso de cada organización no individual (desde 0006; en 0004 era un código fijo por organización).
 
 | Columna | Tipo | Null | Default / restricción |
 |---|---|---|---|
-| `org_id` | uuid | no | PK, FK `organizations(id)` `on delete cascade` |
-| `code` | text | no | UNIQUE, CHECK formato `RYG-XXXX-XXXX` (alfabeto `23456789ABCDEFGHJKMNPQRSTUVWXYZ`) |
+| `id` | uuid | no | PK, `gen_random_uuid()` (0006) |
+| `org_id` | uuid | no | FK `organizations(id)` `on delete cascade`; índice `(org_id, created_at desc)` |
+| `code` | text | no | UNIQUE (no se reutiliza nunca), CHECK formato `RYG-XXXX-XXXX` (alfabeto `23456789ABCDEFGHJKMNPQRSTUVWXYZ`) |
 | `created_at` | timestamptz | no | `now()` |
+| `expires_at` | timestamptz | no | `now() + 15 minutos` (0006) |
+| `used_at` | timestamptz | sí | Cuándo se usó (0006) |
+| `used_by` | uuid | sí | FK `profiles(id)` `on delete set null`: quién lo usó (0006) |
+| `revoked_at` | timestamptz | sí | Cuándo se anuló (0006). Los códigos fijos de 0004 sin usar quedaron anulados al aplicar 0006 |
+
+Un código está vigente si `used_at`, `revoked_at` son nulos y `expires_at > now()`.
 
 - Lectura (`organization_invites_read_own`): solo la cuenta de la organización (`org_id = my_org() and my_role() = 'organizacion'`). Los miembros no lo ven. Sin acceso para `anon`.
-- Escritura: ninguna desde el cliente. El trigger `organizations_issue_invite` crea el código al insertar una organización no individual; `regenerate_invite_code()` lo reemplaza.
+- Escritura: ninguna desde el cliente. `create_invite()` crea, `revoke_invite()` anula, y el registro o `join_organization` consumen (0006). El trigger `organizations_issue_invite` de 0004 se quitó: una organización nueva no recibe código.
 
 ### `profiles`
 
@@ -366,7 +373,7 @@ Propósito: libro de puntos de los recicladores.
 
 ## Funciones
 
-Todas `security definer` con `search_path = public`, ejecutables por `authenticated`. Excepciones de 0004: `generate_invite_code`, `issue_invite_code` y `org_for_invite` son internas (sin `execute` para clientes) e `invite_code_is_valid` también la puede llamar `anon`.
+Todas `security definer` con `search_path = public`, ejecutables por `authenticated`. Excepciones de 0004 y 0006: `generate_invite_code`, `issue_invite_code`, `org_for_invite`, `normalize_invite_code` y `consume_invite` son internas (sin `execute` para clientes) e `invite_code_is_valid` también la puede llamar `anon`.
 
 ### Auxiliares
 
@@ -410,10 +417,10 @@ Un `role` fuera del enum hace fallar el cast y por tanto el registro.
 | Función | Resumen |
 |---|---|
 | `become_collector(p_org uuid default null)` | Solo un `avistador` puede llamarla. Sin `p_org`: crea organización individual y pasa a `reciclador/individual`. Con `p_org`: falla con `'Usa el codigo de invitacion de la organizacion'` (0004) |
-| `join_organization(p_code)` → uuid | Avistador o reciclador individual: pasa a `reciclador/miembro` de la organización del código (0004) |
-| `my_invite_code()` → text | Organización: su código de invitación (0004) |
-| `regenerate_invite_code()` → text | Organización: código nuevo; el anterior deja de servir (0004) |
-| `invite_code_is_valid(p_code)` → boolean | Público (`anon` incluido): si el código existe (0004) |
+| `join_organization(p_code)` → uuid | Avistador o reciclador individual: pasa a `reciclador/miembro` de la organización del código y lo consume (0004, 0006) |
+| `create_invite()` → jsonb | Organización: nueva invitación de un solo uso, `{ code, expires_at }`, vigente 15 minutos (0006) |
+| `revoke_invite(p_code)` | Organización: anula una invitación propia sin usar; si no, `'Codigo no encontrado, ya usado o ya anulado'` (0006) |
+| `invite_code_is_valid(p_code)` → boolean | Público (`anon` incluido): si el código está vigente; no lo consume (0004, 0006) |
 | `my_progress()` → jsonb | Reciclador: rutas, entregas, kg, focos, ofertas y lotes propios (0004) |
 | `accept_offer(p_offer)` | Oferta `pendiente` y no vencida → `en_proceso` |
 | `assign_route(p_offer, p_collector, p_spot, p_notes)` → uuid | Crea la ruta; desde 0004 el foco debe estar `reportado` |

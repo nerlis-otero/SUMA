@@ -109,7 +109,8 @@ async function loadConfig() {
   return { url, key, password: value("DEMO_PASSWORD") || "Reciclo2026!", emailFor };
 }
 
-async function openAccount(db, email, password, metadata, expectedOrg) {
+// newInviteCode: solo para miembros; se llama si hay que registrar la cuenta (0006: un codigo por registro).
+async function openAccount(db, email, password, metadata, expectedOrg, newInviteCode) {
   const signedIn = await db.auth.signInWithPassword({ email, password });
   let session = signedIn.data.session;
   if (signedIn.error?.code === "email_not_confirmed") {
@@ -117,7 +118,8 @@ async function openAccount(db, email, password, metadata, expectedOrg) {
   }
   if (signedIn.error) {
     if (signedIn.error.code !== "invalid_credentials") throw signedIn.error;
-    const { data, error } = await db.auth.signUp({ email, password, options: { data: metadata } });
+    const signUpData = newInviteCode ? { ...metadata, invite_code: await newInviteCode() } : metadata;
+    const { data, error } = await db.auth.signUp({ email, password, options: { data: signUpData } });
     if (error?.code === "user_already_exists" || error?.code === "email_exists" || data.user?.identities?.length === 0) {
       throw new Error("La cuenta demo ya existe. Usa su contraseña actual en DEMO_PASSWORD.");
     }
@@ -236,23 +238,21 @@ async function loadOffer(accounts, spots, material, spec) {
 async function main() {
   const { url, key, password, emailFor } = await step("Leer configuración", loadConfig);
   const accounts = {};
-  let inviteCode;
   for (const [alias, { mailbox, ...metadata }] of Object.entries(accountDefinitions)) {
     const email = emailFor(alias, mailbox);
-    // Los miembros se unen con el codigo de invitacion de la organizacion demo (migracion 0004).
+    // Los miembros nuevos se registran con una invitacion de un solo uso de la organizacion demo (0004 y 0006).
     const expectedOrg = metadata.subrole === "miembro" ? accounts.org.orgId : undefined;
-    if (expectedOrg) {
-      inviteCode ??= await step("Leer el código de invitación de la organización", async () => {
-        const { data } = await accounts.org.db.rpc("my_invite_code").throwOnError();
-        return data;
-      });
-      metadata.invite_code = inviteCode;
-    }
+    const newInviteCode = expectedOrg
+      ? () => step(`Generar invitación para ${email}`, async () => {
+        const { data } = await accounts.org.db.rpc("create_invite").throwOnError();
+        return data.code;
+      })
+      : undefined;
     accounts[alias] = await step(`Abrir cuenta ${email}`, () => {
       const db = createClient(url, key, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
       });
-      return openAccount(db, email, password, metadata, expectedOrg);
+      return openAccount(db, email, password, metadata, expectedOrg, newInviteCode);
     });
   }
 
@@ -285,7 +285,7 @@ async function main() {
     correo: account.email, rol: accountDefinitions[alias].role,
     subrol: accountDefinitions[alias].subrole ?? "", contraseña: password,
   })));
-  console.log(`\nCódigo de invitación de la organización: ${inviteCode}`);
+  console.log("\nInvitaciones: la organización genera un código de un solo uso (15 minutos) por reciclador con create_invite().");
   console.log("\nLotes de demo");
   console.table(batches.map((batch) => ({
     código: batch.code, estado: batch.status, kg: batch.total_kg,

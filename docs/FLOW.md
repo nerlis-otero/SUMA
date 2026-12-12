@@ -1,6 +1,6 @@
 # Flujo y máquinas de estados — "Reciclo y gano"
 
-Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql` y `0005_cierre_con_lote.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
+Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql`, `0005_cierre_con_lote.sql` y `0006_invitaciones_un_uso.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
 
 Convenciones:
 
@@ -9,10 +9,11 @@ Convenciones:
 - `can_manage_org()` es verdadero solo para el rol `organizacion` con `org_id` (desde 0004; antes también para el reciclador individual).
 - `my_org()` es el `org_id` del perfil que llama.
 
-## Pertenencia a una organización (0004)
+## Pertenencia a una organización (0004 y 0006)
 
-- Cada organización no individual tiene un código de invitación secreto `RYG-XXXX-XXXX` (`organization_invites`). Solo su cuenta lo lee (`my_invite_code()`) y lo puede cambiar (`regenerate_invite_code()`, que invalida el anterior).
-- Un reciclador miembro se registra con `invite_code` en `options.data`. Si llega `org_id` o un código que no existe, el alta falla. La app valida antes con `invite_code_is_valid(p_code)`, que se puede llamar sin sesión.
+- La organización genera una invitación por reciclador con `create_invite()` → `{ code, expires_at }`. El código `RYG-XXXX-XXXX` sirve para **un solo** registro o `join_organization` y **caduca a los 15 minutos** (0006). Al usarse queda marcado (`used_at`, `used_by`) de forma atómica: dos personas no pueden usar el mismo código. `revoke_invite(p_code)` anula uno sin usar.
+- La organización lee su historial en `organization_invites` (vigentes, usados, vencidos y anulados). Sus miembros no lo ven. Ya no hay código fijo: `my_invite_code()` y `regenerate_invite_code()` de 0004 se quitaron en 0006.
+- Un reciclador miembro se registra con `invite_code` en `options.data`. Si llega `org_id` o un código que no está vigente, el alta falla con `'Codigo de invitacion no valido o vencido'`. La app valida antes con `invite_code_is_valid(p_code)`, que se puede llamar sin sesión.
 - Un avistador o un reciclador individual se une con `join_organization(p_code)` y pasa a reciclador `miembro`. Un miembro recibe `'Ya perteneces a una organizacion'`.
 - `become_collector()` sin argumento sigue creando al reciclador individual; con `p_org` lanza `'Usa el codigo de invitacion de la organizacion'`.
 - El reciclador individual reporta focos y ve el mapa, pero no acepta ofertas, no asigna rutas, no revisa entregas ni envía lotes.

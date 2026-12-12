@@ -62,4 +62,4 @@ Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.
 
 Base de produccion: `0001`, `0002`, `0003` y `0005` (cierre con lote, aplicada el 2026-12-11).
 
-Pendiente: la migracion `0004_invitaciones_y_roles.sql` (codigos de invitacion, reciclador independiente sin gestion, "Mi progreso") se ejecuta junto con los cambios de frontend de `docs/CAMBIOS-FRONTEND.md`. Hasta entonces `pnpm e2e` falla en produccion (ya prueba el contrato de 0004); para reproducir la base actual usa `SQL_OMITIR=0004 pnpm sql:test`.
+Pendiente: las migraciones `0004_invitaciones_y_roles.sql` y `0006_invitaciones_un_uso.sql` (invitaciones de un solo uso, reciclador independiente sin gestion, "Mi progreso") se ejecutan juntas con los cambios de frontend de `docs/CAMBIOS-FRONTEND.md`. Hasta entonces `pnpm e2e` falla en produccion (ya prueba el contrato de 0004 y 0006); para reproducir la base actual usa `SQL_OMITIR=0004 pnpm sql:test`.

@@ -25,7 +25,12 @@ create function auth.uid() returns uuid language sql stable as
 grant execute on function auth.uid() to anon, authenticated;
 `;
 
+// Migraciones que no se pueden aplicar sin otra: al omitir la base se omiten tambien.
+const REQUIRES = { "0006": "0004" };
 const omit = (process.env.SQL_OMITIR ?? "").split(",").map(s => s.trim()).filter(Boolean);
+for (const [migration, base] of Object.entries(REQUIRES)) {
+  if (omit.includes(base) && !omit.includes(migration)) omit.push(migration);
+}
 const migrations = readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort()
   .filter(f => !omit.some(prefix => f.startsWith(prefix)));
 const applied = name => migrations.some(f => f.startsWith(name));
@@ -52,12 +57,19 @@ function skip(label, reason) {
 const section = title => console.log(`\n# ${title}`);
 
 // ---------- Base ----------
-const db = new PGlite();
-await db.exec(SUPABASE_STUBS);
-for (const file of migrations) {
-  await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
-  if (file.startsWith("0001")) await db.exec(readFileSync("supabase/seed.sql", "utf8"));
+async function createDb(files) {
+  const instance = new PGlite();
+  await instance.exec(SUPABASE_STUBS);
+  for (const file of files) await applyMigration(instance, file);
+  return instance;
 }
+
+async function applyMigration(instance, file) {
+  await instance.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  if (file.startsWith("0001")) await instance.exec(readFileSync("supabase/seed.sql", "utf8"));
+}
+
+const db = await createDb(migrations);
 console.log(`Migraciones aplicadas: ${migrations.join(", ")} (+ seed.sql)`);
 
 /** Ejecuta una consulta como el usuario dado (null = anon), con RLS activa. */
@@ -112,16 +124,27 @@ async function user(meta) {
 const orgOf = async id => (await one("select org_id from profiles where id = $1", [id])).org_id;
 const material = (await one("select id from material_types order by id limit 1")).id;
 
-async function inviteCode(orgId) {
+const INVITE_CODE = /^RYG-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/;
+
+/** Codigo para unirse a la organizacion de orgUser: fijo (0004) o de un solo uso (0006). */
+async function invite(orgUser) {
+  if (applied("0006")) {
+    const r = await as(orgUser, "select create_invite() as i");
+    if (!r.ok) throw new Error(`create_invite: ${r.error}`);
+    return r.rows[0].i.code;
+  }
+  const orgId = await orgOf(orgUser);
   return (await one("select code from organization_invites where org_id = $1", [orgId]))?.code ?? null;
 }
 
-async function member(orgId, name) {
+async function member(orgUser, name) {
   const meta = { role: "reciclador", subrole: "miembro", full_name: name };
-  if (applied("0004")) meta.invite_code = await inviteCode(orgId);
-  else meta.org_id = orgId;
+  if (applied("0004")) meta.invite_code = await invite(orgUser);
+  else meta.org_id = await orgOf(orgUser);
   return user(meta);
 }
+
+const isValid = async code => (await as(null, "select invite_code_is_valid($1) as v", [code])).rows[0]?.v;
 
 async function offer(company, kg, extra = {}) {
   const r = await as(company,
@@ -159,10 +182,9 @@ const otraEmpresa = await user({ role: "empresa", full_name: "Beto", company_nam
 const orgUser = await user({ role: "organizacion", full_name: "Olga", company_name: "Asociacion Norte" });
 const org2User = await user({ role: "organizacion", full_name: "Omar", company_name: "Asociacion Sur" });
 const orgId = await orgOf(orgUser);
-const org2Id = await orgOf(org2User);
 check("la organizacion crea su organizacion", orgId !== null);
-const rec = await member(orgId, "Rafa Gomez");
-const rec2 = await member(org2Id, "Sara");
+const rec = await member(orgUser, "Rafa Gomez");
+const rec2 = await member(org2User, "Sara");
 check("el miembro queda en su organizacion", (await orgOf(rec)) === orgId);
 const individual = await user({ role: "reciclador", subrole: "individual", full_name: "Ines" });
 const individualOrg = await one(
@@ -173,24 +195,26 @@ check("el avistador es persona por defecto",
   (await one("select subrole from profiles where id = $1", [avistador])).subrole === "persona");
 
 if (applied("0004")) {
-  const code = await inviteCode(orgId);
-  check("la organizacion tiene codigo RYG-XXXX-XXXX", /^RYG-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(code ?? ""), code);
-  check("el individual no tiene codigo", (await inviteCode(await orgOf(individual))) === null);
+  const code = await invite(orgUser);
+  check("el codigo tiene formato RYG-XXXX-XXXX", INVITE_CODE.test(code ?? ""), code);
+  check("el individual no tiene codigo", (await one(
+    "select count(*)::int n from organization_invites where org_id = $1", [await orgOf(individual)])).n === 0);
   const withOrgId = await signUp({ role: "reciclador", subrole: "miembro", org_id: orgId });
   check("registro de miembro con org_id falla", !withOrgId.ok && /codigo de invitacion/.test(withOrgId.error),
     withOrgId.error);
   const badCode = await signUp({ role: "reciclador", subrole: "miembro", invite_code: "RYG-AAAA-AAAA" });
   check("registro con codigo invalido falla", !badCode.ok && /no valido/.test(badCode.error), badCode.error);
+  check("invite_code_is_valid sin sesion", (await isValid(code)) === true);
   const lowercase = await signUp({ role: "reciclador", subrole: "miembro",
     invite_code: code.toLowerCase().replaceAll("-", " ") });
   check("el codigo se normaliza (minusculas y espacios)", lowercase.ok, lowercase.error);
-  check("invite_code_is_valid sin sesion",
-    (await as(null, "select invite_code_is_valid($1) as v", [code])).rows[0]?.v === true);
-  allowed("my_invite_code de la organizacion", await as(orgUser, "select my_invite_code()"));
-  denied("my_invite_code de un miembro", await as(rec, "select my_invite_code()"));
+  if (!applied("0006")) {
+    allowed("my_invite_code de la organizacion", await as(orgUser, "select my_invite_code()"));
+    denied("my_invite_code de un miembro", await as(rec, "select my_invite_code()"));
+  }
   const ownInvites = await as(orgUser, "select org_id from organization_invites");
-  check("la organizacion solo ve su codigo",
-    ownInvites.rows.length === 1 && ownInvites.rows[0].org_id === orgId, JSON.stringify(ownInvites.rows));
+  check("la organizacion solo ve sus codigos",
+    ownInvites.rows.length > 0 && ownInvites.rows.every(r => r.org_id === orgId), JSON.stringify(ownInvites.rows));
   seesNothing("un miembro no ve codigos", await as(rec, "select * from organization_invites"));
   seesNothing("anon no ve codigos", await as(null, "select * from organization_invites"));
 } else {
@@ -325,14 +349,15 @@ const avistador2 = await user({ role: "avistador", subrole: "comercio", full_nam
 if (applied("0004")) {
   denied("become_collector con org_id falla", await as(avistador2, "select become_collector($1)", [orgId]),
     /codigo de invitacion/);
-  allowed("join_organization con el codigo", await as(avistador2, "select join_organization($1)", [await inviteCode(orgId)]));
+  allowed("join_organization con el codigo", await as(avistador2, "select join_organization($1)", [await invite(orgUser)]));
   check("pasa a miembro de la organizacion", (await orgOf(avistador2)) === orgId);
   denied("un miembro no se une a otra organizacion",
-    await as(avistador2, "select join_organization($1)", [await inviteCode(org2Id)]), /Ya perteneces/);
-  const old = await inviteCode(orgId);
-  allowed("la organizacion regenera su codigo", await as(orgUser, "select regenerate_invite_code()"));
-  check("el codigo anterior deja de valer",
-    (await as(null, "select invite_code_is_valid($1) as v", [old])).rows[0]?.v === false);
+    await as(avistador2, "select join_organization($1)", [await invite(org2User)]), /Ya perteneces/);
+  if (!applied("0006")) {
+    const old = await invite(orgUser);
+    allowed("la organizacion regenera su codigo", await as(orgUser, "select regenerate_invite_code()"));
+    check("el codigo anterior deja de valer", (await isValid(old)) === false);
+  }
 } else {
   skip("join_organization", "sin 0004");
 }
@@ -379,12 +404,90 @@ if (applied("0005")) {
   skip("cierre con lote", "sin 0005");
 }
 
+// ---------- Invitaciones de un solo uso (0006) ----------
+if (applied("0006")) {
+  section("Invitaciones de un solo uso (0006)");
+  for (const [label, who] of [["un miembro", rec], ["el individual", individual], ["una empresa", empresa],
+    ["anon", null]]) {
+    denied(`${label} no genera codigos`, await as(who, "select create_invite()"));
+  }
+  const created = (await as(orgUser, "select create_invite() as i")).rows[0]?.i;
+  const minutes = (new Date(created?.expires_at) - Date.now()) / 60000;
+  check("create_invite devuelve codigo y vencimiento a 15 minutos",
+    INVITE_CODE.test(created?.code ?? "") && minutes > 14 && minutes <= 15, JSON.stringify(created));
+
+  const first = await signUp({ role: "reciclador", subrole: "miembro", full_name: "Uno", invite_code: created.code });
+  check("el primer registro con el codigo entra", first.ok, first.error);
+  const second = await signUp({ role: "reciclador", subrole: "miembro", full_name: "Dos", invite_code: created.code });
+  check("el segundo registro con el mismo codigo falla", !second.ok && /no valido o vencido/.test(second.error),
+    second.error);
+  check("el codigo usado deja de ser valido", (await isValid(created.code)) === false);
+  const used = (await as(orgUser, "select used_by, used_at from organization_invites where code = $1",
+    [created.code])).rows[0];
+  check("la organizacion ve quien uso el codigo", used?.used_by === first.id && used?.used_at, JSON.stringify(used));
+
+  const joinCode = await invite(orgUser);
+  const joiner = await user({ role: "avistador", full_name: "Pedro" });
+  const intruder = await user({ role: "avistador", full_name: "Intruso" });
+  allowed("join_organization consume el codigo", await as(joiner, "select join_organization($1)", [joinCode]));
+  denied("otro avistador no reutiliza el codigo", await as(intruder, "select join_organization($1)", [joinCode]),
+    /no valido o vencido/);
+  check("el intruso sigue siendo avistador", (await one("select role from profiles where id = $1", [intruder])).role
+    === "avistador");
+
+  const expiring = await invite(orgUser);
+  await db.query("update organization_invites set expires_at = now() - interval '1 second' where code = $1",
+    [expiring]);
+  check("un codigo vencido no es valido", (await isValid(expiring)) === false);
+  const late = await signUp({ role: "reciclador", subrole: "miembro", invite_code: expiring });
+  check("registro con codigo vencido falla", !late.ok && /no valido o vencido/.test(late.error), late.error);
+
+  const revoked = await invite(orgUser);
+  denied("otra organizacion no anula el codigo", await as(org2User, "select revoke_invite($1)", [revoked]),
+    /no encontrado/);
+  denied("un miembro no anula codigos", await as(rec, "select revoke_invite($1)", [revoked]), /Solo una organizacion/);
+  allowed("la organizacion anula un codigo sin usar", await as(orgUser, "select revoke_invite($1)", [revoked]));
+  check("un codigo anulado no es valido", (await isValid(revoked)) === false);
+  denied("no se anula dos veces", await as(orgUser, "select revoke_invite($1)", [revoked]), /ya anulado/);
+  denied("no se anula un codigo ya usado", await as(orgUser, "select revoke_invite($1)", [created.code]),
+    /ya usado/);
+  denied("join_organization con codigo anulado falla",
+    await as(intruder, "select join_organization($1)", [revoked]), /no valido o vencido/);
+
+  const newOrg = await user({ role: "organizacion", full_name: "Nueva", company_name: "Nueva Org" });
+  check("una organizacion nueva no recibe codigo automatico", (await one(
+    "select count(*)::int n from organization_invites where org_id = $1", [await orgOf(newOrg)])).n === 0);
+  denied("consume_invite no es invocable", await as(intruder, "select consume_invite($1, $2)", [joinCode, intruder]),
+    /permission denied/);
+  denied("my_invite_code ya no existe", await as(orgUser, "select my_invite_code()"), /does not exist/);
+
+  // Base que ya tenia 0004 con codigos fijos: al aplicar 0006 dejan de servir.
+  const before = migrations.filter(f => f < "0006");
+  const upgraded = await createDb(before);
+  const legacyOrg = randomUUID();
+  await upgraded.query("insert into auth.users(id, email, raw_user_meta_data) values ($1, 'org@x', $2)",
+    [legacyOrg, JSON.stringify({ role: "organizacion", company_name: "Antigua" })]);
+  const legacyCode = (await upgraded.query(
+    "select i.code from organization_invites i join profiles p on p.org_id = i.org_id where p.id = $1",
+    [legacyOrg])).rows[0]?.code;
+  for (const file of migrations.filter(f => f >= "0006")) await applyMigration(upgraded, file);
+  const legacyValid = (await upgraded.query("select invite_code_is_valid($1) as v", [legacyCode])).rows[0]?.v;
+  check("los codigos fijos de 0004 quedan anulados al aplicar 0006", legacyCode && legacyValid === false,
+    `${legacyCode}: ${legacyValid}`);
+  await upgraded.close();
+} else {
+  skip("invitaciones de un solo uso", "sin 0006");
+}
+
 // ---------- Progreso (0004) ----------
 if (applied("0004")) {
   section("Progreso (0004)");
   const progress = (await as(rec, "select my_progress() as p")).rows[0]?.p;
-  check("my_progress cuenta las aprobadas", progress?.collections_approved >= 3, JSON.stringify(progress));
-  check("my_progress cuenta las rechazadas", progress?.collections_rejected >= 2, JSON.stringify(progress));
+  const counts = await one(
+    "select count(*) filter (where review = 'aprobada')::int a, count(*) filter (where review = 'rechazada')::int r from collections where collector_id = $1",
+    [rec]);
+  check("my_progress cuenta las aprobadas", progress?.collections_approved === counts.a, JSON.stringify(progress));
+  check("my_progress cuenta las rechazadas", progress?.collections_rejected === counts.r, JSON.stringify(progress));
   check("my_progress cuenta los lotes recibidos", progress?.batches_received === 1, JSON.stringify(progress));
   denied("my_progress sin sesion", await as(null, "select my_progress()"));
 }
