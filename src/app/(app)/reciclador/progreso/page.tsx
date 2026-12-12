@@ -7,7 +7,7 @@ import { StepEarnIcon } from "@/components/brand/SumaIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { requireProfile } from "@/features/auth/queries";
 import { JoinOrganizationCard } from "@/features/spots/components/join-organization-card";
-import { formatDate, formatKg } from "@/lib/format";
+import { formatCOP, formatDate, formatKg } from "@/lib/format";
 import { myProgress } from "@/lib/rpc";
 
 const progressSchema = z.object({
@@ -26,6 +26,9 @@ const progressSchema = z.object({
   batches_received: z.coerce.number(),
   kg_in_received_batches: z.coerce.number(),
   last_delivery_at: z.string().nullable(),
+  // 0009: kg aprobados x precio por kg de cada oferta. Es valor generado, no un pago.
+  value_generated_cop: z.coerce.number().default(0),
+  value_in_received_batches_cop: z.coerce.number().default(0),
 });
 
 export default async function Page() {
@@ -46,6 +49,11 @@ export default async function Page() {
     {
       label: "Kg tuyos que ya recibió una empresa",
       value: formatKg(progress.kg_in_received_batches),
+      tone: "green" as const,
+    },
+    {
+      label: "Valor de tus kg que ya recibió una empresa",
+      value: formatCOP(progress.value_in_received_batches_cop),
       tone: "green" as const,
     },
     {
@@ -100,6 +108,14 @@ export default async function Page() {
                 {formatKg(progress.kg_approved)}
               </p>
             </div>
+            <div className="border-l border-[#E6F0FA] pl-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#4C6B8A]">
+                Valor generado
+              </p>
+              <p className="text-3xl font-extrabold text-[#2A5B10]">
+                {formatCOP(progress.value_generated_cop)}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
@@ -115,6 +131,10 @@ export default async function Page() {
           </div>
         </div>
 
+        <p className="border-t border-[#E6F0FA] px-6 py-3 text-xs text-[#4C6B8A]">
+          Valor generado: kg aprobados por el precio por kg de cada oferta. No es un pago: la
+          plataforma aún no define cuánto le corresponde a la organización.
+        </p>
         <div className="border-t border-[#E6F0FA] px-6 py-3 text-sm text-[#4C6B8A]">
           Última entrega:{" "}
           <strong className="font-semibold text-[#1B3B5F]">

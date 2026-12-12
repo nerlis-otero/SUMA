@@ -167,11 +167,12 @@ export default async function Page() {
                   <TableRow>
                     <TableHead>Peso</TableHead>
                     <TableHead>Revisión</TableHead>
+                    <TableHead className="text-right">Valor generado</TableHead>
                     <TableHead>Fecha</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {collections.map(({ id, weight_kg, declared_weight_kg, review, created_at }) => (
+                  {collections.map(({ id, weight_kg, declared_weight_kg, review, created_at, offer }) => (
                     <TableRow key={id}>
                       <TableCell className="font-semibold text-[#1B3B5F]">
                         {review !== "pendiente" &&
@@ -188,6 +189,12 @@ export default async function Page() {
                         >
                           {REVIEW_STATUS_LABELS[review]}
                         </span>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums text-[#1B3B5F]">
+                        {/* kg confirmados por el precio de la oferta; no es un pago */}
+                        {review === "aprobada"
+                          ? formatCOP(Number(weight_kg) * Number(offer.price_per_kg))
+                          : "—"}
                       </TableCell>
                       <TableCell className="text-[#4C6B8A]">{formatDate(created_at)}</TableCell>
                     </TableRow>
