@@ -303,9 +303,14 @@ Propósito: formulario de entrega del reciclador a su organización; sujeto a re
 | `offer_id` | uuid | no | FK `offers(id)` |
 | `org_id` | uuid | no | FK `organizations(id)` |
 | `collector_id` | uuid | no | FK `profiles(id)` |
-| `material_type_id` | int | no | FK `material_types(id)` |
-| `material_condition` | `material_condition` | no | — |
-| `weight_kg` | numeric(10,2) | no | CHECK `> 0` |
+| `material_type_id` | int | no | FK `material_types(id)`. Desde 0007, el confirmado por la organización |
+| `material_condition` | `material_condition` | no | Desde 0007, el confirmado |
+| `weight_kg` | numeric(10,2) | no | CHECK `> 0`. Desde 0007, el confirmado; puntos, avance, lote e impacto lo usan |
+| `declared_weight_kg` | numeric(10,2) | no | CHECK `> 0`. Lo que declaró el reciclador (0007, trigger `collections_keep_declared`) |
+| `declared_material_type_id` | int | no | FK `material_types(id)`. Declarado (0007) |
+| `declared_material_condition` | `material_condition` | no | Declarado (0007) |
+| `reviewed_by` | uuid | sí | FK `profiles(id)` `on delete set null`: quién revisó (0007) |
+| `reviewed_at` | timestamptz | sí | Cuándo se revisó (0007) |
 | `origin` | text | sí | — |
 | `spot_id` | uuid | sí | FK `spots(id)` |
 | `photo_url` | text | sí | evidencia (ver Storage) |
@@ -314,7 +319,7 @@ Propósito: formulario de entrega del reciclador a su organización; sujeto a re
 
 - Índices: `collections(offer_id)`, `collections(org_id)`.
 - Lectura (`collections_read`): el reciclador autor, usuarios con `my_org() = org_id`, o la empresa dueña de la oferta.
-- Escritura: `submit_collection` (alta) y `review_collection` (cambia `review`).
+- Escritura: `submit_collection` (alta) y `review_collection` (cambia `review` y, desde 0007, puede confirmar `weight_kg`, `material_type_id` y `material_condition`).
 
 ### `shipments`
 
@@ -425,7 +430,7 @@ Un `role` fuera del enum hace fallar el cast y por tanto el registro.
 | `accept_offer(p_offer)` | Oferta `pendiente` y no vencida → `en_proceso` |
 | `assign_route(p_offer, p_collector, p_spot, p_notes)` → uuid | Crea la ruta; desde 0004 el foco debe estar `reportado` |
 | `submit_collection(p_route, p_weight, p_material, p_condition, p_origin, p_photo)` → uuid | Crea la entrega y completa la ruta |
-| `review_collection(p_collection, p_approve)` | Aprueba/rechaza; si aprueba, suma puntos |
+| `review_collection(p_collection, p_approve, p_weight?, p_material?, p_condition?)` | Aprueba/rechaza; si aprueba, puede confirmar kg, material y estado (0007) y suma puntos con lo confirmado |
 | `ship_batch(p_offer)` → uuid | Crea lote + items. Desde 0005 exige que no queden entregas pendientes, borra las rutas sin entregar y libera sus focos |
 | `confirm_receipt(p_shipment, p_received_kg)` | Cierra lote y oferta |
 

@@ -7,6 +7,7 @@
 | `migrations/0003_trazabilidad_privada.sql` | Oculta el nombre del reciclador individual en el QR publico. |
 | `migrations/0004_invitaciones_y_roles.sql` | Codigos de invitacion, reciclador individual sin gestion, foco solo asignable si esta `reportado`, `my_progress()`. |
 | `migrations/0006_invitaciones_un_uso.sql` | Invitaciones de un solo uso que caducan a los 15 minutos (`create_invite`, `revoke_invite`); quita el codigo fijo de 0004. |
+| `migrations/0007_pesaje_organizacion.sql` | La organizacion confirma kg, material y estado al aprobar; se guarda lo declarado por el reciclador. Vale con el frontend actual. |
 | `migrations/0005_cierre_con_lote.sql` | El lote cierra la oferta: sin rutas, entregas ni revisiones despues del envio; `ship_batch` exige revisar las pendientes. |
 | `seed.sql` | Catalogo inicial de `material_types` (precios de referencia ACOPLASTICOS, mayo 2025). |
 
@@ -20,6 +21,7 @@ Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambi
    Despues `migrations/0003_trazabilidad_privada.sql` (oculta el nombre del reciclador individual en el QR publico).
    Despues `migrations/0004_invitaciones_y_roles.sql` (codigos de invitacion y roles). Ejecutala junto con el despliegue del frontend que envia `invite_code` en el registro (ver `docs/CAMBIOS-FRONTEND.md`): antes de eso el registro de miembros falla. Al terminar muestra un aviso con las ofertas de recicladores individuales que volvieron a `pendiente`.
    `migrations/0006_invitaciones_un_uso.sql` va inmediatamente despues de 0004 (la necesita) y en el mismo despliegue del frontend.
+   `migrations/0007_pesaje_organizacion.sql` no depende de 0004 ni de 0006; con el frontend actual se aprueba lo declarado, como antes.
    `migrations/0005_cierre_con_lote.sql` no cambia firmas de RPC y vale antes o despues de 0004: se puede ejecutar con el frontend actual.
 4. Pega y ejecuta `seed.sql`.
 5. En **Project Settings > API** copia la URL y la `anon key` a `.env.local` (ver `.env.example` en la raiz).

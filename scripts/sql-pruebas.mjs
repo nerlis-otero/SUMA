@@ -479,6 +479,87 @@ if (applied("0006")) {
   skip("invitaciones de un solo uso", "sin 0006");
 }
 
+// ---------- Pesaje en la organizacion (0007) ----------
+if (applied("0007")) {
+  section("Pesaje en la organizacion (0007)");
+  const other = (await one("select id, points_per_kg from material_types where id <> $1 order by id limit 1",
+    [material]));
+  const confirm = (who, collection, weight, mat = null, condition = null) =>
+    as(who, "select review_collection($1, true, $2, $3, $4)", [collection, weight, mat, condition]);
+  const o6 = await offer(empresa, 10);
+  await rpc.accept(orgUser, o6);
+  const route6 = async () => idOf(await rpc.assign(orgUser, o6, rec));
+  const cDeclared = idOf(await rpc.submit(rec, await route6(), 15));
+  const declared = await one(
+    "select declared_weight_kg, declared_material_type_id, declared_material_condition from collections where id = $1",
+    [cDeclared]);
+  check("guarda lo declarado al registrar la entrega",
+    Number(declared.declared_weight_kg) === 15 && declared.declared_material_type_id === material
+      && declared.declared_material_condition === "limpio", JSON.stringify(declared));
+
+  denied("el reciclador no confirma su propia entrega", await confirm(rec, cDeclared, 15), /Solo una organizacion/);
+  denied("peso recibido 0 falla", await confirm(orgUser, cDeclared, 0), /mayor que cero/);
+  denied("material inexistente falla", await confirm(orgUser, cDeclared, 8, 999999), /Material no encontrado/);
+  denied("no se corrige al rechazar",
+    await as(orgUser, "select review_collection($1, false, 8)", [cDeclared]), /solo se confirman al aprobar/);
+  allowed("la organizacion aprueba con 8 kg de otro material y sucio",
+    await confirm(orgUser, cDeclared, 8, other.id, "sucio"));
+  const confirmed = await one(
+    "select weight_kg, material_type_id, material_condition, declared_weight_kg, reviewed_by, reviewed_at from collections where id = $1",
+    [cDeclared]);
+  check("los valores confirmados reemplazan a los declarados",
+    Number(confirmed.weight_kg) === 8 && confirmed.material_type_id === other.id
+      && confirmed.material_condition === "sucio", JSON.stringify(confirmed));
+  check("lo declarado se conserva", Number(confirmed.declared_weight_kg) === 15);
+  check("queda quien reviso y cuando", confirmed.reviewed_by === orgUser && confirmed.reviewed_at);
+  const pts = await one("select points from rewards_ledger where collection_id = $1", [cDeclared]);
+  check("los puntos usan lo confirmado", pts?.points === Math.trunc(8 * other.points_per_kg), JSON.stringify(pts));
+  denied("el lote usa lo confirmado (8 de 10 kg)", await rpc.ship(orgUser, o6), /Faltan 2/);
+
+  const cPlain = idOf(await rpc.submit(rec, await route6(), 3));
+  allowed("aprobar sin correccion (como el frontend actual)", await rpc.review(orgUser, cPlain, true));
+  const plain = await one("select weight_kg, declared_weight_kg, reviewed_by from collections where id = $1",
+    [cPlain]);
+  check("sin correccion se aprueba lo declarado",
+    Number(plain.weight_kg) === 3 && Number(plain.declared_weight_kg) === 3 && plain.reviewed_by === orgUser,
+    JSON.stringify(plain));
+  allowed("el lote sale con 11 kg confirmados", await rpc.ship(orgUser, o6));
+  check("total del lote con lo confirmado",
+    Number((await one("select total_kg from shipments where offer_id = $1", [o6])).total_kg) === 11);
+  denied("nadie cambia lo declarado directamente",
+    await as(orgUser, "update collections set declared_weight_kg = 1 where id = $1", [cPlain]), /permission denied/);
+  denied("review_collection sin sesion", await as(null, "select review_collection($1, true)", [cPlain]));
+
+  // Base con entregas anteriores: al aplicar 0007 lo declarado se rellena.
+  const upgraded = await createDb(migrations.filter(f => f < "0007"));
+  const ids = {};
+  for (const [key, meta] of Object.entries({
+    company: { role: "empresa", company_name: "E" },
+    org: { role: "organizacion", company_name: "O" },
+    spotter: { role: "avistador" },
+  })) {
+    ids[key] = randomUUID();
+    await upgraded.query("insert into auth.users(id, email, raw_user_meta_data) values ($1, $2, $3)",
+      [ids[key], `${key}@x`, JSON.stringify(meta)]);
+  }
+  const legacyOrg = (await upgraded.query("select org_id from profiles where id = $1", [ids.org])).rows[0].org_id;
+  const legacyOffer = (await upgraded.query(
+    "insert into offers(company_id, material_type_id, material_condition, quantity_kg, price_per_kg, status, accepted_by_org) values ($1, $2, 'limpio', 5, 1, 'en_proceso', $3) returning id",
+    [ids.company, material, legacyOrg])).rows[0].id;
+  await upgraded.query(
+    "insert into collections(offer_id, org_id, collector_id, material_type_id, material_condition, weight_kg) values ($1, $2, $3, $4, 'suelto', 4.5)",
+    [legacyOffer, legacyOrg, ids.spotter, material]);
+  for (const file of migrations.filter(f => f >= "0007")) await applyMigration(upgraded, file);
+  const legacy = (await upgraded.query(
+    "select declared_weight_kg, declared_material_condition from collections")).rows[0];
+  check("al aplicar 0007 las entregas existentes copian lo declarado",
+    Number(legacy?.declared_weight_kg) === 4.5 && legacy?.declared_material_condition === "suelto",
+    JSON.stringify(legacy));
+  await upgraded.close();
+} else {
+  skip("pesaje en la organizacion", "sin 0007");
+}
+
 // ---------- Progreso (0004) ----------
 if (applied("0004")) {
   section("Progreso (0004)");

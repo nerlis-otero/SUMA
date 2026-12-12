@@ -1,6 +1,6 @@
 # Flujo y máquinas de estados — "Reciclo y gano"
 
-Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql`, `0005_cierre_con_lote.sql` y `0006_invitaciones_un_uso.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
+Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql`, `0005_cierre_con_lote.sql`, `0006_invitaciones_un_uso.sql` y `0007_pesaje_organizacion.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
 
 Convenciones:
 
@@ -126,14 +126,14 @@ stateDiagram-v2
 | Desde | Hacia | Disparador | Quién | Precondiciones exactas (SQL) |
 |---|---|---|---|---|
 | — | `pendiente` | RPC `submit_collection(p_route, p_weight, p_material, p_condition, p_origin, p_photo)` | Reciclador (`collector_id = auth.uid()`) | Ruta propia en `asignada`; oferta de la ruta en `en_proceso`; `weight_kg > 0` (CHECK). Hereda `offer_id`, `org_id`, `collector_id`, `spot_id` de la ruta |
-| `pendiente` | `aprobada` | RPC `review_collection(p_collection, true)` | Organización | `can_manage_org()`; entrega con `org_id = my_org() and review = 'pendiente'` (bloqueada `for update`). Inserta en `rewards_ledger` `(weight_kg * points_per_kg)::int` puntos, `reason = 'Entrega aprobada'` (0 si el material no existe) |
-| `pendiente` | `rechazada` | RPC `review_collection(p_collection, false)` | Organización | Mismas que arriba; sin puntos |
+| `pendiente` | `aprobada` | RPC `review_collection(p_collection, true, p_weight?, p_material?, p_condition?)` | Organización | `can_manage_org()`; entrega con `org_id = my_org() and review = 'pendiente'` (bloqueada `for update`). Desde 0007, `p_weight`, `p_material` y `p_condition` opcionales reemplazan `weight_kg`, `material_type_id` y `material_condition` con lo que pesó y clasificó la organización (lo declarado queda en `declared_*`); `p_weight > 0` y el material debe existir. Guarda `reviewed_by` y `reviewed_at`. Inserta en `rewards_ledger` `(weight_kg * points_per_kg)::int` puntos con los valores confirmados, `reason = 'Entrega aprobada'` (0 si el material no existe) |
+| `pendiente` | `rechazada` | RPC `review_collection(p_collection, false)` | Organización | Mismas que arriba; sin puntos. Con `p_weight`, `p_material` o `p_condition` falla: `'El peso y el material solo se confirman al aprobar'` |
 
 ### Huecos (entrega)
 
 - `aprobada` y `rechazada` son terminales: no se puede revertir ni corregir, y los puntos otorgados no tienen reverso.
 - `rechazada` no guarda motivo (no hay columna de comentario).
-- `submit_collection` no valida que `p_material` / `p_condition` coincidan con los de la oferta, ni limita el peso.
+- `submit_collection` no valida que `p_material` / `p_condition` coincidan con los de la oferta, ni limita el peso. Desde 0007 es una declaración: la organización confirma kg, material y estado al aprobar, y eso es lo que cuenta para puntos, avance de la oferta y lote.
 - Desde 0004 el reciclador individual no revisa entregas: `can_manage_org()` es falso para él.
 - El foco se marca `recogido` al enviar la entrega, aunque luego sea rechazada.
 - Desde 0005, `ship_batch` falla si quedan entregas `pendiente` en la oferta (`'Revisa las % entregas pendientes antes de enviar el lote'`); antes quedaban fuera del lote sin vincular.

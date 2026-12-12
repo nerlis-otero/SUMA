@@ -227,6 +227,15 @@ Mejoras opcionales en `src/features/routes/components/organizacion/assign-route-
 | Asignar ruta, entregar o revisar en una oferta con lote | `Esta oferta ya tiene un lote enviado` | Ocultar la oferta en el formulario de rutas y sus entregas en `/organizacion/entregas` cuando `offer.shipment` existe. |
 | Rutas `asignada` sin entregar al enviar el lote | — | `ship_batch` las borra y devuelve sus focos a `reportado`; desaparecen de `/reciclador/rutas` al revalidar. |
 
+## 8c. La organización confirma kg y material (0007)
+
+`0007_pesaje_organizacion.sql` no depende de 0004 y funciona con el frontend actual: `review_collection(p_collection, p_approve)` sigue aprobando lo declarado. Para que la organización registre lo que pesó:
+
+- `src/types/database.ts`: en `collections` agrega `declared_weight_kg: number`, `declared_material_type_id: number`, `declared_material_condition: material_condition`, `reviewed_by: string | null` y `reviewed_at: string | null`. En `review_collection.Args` agrega `p_weight?: number`, `p_material?: number` y `p_condition?: material_condition`.
+- `/organizacion/entregas`: en el formulario de aprobar, campos "Peso recibido (kg)", "Material" y "Estado", precargados con lo declarado. `reviewCollectionAction` los envía solo si cambian. Errores de la base: `El peso recibido debe ser mayor que cero`, `Material no encontrado`, `El peso y el material solo se confirman al aprobar`.
+- Donde se muestre una entrega revisada, si `weight_kg` difiere de `declared_weight_kg`, mostrar ambos ("Declarado 15 kg · Recibido 12 kg").
+- La foto sigue siendo opcional.
+
 ## 9. Cómo verificar
 
 1. `pnpm lint` y `pnpm build` en verde.
