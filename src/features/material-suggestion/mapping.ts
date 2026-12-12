@@ -3,7 +3,7 @@ import type { MaterialType } from "@/features/offers/queries";
 import type { WasteLabel, WasteScore } from "./classify";
 
 /** Con esta probabilidad o menos no se sugiere nada. */
-export const MIN_PROBABILITY = 0.4;
+export const MIN_PROBABILITY = 0.5;
 
 export type MaterialSuggestion = {
   /** id de material_types a preseleccionar, o null si no hay equivalente. */
