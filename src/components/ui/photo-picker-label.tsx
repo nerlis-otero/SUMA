@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Zona tactil grande para elegir o tomar una foto. Va justo despues de un
- * <input type="file" className="peer sr-only"> y lo activa via htmlFor;
+ * <input type="file" className="peer sr-only h-px w-px p-0"> y lo activa via htmlFor;
  * el foco del input se ve en la zona (peer-focus-visible).
  */
 export function PhotoPickerLabel({

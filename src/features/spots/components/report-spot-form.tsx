@@ -128,7 +128,7 @@ export function ReportSpotForm({
         <Label htmlFor="photo">Foto del foco</Label>
         <Input
           id="photo"
-          className="peer sr-only"
+          className="peer sr-only h-px w-px p-0"
           ref={photoInputRef}
           name="photo"
           type="file"

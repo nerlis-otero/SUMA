@@ -192,7 +192,7 @@ export function CollectionForm({
             <Label htmlFor="photo">Foto (opcional)</Label>
             <Input
               id="photo"
-              className="peer sr-only"
+              className="peer sr-only h-px w-px p-0"
               ref={photoInputRef}
               name="photo"
               type="file"
