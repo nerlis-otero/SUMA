@@ -43,7 +43,7 @@ export default async function Page() {
                     className={
                       s.status === "recibido"
                         ? "bg-[#EAF6DC] text-[#2A5B10]"
-                        : "bg-[#E3F1FC] text-[#257BC0]"
+                        : "bg-[#E3F1FC] text-primary"
                     }
                   >
                     {SHIPMENT_STATUS_LABELS[s.status]}

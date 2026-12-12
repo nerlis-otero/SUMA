@@ -69,7 +69,7 @@ export default async function Page() {
                         "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
                         route.status === "completada"
                           ? "bg-[#EAF6DC] text-[#2A5B10]"
-                          : "bg-[#E3F1FC] text-[#257BC0]",
+                          : "bg-[#E3F1FC] text-primary",
                       )}
                     >
                       {ROUTE_STATUS_LABELS[route.status]}
@@ -114,7 +114,7 @@ export default async function Page() {
                             "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
                             route.status === "completada"
                               ? "bg-[#EAF6DC] text-[#2A5B10]"
-                              : "bg-[#E3F1FC] text-[#257BC0]",
+                              : "bg-[#E3F1FC] text-primary",
                           )}
                         >
                           {ROUTE_STATUS_LABELS[route.status]}

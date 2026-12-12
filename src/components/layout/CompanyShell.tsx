@@ -15,7 +15,7 @@ import { OnboardingTrigger } from "@/features/onboarding/OnboardingTrigger";
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
   empresa: "bg-[#EAF6DC] text-[#2A5B10]",
   organizacion: "bg-[#EAF6DC] text-[#2A5B10]",
-  reciclador: "bg-[#E3F1FC] text-[#257BC0]",
+  reciclador: "bg-[#E3F1FC] text-primary",
   avistador: "bg-[#E2F5F1] text-[#146C5F]",
 };
 
@@ -148,7 +148,7 @@ export function CompanyShell({
               </Link>
             ) : (
               <span
-                className="grid size-8 place-items-center rounded-full bg-[#F1F7FD] text-[#257BC0] ring-1 ring-[#D5E6F5]"
+                className="grid size-8 place-items-center rounded-full bg-[#F1F7FD] text-primary ring-1 ring-[#D5E6F5]"
                 aria-hidden="true"
               >
                 <svg viewBox="0 0 20 20" fill="none" className="size-4">

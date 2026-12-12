@@ -132,7 +132,7 @@ export default async function Page() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-success to-success-dark px-3 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50 sm:px-5"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-success to-success-dark px-3 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:px-5"
             >
               <svg
                 viewBox="0 0 20 20"
@@ -173,7 +173,7 @@ export default async function Page() {
                     { text: "Juntos" },
                     { text: "por" },
                     { text: "una" },
-                    { text: "Cartagena", className: "text-[#72B125]" },
+                    { text: "Cartagena", className: "text-success" },
                     { text: "más" },
                     { text: "limpia" },
                   ]}
@@ -182,7 +182,7 @@ export default async function Page() {
                 <svg
                   viewBox="0 0 40 40"
                   fill="none"
-                  className="pointer-events-none absolute -top-4 -right-6 hidden size-9 text-[#257BC0] sm:block"
+                  className="pointer-events-none absolute -top-4 -right-6 hidden size-9 text-primary sm:block"
                   aria-hidden="true"
                 >
                   <path
@@ -199,7 +199,7 @@ export default async function Page() {
                 SUMA conecta a recicladores, comunidad costera, hoteles y comercios
                 con empresas locales para recuperar plástico de playas, canales y
                 zonas turísticas y convertirlo en{" "}
-                <strong className="font-semibold text-[#257BC0]">
+                <strong className="font-semibold text-primary">
                   insumo industrial trazable
                 </strong>
                 .
@@ -209,7 +209,7 @@ export default async function Page() {
               <HeroFade delay={0.6} className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/registro"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-success to-success-dark px-6 py-3 text-base font-semibold text-white shadow-[0_8px_22px_rgba(110,169,36,0.3)] transition-all hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-success to-success-dark px-6 py-3 text-base font-semibold text-white shadow-[0_8px_22px_rgba(110,169,36,0.3)] transition-all hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                 >
                   <svg
                     viewBox="0 0 20 20"
@@ -371,7 +371,7 @@ export default async function Page() {
           <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-1.5">
-                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-[#257BC0] shadow-sm ring-1 ring-[#D5E6F5]">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-[#D5E6F5]">
                   <SobreIcon kind="tag" />
                 </div>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
@@ -382,7 +382,7 @@ export default async function Page() {
                 </p>
               </div>
               <div className="space-y-1.5">
-                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-[#257BC0] shadow-sm ring-1 ring-[#D5E6F5]">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-[#D5E6F5]">
                   <SobreIcon kind="pin" />
                 </div>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
@@ -393,7 +393,7 @@ export default async function Page() {
                 </p>
               </div>
               <div className="space-y-1.5">
-                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-[#257BC0] shadow-sm ring-1 ring-[#D5E6F5]">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-[#D5E6F5]">
                   <SobreIcon kind="qr" />
                 </div>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
@@ -410,7 +410,7 @@ export default async function Page() {
       </main>
 
       {/* Pie de página con ola azul */}
-      <footer className="relative overflow-hidden bg-[#257BC0] text-white">
+      <footer className="relative overflow-hidden bg-primary text-white">
         <svg
           viewBox="0 0 1440 70"
           preserveAspectRatio="none"
@@ -424,7 +424,7 @@ export default async function Page() {
           />
           <path
             d="M0 44C320 12 640 72 980 36C1180 15 1330 32 1440 48V70H0Z"
-            fill="#257BC0"
+            fill="#1E6CB8"
           />
         </svg>
         <div className="mx-auto max-w-6xl px-4 py-8">
@@ -482,7 +482,7 @@ export default async function Page() {
               </span>
             </nav>
           </div>
-          <p className="mt-6 border-t border-white/20 pt-4 text-xs text-white/70">
+          <p className="mt-6 border-t border-white/20 pt-4 text-xs text-white/90">
             SUMA · Reciclo y gano — Reto de economía circular del plástico de la Cámara de
             Comercio de Cartagena.
           </p>

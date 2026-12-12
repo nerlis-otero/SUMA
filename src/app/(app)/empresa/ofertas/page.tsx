@@ -20,7 +20,7 @@ import type { Enums } from "@/types/database";
 
 function StatusPill({ status }: { status: Enums<"offer_status"> }) {
   const styles: Record<Enums<"offer_status">, string> = {
-    en_proceso: "bg-[#E3F1FC] text-[#257BC0]",
+    en_proceso: "bg-[#E3F1FC] text-primary",
     completada: "bg-[#EAF6DC] text-[#2A5B10]",
     pendiente: "bg-[#FFF6DF] text-[#8E5B00]",
     cancelada: "bg-[#FEECEC] text-[#B42318]",

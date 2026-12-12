@@ -78,7 +78,7 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
                     <p className="text-sm text-[#4C6B8A]">
                       Quedan {formatKg(offer.pending_kg)} en entregas pendientes. Revísalas antes de enviar
                       el lote.{" "}
-                      <Link href="/organizacion/entregas" className="font-semibold text-[#257BC0] underline">
+                      <Link href="/organizacion/entregas" className="font-semibold text-primary underline">
                         Revisar entregas
                       </Link>
                     </p>

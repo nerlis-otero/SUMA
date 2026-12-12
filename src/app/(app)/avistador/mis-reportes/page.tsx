@@ -64,7 +64,7 @@ export default async function Page() {
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#EEF7FD] sm:size-16 text-[#257BC0] ring-1 ring-[#D5E6F5]"
+                      className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#EEF7FD] sm:size-16 text-primary ring-1 ring-[#D5E6F5]"
                     >
                       <svg viewBox="0 0 24 24" fill="none" className="size-7">
                         <path

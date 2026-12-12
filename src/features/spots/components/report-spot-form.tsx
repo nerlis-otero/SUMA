@@ -111,7 +111,7 @@ export function ReportSpotForm({
               </span>
               <Link
                 href={afterReportHref}
-                className="font-semibold text-[#257BC0] underline underline-offset-4"
+                className="font-semibold text-primary underline underline-offset-4"
               >
                 {afterReportLabel}
               </Link>

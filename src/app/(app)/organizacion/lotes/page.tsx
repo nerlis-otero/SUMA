@@ -46,7 +46,7 @@ export default async function Page() {
                 <div className="space-y-3">
                   <Link
                     href={`/lote/${encodeURIComponent(shipment.code)}`}
-                    className="inline-flex min-h-10 items-center font-mono text-base font-bold text-[#1B3B5F] underline decoration-[#257BC0]/50 underline-offset-4 hover:text-[#257BC0]"
+                    className="inline-flex min-h-10 items-center font-mono text-base font-bold text-[#1B3B5F] underline decoration-[#257BC0]/50 underline-offset-4 hover:text-primary"
                   >
                     {shipment.code}
                   </Link>
@@ -58,7 +58,7 @@ export default async function Page() {
                       "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
                       shipment.status === "recibido"
                         ? "bg-[#EAF6DC] text-[#2A5B10]"
-                        : "bg-[#E3F1FC] text-[#257BC0]",
+                        : "bg-[#E3F1FC] text-primary",
                     )}
                   >
                     {SHIPMENT_STATUS_LABELS[shipment.status]}
@@ -66,7 +66,7 @@ export default async function Page() {
                   <div>
                     <Link
                       href={`/lote/${encodeURIComponent(shipment.code)}`}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#EEF6FD] px-4 py-1 text-sm font-semibold text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#EEF6FD] px-4 py-1 text-sm font-semibold text-primary ring-1 ring-[#D5E6F5] transition-colors hover:bg-primary hover:text-white"
                     >
                       Ver trazabilidad →
                     </Link>

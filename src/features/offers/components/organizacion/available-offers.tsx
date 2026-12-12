@@ -134,7 +134,7 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
                         Estado:
                       </dt>
                       <dd>
-                        <span className="inline-block rounded-full bg-[#E5F2FB] px-2.5 py-0.5 text-xs font-semibold text-[#257BC0]">
+                        <span className="inline-block rounded-full bg-[#E5F2FB] px-2.5 py-0.5 text-xs font-semibold text-primary">
                           {MATERIAL_CONDITION_LABELS[offer.material_condition]}
                         </span>
                       </dd>

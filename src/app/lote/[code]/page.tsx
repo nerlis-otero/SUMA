@@ -282,7 +282,7 @@ export default async function Page({
         </section>
       </main>
 
-      <footer className="bg-[#257BC0] py-4 text-center text-sm text-white/95">
+      <footer className="bg-primary py-4 text-center text-sm text-white">
         SUMA · Plástico recuperado de playas, canales y zonas turísticas de Cartagena
       </footer>
     </div>

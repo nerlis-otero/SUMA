@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         {children}
         <p className="text-center text-xs text-muted-foreground">
-          <Link href="/" className="font-medium text-[#257BC0] hover:underline">
+          <Link href="/" className="font-medium text-primary hover:underline">
             ← Volver al inicio
           </Link>
         </p>

@@ -49,7 +49,7 @@ export function AssignRouteForm({
             {!offers.length ? (
               <p>
                 No hay ofertas en proceso para asignar.{" "}
-                <Link href="/organizacion/ofertas" className="font-semibold text-[#257BC0] underline">
+                <Link href="/organizacion/ofertas" className="font-semibold text-primary underline">
                   Acepta una oferta
                 </Link>
               </p>
@@ -57,7 +57,7 @@ export function AssignRouteForm({
             {!collectors.length ? (
               <p>
                 Tu organización aún no tiene recicladores vinculados.{" "}
-                <Link href="/organizacion/recicladores" className="font-semibold text-[#257BC0] underline">
+                <Link href="/organizacion/recicladores" className="font-semibold text-primary underline">
                   Genera una invitación
                 </Link>
               </p>

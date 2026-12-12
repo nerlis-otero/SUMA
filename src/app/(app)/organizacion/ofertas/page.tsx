@@ -12,7 +12,7 @@ import type { Enums } from "@/types/database";
 
 function OrgOfferBadge({ status }: { status: Enums<"offer_status"> }) {
   const styles: Record<Enums<"offer_status">, string> = {
-    en_proceso: "bg-[#E3F1FC] text-[#257BC0]",
+    en_proceso: "bg-[#E3F1FC] text-primary",
     completada: "bg-[#EAF6DC] text-[#2A5B10]",
     pendiente: "bg-[#FFF6DF] text-[#8E5B00]",
     cancelada: "bg-[#FEECEC] text-[#B42318]",
@@ -55,7 +55,7 @@ export default async function Page() {
 
       <section aria-labelledby="mis-ofertas" className="space-y-4">
         <div className="flex items-center gap-2">
-          <svg viewBox="0 0 20 20" fill="none" className="size-5 text-[#257BC0]" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" className="size-5 text-primary" aria-hidden="true">
             <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.6" />
             <path d="M6.8 10.2L9 12.4L13.5 7.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

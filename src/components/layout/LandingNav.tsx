@@ -49,7 +49,7 @@ export function LandingNav({ links }: { links: readonly LandingLink[] }) {
                 "group relative py-1 text-sm transition-colors",
                 isActive
                   ? "font-semibold text-[#1B3B5F]"
-                  : "font-medium text-[#3C5C7D] hover:text-[#257BC0]",
+                  : "font-medium text-[#3C5C7D] hover:text-primary",
               )}
             >
               {item.label}

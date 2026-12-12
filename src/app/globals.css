@@ -76,7 +76,7 @@
   --muted-foreground: #4c6b8a;
   --accent: #eaf6dc;
   --accent-foreground: #365f0b;
-  --destructive: #d9383a;
+  --destructive: #b42318;
   --border: #d5e6f5;
   --input: #c8def1;
   --ring: #1e6cb8;
@@ -251,7 +251,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;

@@ -88,15 +88,15 @@ export default async function Page({
         <div className="flex flex-wrap items-center gap-5">
           <dl className="grid min-w-0 flex-1 grid-cols-3 gap-3 sm:gap-4">
             <div className="min-w-0">
-              <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Rutas por recoger</dt>
+              <dt className="text-xs leading-tight font-medium text-white/80">Rutas por recoger</dt>
               <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl"><CountUp value={openRoutes.length} /></dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Kg aprobados</dt>
+              <dt className="text-xs leading-tight font-medium text-white/80">Kg aprobados</dt>
               <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl"><CountUp value={approvedKg} format="kg" /></dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Valor generado*</dt>
+              <dt className="text-xs leading-tight font-medium text-white/80">Valor generado*</dt>
               <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl"><CountUp value={estimatedCOP} format="cop" /></dd>
             </div>
           </dl>
@@ -116,7 +116,7 @@ export default async function Page({
             </Link>
           )}
         </div>
-        <p className="mt-3 text-xs text-white/65">
+        <p className="mt-3 text-xs text-white/80">
           *Estimado según el precio por kg de las ofertas y los kg ya aprobados por tu organización.
         </p>
       </section>
@@ -160,7 +160,7 @@ export default async function Page({
                             className={cn(
                               "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold",
                               status === "asignada"
-                                ? "bg-[#E3F1FC] text-[#257BC0]"
+                                ? "bg-[#E3F1FC] text-primary"
                                 : "bg-[#EAF6DC] text-[#2A5B10]",
                             )}
                           >
@@ -170,7 +170,7 @@ export default async function Page({
 
                         <div className="col-span-2 flex flex-wrap items-center gap-2 text-xs">
                           <span className="text-[#4C6B8A]">Estado solicitado:</span>
-                          <span className="rounded-full bg-[#E5F2FB] px-2.5 py-0.5 font-semibold text-[#257BC0]">
+                          <span className="rounded-full bg-[#E5F2FB] px-2.5 py-0.5 font-semibold text-primary">
                             {MATERIAL_CONDITION_LABELS[offer.material_condition]}
                           </span>
                         </div>

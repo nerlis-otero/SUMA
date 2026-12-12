@@ -60,7 +60,7 @@ export default async function Page() {
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E5F2FB] text-xs font-bold text-[#257BC0]"
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E5F2FB] text-xs font-bold text-primary"
                   >
                     {(collector.full_name.trim()[0] ?? "R").toUpperCase()}
                   </span>

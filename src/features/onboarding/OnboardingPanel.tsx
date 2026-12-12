@@ -100,7 +100,7 @@ export function OnboardingPanel({
             onClick={() => goTo(index)}
             aria-label={`Ir al paso ${index + 1}: ${s.title}`}
             aria-current={index === stepIndex ? "step" : undefined}
-            className="grid h-6 place-items-center px-0.5 outline-none focus-visible:rounded-full focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="grid h-6 place-items-center px-0.5 outline-none focus-visible:rounded-full focus-visible:ring-3 focus-visible:ring-ring"
           >
             <span
               className={`relative block h-2 rounded-full transition-[width,background-color] duration-200 ${

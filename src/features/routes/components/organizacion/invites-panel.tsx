@@ -136,7 +136,7 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
                     ? "bg-[#FEECEC] text-[#B42318]"
                     : inv.isExpired
                       ? "bg-[#FFF6DF] text-[#8E5B00]"
-                      : "bg-[#E3F1FC] text-[#257BC0]";
+                      : "bg-[#E3F1FC] text-primary";
 
                 return (
                   <li
