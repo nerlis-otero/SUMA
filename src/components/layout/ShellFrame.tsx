@@ -9,8 +9,8 @@ import { isMapRoute } from "./map-route";
 
 /**
  * Contenedor raiz del panel. En las pantallas de mapa marca data-immersive
- * para que el shell (servidor) cambie a vidrio oscuro con variantes
- * group-data-[immersive]/shell:*.
+ * para que el shell (servidor) oculte sus ondas decorativas con variantes
+ * group-data-[immersive]/shell:*; la barra lateral conserva sus colores.
  */
 export function ShellFrame({ children }: { children: ReactNode }) {
   const immersive = isMapRoute(usePathname());

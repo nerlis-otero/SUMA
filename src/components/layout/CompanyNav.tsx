@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { SPRING_SNAPPY } from "@/components/motion/tokens";
-import { isMapRoute } from "@/components/layout/map-route";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string };
@@ -129,7 +128,6 @@ export function CompanyNav({
   variant?: "sidebar" | "mobile";
 }) {
   const pathname = usePathname();
-  const onDark = isMapRoute(pathname);
   if (variant === "mobile") {
     // Barra inferior tipo app: al alcance del pulgar y siempre visible.
     return (
@@ -184,9 +182,7 @@ export function CompanyNav({
               "group/nav relative isolate flex min-h-11 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors duration-200",
               active
                 ? "font-semibold text-primary-foreground"
-                : onDark
-                  ? "text-white/80 hover:bg-white/10 hover:text-white"
-                  : "text-foreground/75 hover:bg-secondary hover:text-foreground",
+                : "text-foreground/75 hover:bg-secondary hover:text-foreground",
             )}
           >
             {active ? (

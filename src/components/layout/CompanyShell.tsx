@@ -66,29 +66,19 @@ export function CompanyShell({
         />
       </svg>
 
-      {/* Sidebar izquierdo en escritorio; en los mapas, vidrio oscuro sobre el satelite */}
-      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex group-data-[immersive]/shell:rounded-r-3xl group-data-[immersive]/shell:border-white/10 group-data-[immersive]/shell:bg-[#0B2A44]/70 group-data-[immersive]/shell:shadow-[8px_0_32px_rgba(3,15,28,0.35)] group-data-[immersive]/shell:backdrop-blur-md">
+      {/* Sidebar izquierdo en escritorio */}
+      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex">
         <div className="space-y-6 py-6">
           <div className="flex justify-center px-4">
             <Link href={homeForRole(profile.role)} className="inline-flex flex-col items-center gap-1">
-              <SumaLogo
-                layout="stacked"
-                markClassName="h-28 w-auto"
-                className="group-data-[immersive]/shell:hidden"
-              />
-              <SumaLogo
-                layout="stacked"
-                tone="white"
-                markClassName="h-28 w-auto"
-                className="hidden group-data-[immersive]/shell:flex"
-              />
+              <SumaLogo layout="stacked" markClassName="h-28 w-auto" />
             </Link>
           </div>
           <CompanyNav items={navItems} variant="sidebar" />
         </div>
 
         {/* Silueta costera sutil en la base del sidebar */}
-        <div className="pointer-events-none relative pt-8 group-data-[immersive]/shell:hidden" aria-hidden="true">
+        <div className="pointer-events-none relative pt-8" aria-hidden="true">
           <svg viewBox="0 0 240 90" fill="none" className="w-full">
             <path
               d="M20 74V46H38V34C38 28 43 24 49 24C55 24 60 28 60 34V46H78V38H96V74H20Z"
