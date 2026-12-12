@@ -20,8 +20,8 @@ export function PetBottleIllustration({
   const capFill = isGreen ? "#6FA926" : isAmber ? "#C7831B" : "#257BC0";
 
   return (
-    <div className="relative grid size-24 shrink-0 place-items-center" aria-hidden="true">
-      <svg viewBox="0 0 96 96" fill="none" className="size-24">
+    <div className="relative grid size-16 shrink-0 place-items-center sm:size-24" aria-hidden="true">
+      <svg viewBox="0 0 96 96" fill="none" className="size-16 sm:size-24">
         <path
           d="M18 44C18 23 33 12 52 14C71 16 83 31 80 51C77 71 61 84 41 81C21 78 18 65 18 44Z"
           fill={blobFill}

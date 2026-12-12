@@ -96,11 +96,11 @@ export function CompanyShell({
         {/* Cabecera móvil */}
         <header className="sticky top-0 z-30 border-b border-[#D5E6F5] bg-white/95 px-4 backdrop-blur md:hidden">
           <div className="flex items-center justify-between gap-3 py-3">
-            <Link href={homeForRole(profile.role)}>
-              <SumaLogo markClassName="h-11 w-auto" />
+            <Link href={homeForRole(profile.role)} className="shrink-0">
+              <SumaLogo markClassName="h-10 w-auto" />
             </Link>
-            <div className="flex items-center gap-2">
-              <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", roleBadgeClass)}>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className={cn("max-w-36 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold sm:max-w-none", roleBadgeClass)}>
                 {ROLE_LABELS[profile.role]}
               </span>
               <form action={signOut}>

@@ -57,7 +57,7 @@ export default async function Page() {
                   <dl className="min-w-0 flex-1 space-y-1.5 text-sm">
                     <div className="flex justify-between gap-2">
                       <dt className="text-[#4C6B8A]">Organización:</dt>
-                      <dd className="truncate font-semibold text-[#1B3B5F]">
+                      <dd className="min-w-0 truncate font-semibold text-[#1B3B5F]">
                         {s.organization.name}
                       </dd>
                     </div>

@@ -61,31 +61,31 @@ export default async function Page() {
         className="rounded-3xl bg-foreground p-5 text-white shadow-[0_12px_32px_rgba(27,59,95,0.22)] sm:p-6"
       >
         <div className="flex flex-wrap items-center gap-5">
-          <dl className="grid flex-1 grid-cols-3 gap-4">
-            <div>
-              <dt className="text-xs font-medium text-white/70">Rutas por recoger</dt>
-              <dd className="text-2xl font-extrabold sm:text-3xl">{openRoutes.length}</dd>
+          <dl className="grid min-w-0 flex-1 grid-cols-3 gap-3 sm:gap-4">
+            <div className="min-w-0">
+              <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Rutas por recoger</dt>
+              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl">{openRoutes.length}</dd>
             </div>
-            <div>
-              <dt className="text-xs font-medium text-white/70">Kg aprobados</dt>
-              <dd className="text-2xl font-extrabold sm:text-3xl">{formatKg(approvedKg)}</dd>
+            <div className="min-w-0">
+              <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Kg aprobados</dt>
+              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl">{formatKg(approvedKg)}</dd>
             </div>
-            <div>
-              <dt className="text-xs font-medium text-white/70">Valor generado*</dt>
-              <dd className="text-2xl font-extrabold sm:text-3xl">{formatCOP(estimatedCOP)}</dd>
+            <div className="min-w-0">
+              <dt className="text-[11px] leading-tight font-medium text-white/70 sm:text-xs">Valor generado*</dt>
+              <dd className="text-base font-extrabold break-words sm:text-2xl lg:text-3xl">{formatCOP(estimatedCOP)}</dd>
             </div>
           </dl>
           {openRoutes[0] ? (
             <Link
               href={{ pathname: "/reciclador/entrega", query: { route: openRoutes[0].id } }}
-              className={cn(buttonVariants({ variant: "cta", size: "lg" }), "rounded-full")}
+              className={cn(buttonVariants({ variant: "cta", size: "lg" }), "w-full justify-center rounded-full sm:w-auto")}
             >
               Registrar entrega →
             </Link>
           ) : (
             <Link
               href="/reciclador/progreso"
-              className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "rounded-full")}
+              className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full justify-center rounded-full sm:w-auto")}
             >
               Ver mi progreso →
             </Link>
