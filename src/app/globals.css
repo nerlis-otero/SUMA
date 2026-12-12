@@ -155,6 +155,20 @@
 }
 .suma-rise { animation: suma-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .suma-pop { animation: suma-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Error de formulario: sacudida corta y amortiguada (solo transform). */
+@keyframes suma-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.suma-shake { animation: suma-shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes suma-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.suma-grow-y { animation: suma-grow-y 0.7s cubic-bezier(0.19, 1, 0.22, 1) both; transform-origin: bottom; }
 .suma-grow-x { animation: suma-grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: left; }
 .suma-fade { animation: suma-fade 0.35s ease-out both; }
 .suma-float { animation: suma-float 3.2s ease-in-out infinite; }
@@ -168,6 +182,51 @@
 }
 .suma-blink { transform-box: fill-box; transform-origin: center; animation: suma-blink 4.2s ease-in-out infinite; }
 .suma-wave-arm { transform-box: fill-box; transform-origin: 15% 85%; animation: suma-wave 2.1s ease-in-out infinite alternate; }
+/* Entrada escalonada de los hijos de una grilla o lista (40 ms entre tarjetas,
+   tope en la 10a para que listas largas no esperen). Solo CSS: sirve en Server Components. */
+.suma-stagger > * { animation: suma-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.suma-stagger > :nth-child(2) { animation-delay: 40ms; }
+.suma-stagger > :nth-child(3) { animation-delay: 80ms; }
+.suma-stagger > :nth-child(4) { animation-delay: 120ms; }
+.suma-stagger > :nth-child(5) { animation-delay: 160ms; }
+.suma-stagger > :nth-child(6) { animation-delay: 200ms; }
+.suma-stagger > :nth-child(7) { animation-delay: 240ms; }
+.suma-stagger > :nth-child(8) { animation-delay: 280ms; }
+.suma-stagger > :nth-child(9) { animation-delay: 320ms; }
+.suma-stagger > :nth-child(n + 10) { animation-delay: 360ms; }
+
+/* Microinteracciones compartidas.
+   .suma-lift: tarjetas clicables (sube 2px y gana sombra; solo con puntero fino).
+   .suma-shimmer: brillo que recorre los esqueletos de carga. */
+.suma-lift {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .suma-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(27, 59, 95, 0.11);
+  }
+}
+.suma-lift:active { transform: translateY(0) scale(0.995); transition-duration: 80ms; }
+
+@keyframes suma-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.suma-shimmer {
+  background-color: var(--secondary);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklch, white 70%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: suma-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

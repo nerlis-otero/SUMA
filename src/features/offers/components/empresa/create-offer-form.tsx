@@ -14,6 +14,7 @@ import { initialActionResult } from "@/lib/action-result";
 import { formatCOP, MATERIAL_CONDITION_LABELS, todayInBogota } from "@/lib/format";
 
 import { selectClass } from "@/components/ui/select-class";
+import { Spinner } from "@/components/feedback/Spinner";
 
 export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
   const [state, formAction, pending] = useActionState(
@@ -117,7 +118,7 @@ export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
         </Alert>
       ) : null}
       <Button type="submit" variant="brand" size="lg" className="w-full rounded-full sm:w-auto" disabled={pending}>
-        {pending ? "Publicando…" : "Publicar oferta →"}
+        {pending ? <><Spinner /> Publicando…</> : "Publicar oferta →"}
       </Button>
     </form>
   );

@@ -20,11 +20,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-border sm:p-10",
+        "suma-rise flex flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-border sm:p-10",
         className,
       )}
     >
-      <div className="grid size-16 place-items-center rounded-full bg-secondary" aria-hidden="true">
+      <div className="suma-pop grid size-16 place-items-center rounded-full bg-secondary [animation-delay:120ms]" aria-hidden="true">
         {icon ?? <SumaMark className="size-10" />}
       </div>
       <p className="text-base font-semibold text-foreground">{title}</p>

@@ -28,7 +28,7 @@ export default async function Page() {
           description="Cuando una organización despache un lote de una de tus ofertas, aparecerá aquí con su QR para verificar la trazabilidad y confirmar la recepción."
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="suma-stagger grid gap-5 md:grid-cols-2">
           {shipments.map((s) => (
             <article
               key={s.id}

@@ -236,12 +236,12 @@ export default async function Page() {
         </section>
 
         {/* Cifras clave */}
-        <section aria-label="Cifras principales" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <section aria-label="Cifras principales" className="suma-stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           {tiles.map((tile, idx) => (
             <article
               key={tile.label}
               style={{ animationDelay: `${idx * 70}ms` }}
-              className="suma-rise min-w-0 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]"
+              className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]"
             >
               <span className={cn("grid size-11 place-items-center rounded-full", tile.tone)}>
                 <StatGlyph kind={tile.icon} />
@@ -285,6 +285,8 @@ export default async function Page() {
                       const rank = top.indexOf(entry) + 1;
                       const style = PODIUM_STYLE[rank];
                       const isMe = profile?.id === entry.profile_id;
+                      // El podio sube de tercero a primero para cerrar en el ganador.
+                      const riseDelay = { 1: 360, 2: 180, 3: 0 }[rank] ?? 0;
                       return (
                         <div key={entry.profile_id ?? rank} className="flex flex-col items-center gap-1.5">
                           {rank === 1 ? (
@@ -294,8 +296,9 @@ export default async function Page() {
                             </svg>
                           ) : null}
                           <span
+                            style={{ animationDelay: `${riseDelay + 380}ms` }}
                             className={cn(
-                              "grid place-items-center rounded-full font-extrabold ring-2",
+                              "suma-pop grid place-items-center rounded-full font-extrabold ring-2",
                               rank === 1 ? "size-16 text-xl" : "size-12 text-base",
                               style?.avatar,
                               isMe && "ring-primary",
@@ -311,8 +314,9 @@ export default async function Page() {
                             {formatKg(entry.kg ?? 0)}
                           </p>
                           <div
+                            style={{ animationDelay: `${riseDelay}ms` }}
                             className={cn(
-                              "flex w-full items-start justify-center rounded-t-2xl pt-2 text-xl font-extrabold text-white",
+                              "suma-grow-y flex w-full items-start justify-center rounded-t-2xl pt-2 text-xl font-extrabold text-white",
                               podiumHeight[rank],
                               style?.block,
                             )}
@@ -326,7 +330,7 @@ export default async function Page() {
                 ) : null}
 
                 {top.length > 3 ? (
-                  <ol className="divide-y divide-[#E6F0FA]">
+                  <ol className="suma-stagger divide-y divide-[#E6F0FA]">
                     {top.slice(3).map((entry, i) => {
                       const rank = i + 4;
                       const isMe = profile?.id === entry.profile_id;

@@ -9,6 +9,7 @@ Proyecto: **Reciclo y gano**, MVP de hackathon (menos de 24 horas). Lee `README.
 - react-leaflet con capa satelital Esri y OpenStreetMap.
 - zod + react-hook-form (`@hookform/resolvers`), `qrcode.react`.
 - `onnxruntime-web` solo en cliente, para la sugerencia de material (`src/features/material-suggestion`).
+- `motion` (`motion/react`) para animaciones de interfaz, solo en componentes cliente de `src/components/motion`. Siempre respeta `prefers-reduced-motion`.
 - pnpm. Despliegue en Vercel.
 - Solo en desarrollo: `@electric-sql/pglite` para `pnpm sql:test` (pruebas de las migraciones sin Supabase). No se importa desde `src/`.
 

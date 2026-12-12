@@ -40,13 +40,13 @@ export function PendingCollections({
           description="Cuando un reciclador registre una entrega, podrás confirmarla aquí con su foto."
         />
       )}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="suma-stagger grid gap-5 md:grid-cols-2">
         {collections.map((collection) => (
           <CollectionCard key={collection.id} collection={collection} materials={materials}>
             <form action={formAction} className="space-y-3">
               <input type="hidden" name="collection_id" value={collection.id} />
               <input type="hidden" name="approve" value="true" />
-              <div className="grid gap-2.5 rounded-2xl bg-[#F4FAFF] p-3 ring-1 ring-[#D5E6F5] sm:grid-cols-3">
+              <div className="grid gap-2.5 rounded-2xl bg-[#F4FAFF] p-3 ring-1 ring-[#D5E6F5] sm:grid-cols-[7.5rem_minmax(0,1.6fr)_minmax(0,1fr)]">
                 <div className="space-y-1">
                   <Label htmlFor={`weight_${collection.id}`} className="text-xs">
                     Peso recibido (kg)
@@ -97,23 +97,31 @@ export function PendingCollections({
                   </select>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              {/* Ambas acciones en una fila; Rechazar envia su propio formulario
+                  (sin los campos de ajuste) mediante el atributo form. */}
+              <div className="flex items-center gap-2">
                 <Button
                   type="submit"
                   disabled={pending}
                   variant="cta"
-                  className="rounded-full"
+                  className="flex-1 rounded-full sm:flex-none sm:px-7"
                 >
                   Aprobar
                 </Button>
+                <Button
+                  type="submit"
+                  form={`reject_${collection.id}`}
+                  variant="destructive"
+                  disabled={pending}
+                  className="flex-1 rounded-full sm:flex-none sm:px-5"
+                >
+                  Rechazar
+                </Button>
               </div>
             </form>
-            <form action={formAction}>
+            <form id={`reject_${collection.id}`} action={formAction} hidden>
               <input type="hidden" name="collection_id" value={collection.id} />
               <input type="hidden" name="approve" value="false" />
-              <Button type="submit" variant="destructive" disabled={pending} className="rounded-full px-5">
-                Rechazar
-              </Button>
             </form>
           </CollectionCard>
         ))}

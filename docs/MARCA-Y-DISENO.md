@@ -28,9 +28,29 @@ Tamaño mínimo en pantalla: 90 px de ancho para el logo completo; el icono solo
 
 ## Tipografía y targets
 
-- Fuente: Plus Jakarta Sans (`next/font/google`, variable `--font-brand` en `src/app/layout.tsx`), pensada para lectura grande en sol.
+- Fuente: Inter (`next/font/google`, variable `--font-brand` en `src/app/layout.tsx`), pensada para lectura grande en sol.
 - Botones e inputs por defecto: 44 px de alto (`h-11`); `lg` 48 px. Los `<select>` nativos usan la clase única `src/components/ui/select-class.ts`.
 - El reciclador ve su beneficio en COP: estimado en vivo en el formulario de entrega (peso × precio de la ruta) y acumulado en `/reciclador/rutas` y `/reciclador/progreso` (solo material aprobado, calculado desde `offer.price_per_kg`).
+
+## Motion
+
+Regla general: el movimiento informa (llegada, cambio de estado, confirmación) y hay un solo momento orquestado por pantalla. La interfaz de uso diario se mantiene rápida: menos de 300 ms.
+
+- **Tokens** en `src/components/motion/tokens.ts`. Las curvas son enter `[0.22, 1, 0.36, 1]`, move y expo out. Las duraciones son 160, 260, 420 y 700 ms, y el escalonado es de 40 ms.
+- **`MotionProvider`** (layout raíz) aplica `MotionConfig reducedMotion="user"`. Con reduced-motion, motion conserva la opacidad y quita el desplazamiento. El CSS tiene además su propio override global.
+- **`PageTransition`** (dentro de `CompanyShell`): fundido corto en cada cambio de ruta. El encabezado (`suma-rise`) y las grillas (`suma-stagger`) ya traen su propia subida.
+- **Pestaña activa del menú**: es una pastilla con `layoutId` que se desliza con resorte (`SPRING_SNAPPY`), en el sidebar y en la franja móvil. En móvil la franja centra la pestaña activa.
+- **Clases CSS** en `globals.css`, que sirven en Server Components:
+  - `suma-rise`, `suma-pop`, `suma-fade`: entradas.
+  - `suma-stagger`: en el contenedor de una grilla, escalona a sus hijos.
+  - `suma-grow-x` / `suma-grow-y`: barras de avance y podio.
+  - `suma-shimmer`: esqueletos de carga.
+  - `suma-shake`: errores de formulario. Usar `key={error}` para que se repita.
+  - `suma-lift`: solo para tarjetas clicables completas.
+- **Portada**: `HeroTitle` (palabra por palabra), `HeroFade` y `HeroMedia` (la foto se revela con clip-path) en `src/components/motion/HeroEntrance.tsx`. `Reveal` revela una vez al hacer scroll.
+- **Guía de bienvenida** (`OnboardingPanel`): los pasos se deslizan en la dirección de avance y el punto activo se desplaza con resorte.
+- **Botones de envío**: `Spinner` (`src/components/feedback/Spinner.tsx`) junto al texto en gerundio ("Enviando…").
+- **No hacer**: animar `width`/`height`/`top`/`left`, usar `transition: all`, sumar hover-lift a tarjetas que no son clicables, o escalonar un contenedor que ya entra animado.
 
 ## Patrones reutilizables
 

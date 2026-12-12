@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateProfileAction } from "@/features/auth/profile-actions";
 import { initialActionResult } from "@/lib/action-result";
+import { Spinner } from "@/components/feedback/Spinner";
 
 type Props = { fullName: string; companyName: string; phone: string };
 
@@ -42,7 +43,7 @@ export function ProfileForm({ fullName, companyName, phone }: Props) {
         </Alert>
       ) : null}
       <Button type="submit" variant="brand" className="rounded-full" disabled={pending}>
-        {pending ? "Guardando…" : "Guardar cambios"}
+        {pending ? <><Spinner /> Guardando…</> : "Guardar cambios"}
       </Button>
     </form>
   );

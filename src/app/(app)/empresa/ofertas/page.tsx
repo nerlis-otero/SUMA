@@ -121,7 +121,7 @@ export default async function Page() {
           </Link>
         </EmptyState>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="suma-stagger grid gap-5 md:grid-cols-2">
           {offers.map((offer, idx) => {
             const pct =
               offer.quantity_kg > 0

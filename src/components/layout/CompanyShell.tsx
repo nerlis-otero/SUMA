@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { SumaLogo } from "@/components/brand/SumaLogo";
 import { CompanyNav } from "@/components/layout/CompanyNav";
+import { PageTransition } from "@/components/motion/PageTransition";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/auth/actions";
 import type { Profile } from "@/features/auth/queries";
@@ -141,7 +142,7 @@ export function CompanyShell({
         </header>
 
         <div id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8">
-          {children}
+          <PageTransition>{children}</PageTransition>
         </div>
 
         {/* Ola inferior sutil */}

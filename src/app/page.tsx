@@ -16,6 +16,7 @@ import {
 } from "@/components/brand/SumaIcons";
 import { SumaLogo, SumaMark } from "@/components/brand/SumaLogo";
 import { LandingNav } from "@/components/layout/LandingNav";
+import { HeroFade, HeroMedia, HeroTitle } from "@/components/motion/HeroEntrance";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCurrentProfile } from "@/features/auth/queries";
 import { homeForRole } from "@/features/auth/roles";
@@ -164,13 +165,19 @@ export default async function Page() {
 
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-12 lg:gap-6">
             {/* Columna izquierda: mensaje y CTA */}
-            <div className="suma-rise relative z-10 space-y-6 lg:col-span-6">
+            <div className="relative z-10 space-y-6 lg:col-span-6">
               <div className="relative inline-block">
-                <h1 className="text-4xl font-extrabold tracking-tight text-[#1B3B5F] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
-                  Juntos por una{" "}
-                  <span className="text-[#72B125]">Cartagena</span>{" "}
-                  más limpia
-                </h1>
+                <HeroTitle
+                  className="text-4xl font-extrabold tracking-tight text-[#1B3B5F] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
+                  words={[
+                    { text: "Juntos" },
+                    { text: "por" },
+                    { text: "una" },
+                    { text: "Cartagena", className: "text-[#72B125]" },
+                    { text: "más" },
+                    { text: "limpia" },
+                  ]}
+                />
                 {/* Chispas de agua decorativas */}
                 <svg
                   viewBox="0 0 40 40"
@@ -187,6 +194,7 @@ export default async function Page() {
                 </svg>
               </div>
 
+              <HeroFade delay={0.45}>
               <p className="max-w-xl text-base leading-relaxed text-[#385778] sm:text-lg">
                 SUMA conecta a recicladores, comunidad costera, hoteles y comercios
                 con empresas locales para recuperar plástico de playas, canales y
@@ -196,8 +204,9 @@ export default async function Page() {
                 </strong>
                 .
               </p>
+              </HeroFade>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <HeroFade delay={0.6} className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/registro"
                   className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-success to-success-dark px-6 py-3 text-base font-semibold text-white shadow-[0_8px_22px_rgba(110,169,36,0.3)] transition-all hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50"
@@ -226,7 +235,7 @@ export default async function Page() {
                   Ver cómo funciona
                   <span aria-hidden="true">↓</span>
                 </a>
-              </div>
+              </HeroFade>
             </div>
 
             {/* Columna derecha: composición curva con foto de Cartagena y emblema SUMA */}
@@ -238,7 +247,7 @@ export default async function Page() {
                   className="absolute -inset-3 -z-10 rounded-[2.5rem] bg-gradient-to-br from-[#3B9AD9]/25 via-[#82BE37]/20 to-[#257BC0]/20 blur-md"
                 />
                 <div className="relative overflow-hidden rounded-[2rem] rounded-tl-[5.5rem] border-4 border-white bg-[#DCEEFF] shadow-[0_18px_45px_rgba(27,59,95,0.16)]">
-                  <div className="relative aspect-[16/10] w-full">
+                  <HeroMedia className="relative aspect-[16/10] w-full">
                     <Image
                       src="/images/cartagena-hero.jpg"
                       alt="Muralla costera de Cartagena de Indias junto al mar Caribe"
@@ -265,7 +274,7 @@ export default async function Page() {
                         fillOpacity="0.92"
                       />
                     </svg>
-                  </div>
+                  </HeroMedia>
                 </div>
 
                 {/* Emblema circular flotante */}

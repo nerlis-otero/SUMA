@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { confirmReceiptAction } from "@/features/shipments/actions";
 import { initialActionResult } from "@/lib/action-result";
+import { Spinner } from "@/components/feedback/Spinner";
 
 export function ConfirmReceiptForm({ shipmentId }: { shipmentId: string }) {
   const [state, formAction, pending] = useActionState(
@@ -39,7 +40,7 @@ export function ConfirmReceiptForm({ shipmentId }: { shipmentId: string }) {
         </Alert>
       ) : null}
       <Button type="submit" variant="brand" className="rounded-full" disabled={pending}>
-        {pending ? "Confirmando…" : "Confirmar recepción →"}
+        {pending ? <><Spinner /> Confirmando…</> : "Confirmar recepción →"}
       </Button>
     </form>
   );

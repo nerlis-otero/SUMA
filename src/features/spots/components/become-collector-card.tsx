@@ -13,6 +13,7 @@ import { initialActionResult } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
 
 import { becomeCollectorAction } from "../actions";
+import { Spinner } from "@/components/feedback/Spinner";
 
 export function BecomeCollectorCard() {
   const [state, formAction, pending] = useActionState(becomeCollectorAction, initialActionResult);
@@ -95,7 +96,7 @@ export function BecomeCollectorCard() {
           ) : null}
 
           <Button type="submit" variant="cta" disabled={pending} className="rounded-full">
-            {pending ? "Cambiando…" : "Cambiar a reciclador →"}
+            {pending ? <><Spinner /> Cambiando…</> : "Cambiar a reciclador →"}
           </Button>
         </form>
       </div>

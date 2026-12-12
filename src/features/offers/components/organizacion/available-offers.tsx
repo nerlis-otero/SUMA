@@ -98,7 +98,7 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
           description="Cuando una empresa publique una oferta de material, aparecerá aquí con su precio por kg y plazo."
         />
       )}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="suma-stagger grid gap-5 md:grid-cols-2">
         {offers.map((offer) => (
           <article
             key={offer.id}

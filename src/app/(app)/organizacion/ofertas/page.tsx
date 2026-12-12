@@ -69,7 +69,7 @@ export default async function Page() {
             description="Acepta una oferta disponible y podrás asignar rutas de recolección a tus recicladores."
           />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="suma-stagger grid gap-5 md:grid-cols-2">
             {orgOffers.map((offer) => {
               const pct =
                 offer.quantity_kg > 0
