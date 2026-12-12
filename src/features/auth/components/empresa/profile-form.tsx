@@ -28,7 +28,7 @@ export function ProfileForm({ fullName, companyName, phone }: Props) {
         <Input id="company_name" name="company_name" defaultValue={companyName} />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="phone">Telefono</Label>
+        <Label htmlFor="phone">Teléfono</Label>
         <Input id="phone" name="phone" type="tel" defaultValue={phone} />
       </div>
       {state.error ? (
@@ -41,8 +41,8 @@ export function ProfileForm({ fullName, companyName, phone }: Props) {
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" disabled={pending}>
-        {pending ? "Guardando..." : "Guardar"}
+      <Button type="submit" variant="brand" className="rounded-full" disabled={pending}>
+        {pending ? "Guardando…" : "Guardar cambios"}
       </Button>
     </form>
   );

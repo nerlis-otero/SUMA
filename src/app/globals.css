@@ -5,6 +5,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: var(--font-brand);
+  --color-brand: var(--brand);
+  --color-brand-lime: var(--brand-lime);
+  --color-success: var(--success);
+  --color-success-dark: var(--success-dark);
+  --color-primary-hover: var(--primary-hover);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-heading: var(--font-sans);
@@ -47,33 +53,42 @@
 }
 
 :root {
+  /* Marca SUMA: azul #5798D7 y lima #B9C255 (ver LEEME-marca.md del kit).
+     Los tonos de marca puros no cumplen contraste con texto blanco,
+     por eso la UI usa derivados accesibles: --primary #1E6CB8 (5,4:1)
+     y --success #447A0E (5,2:1) sobre blanco. */
+  --brand: #5798d7;
+  --brand-lime: #b9c255;
+  --success: #447a0e;
+  --success-dark: #33590a;
+  --primary-hover: #185a9c;
   --background: #f2f8fd;
   --foreground: #1b3b5f;
   --card: #ffffff;
   --card-foreground: #1b3b5f;
   --popover: #ffffff;
   --popover-foreground: #1b3b5f;
-  --primary: #257bc0;
+  --primary: #1e6cb8;
   --primary-foreground: #ffffff;
   --secondary: #e5f2fb;
   --secondary-foreground: #1b3b5f;
   --muted: #e8f2fa;
   --muted-foreground: #4c6b8a;
   --accent: #eaf6dc;
-  --accent-foreground: #2a5b10;
+  --accent-foreground: #365f0b;
   --destructive: #d9383a;
   --border: #d5e6f5;
   --input: #c8def1;
-  --ring: #257bc0;
-  --chart-1: #257bc0;
-  --chart-2: #6eb029;
+  --ring: #1e6cb8;
+  --chart-1: #1e6cb8;
+  --chart-2: #447a0e;
   --chart-3: #3b9ad9;
   --chart-4: #95cc48;
   --chart-5: #1b3b5f;
   --radius: 0.75rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #1b3b5f;
-  --sidebar-primary: #257bc0;
+  --sidebar-primary: #1e6cb8;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #e5f2fb;
   --sidebar-accent-foreground: #1b3b5f;

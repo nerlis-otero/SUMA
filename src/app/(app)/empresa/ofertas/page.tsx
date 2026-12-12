@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 
+
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { buttonVariants } from "@/components/ui/button";
 import { CancelOfferForm } from "@/features/offers/components/empresa/cancel-offer-form";
@@ -40,9 +42,7 @@ function StatusPill({ status }: { status: Enums<"offer_status"> }) {
         <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
           <path d="M5.5 4.2L11.8 8L5.5 11.8V4.2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
         </svg>
-      ) : (
-        <span className="size-2 rounded-full bg-current" aria-hidden="true" />
-      )}
+      ) : null}
       {OFFER_STATUS_LABELS[status]}
     </span>
   );
@@ -99,8 +99,8 @@ export default async function Page() {
           <Link
             href="/empresa/ofertas/nueva"
             className={cn(
-              buttonVariants(),
-              "rounded-full bg-[#257BC0] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(37,123,192,0.28)] hover:bg-[#1E69A8]",
+              buttonVariants({ variant: "brand" }),
+              "rounded-full",
             )}
           >
             + Nueva oferta
@@ -109,14 +109,17 @@ export default async function Page() {
       />
 
       {offers.length === 0 ? (
-        <div className="rounded-3xl bg-white p-10 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-          <p className="text-base font-medium text-[#1B3B5F]">
-            Aún no has publicado ofertas.
-          </p>
-          <p className="mt-1 text-sm text-[#4C6B8A]">
-            Crea tu primera oferta para conectar con organizaciones recicladoras de Cartagena.
-          </p>
-        </div>
+        <EmptyState
+          title="Aún no has publicado ofertas"
+          description="Crea tu primera oferta con material, kg y precio por kg para conectar con organizaciones recicladoras de Cartagena."
+        >
+          <Link
+            href="/empresa/ofertas/nueva"
+            className={cn(buttonVariants({ variant: "brand" }), "rounded-full")}
+          >
+            + Nueva oferta
+          </Link>
+        </EmptyState>
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {offers.map((offer, idx) => {
@@ -197,13 +200,20 @@ export default async function Page() {
                     <span className="shrink-0 text-xs font-semibold text-[#1B3B5F]">
                       Avance:
                     </span>
-                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E6EFF8]">
+                    <div
+                      role="progressbar"
+                      aria-label="Avance de kilogramos aprobados de la oferta"
+                      aria-valuenow={Math.min(offer.approved_kg, offer.quantity_kg)}
+                      aria-valuemin={0}
+                      aria-valuemax={offer.quantity_kg}
+                      className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E6EFF8]"
+                    >
                       <div
                         className={cn(
                           "h-full rounded-full transition-all",
                           useGreenBar
-                            ? "bg-gradient-to-r from-[#86C23B] to-[#6DA924]"
-                            : "bg-gradient-to-r from-[#257BC0] to-[#3B9AD9]",
+                            ? "bg-gradient-to-r from-success to-success-dark"
+                            : "bg-gradient-to-r from-primary to-brand",
                         )}
                         style={{ width: `${pct}%` }}
                       />
@@ -225,7 +235,6 @@ export default async function Page() {
                     )}
                   </div>
                 </div>
-
                 <CardWaveBottom
                   variant={offer.status === "completada" || idx % 2 === 1 ? "green" : "ocean"}
                 />

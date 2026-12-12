@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 
+
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { acceptOfferAction } from "@/features/offers/actions";
@@ -91,9 +93,10 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
         </Alert>
       )}
       {offers.length === 0 && (
-        <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-          <p className="text-sm text-[#4C6B8A]">Aún no hay ofertas disponibles.</p>
-        </div>
+        <EmptyState
+          title="Aún no hay ofertas disponibles"
+          description="Cuando una empresa publique una oferta de material, aparecerá aquí con su precio por kg y plazo."
+        />
       )}
       <div className="grid gap-5 md:grid-cols-2">
         {offers.map((offer) => (
@@ -109,8 +112,7 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
                     <h3 className="text-base font-bold leading-snug text-[#1B3B5F]">
                       {offer.material.category} - {offer.material.presentation}
                     </h3>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
-                      <span className="size-2 rounded-full bg-[#6FB028]" aria-hidden="true" />
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
                       Disponible
                     </span>
                   </div>
@@ -179,11 +181,7 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
               <div className="flex items-center justify-between gap-2 pt-1">
                 <form action={formAction}>
                   <input type="hidden" name="offer_id" value={offer.id} />
-                  <Button
-                    type="submit"
-                    disabled={pending}
-                    className="rounded-full bg-[#257BC0] px-5 font-semibold text-white shadow-[0_6px_16px_rgba(37,123,192,0.24)] hover:bg-[#1E69A8]"
-                  >
+                  <Button type="submit" variant="brand" disabled={pending} className="rounded-full">
                     Aceptar <span aria-hidden="true">→</span>
                   </Button>
                 </form>
@@ -193,7 +191,6 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
                 </svg>
               </div>
             </div>
-
             <CardWaveBottom variant="green" />
           </article>
         ))}

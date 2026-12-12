@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { CollectorRoleIcon } from "@/components/brand/SumaIcons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -34,7 +35,7 @@ export function BecomeCollectorCard() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label
               className={cn(
-                "flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
+                "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
                 kind === "individual"
                   ? "border-[#257BC0] bg-[#EEF7FE] text-[#1B3B5F]"
                   : "border-[#D5E6F5] bg-white text-[#4C6B8A] hover:bg-[#F7FBFF]",
@@ -42,6 +43,7 @@ export function BecomeCollectorCard() {
             >
               <input
                 type="radio"
+                className="size-5 shrink-0 accent-[#1E6CB8]"
                 name="kind"
                 value="individual"
                 checked={kind === "individual"}
@@ -51,7 +53,7 @@ export function BecomeCollectorCard() {
             </label>
             <label
               className={cn(
-                "flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
+                "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
                 kind === "miembro"
                   ? "border-[#257BC0] bg-[#EEF7FE] text-[#1B3B5F]"
                   : "border-[#D5E6F5] bg-white text-[#4C6B8A] hover:bg-[#F7FBFF]",
@@ -59,6 +61,7 @@ export function BecomeCollectorCard() {
             >
               <input
                 type="radio"
+                className="size-5 shrink-0 accent-[#1E6CB8]"
                 name="kind"
                 value="miembro"
                 checked={kind === "miembro"}
@@ -91,11 +94,7 @@ export function BecomeCollectorCard() {
             </Alert>
           ) : null}
 
-          <Button
-            type="submit"
-            disabled={pending}
-            className="rounded-full bg-[#257BC0] px-6 font-semibold text-white hover:bg-[#1E69A8]"
-          >
+          <Button type="submit" variant="cta" disabled={pending} className="rounded-full">
             {pending ? "Cambiando…" : "Cambiar a reciclador →"}
           </Button>
         </form>

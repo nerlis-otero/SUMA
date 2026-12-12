@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 
+
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -16,6 +18,7 @@ import {
 import { listMyCollections } from "@/features/collections/queries";
 import { listMyRoutes } from "@/features/routes/queries";
 import {
+  formatCOP,
   formatDate,
   formatKg,
   MATERIAL_CONDITION_LABELS,
@@ -36,27 +39,79 @@ export default async function Page() {
   const sortedRoutes = routes.toSorted(
     (a, b) => Number(b.status === "asignada") - Number(a.status === "asignada"),
   );
+  const openRoutes = routes.filter(
+    (r) => r.status === "asignada" && r.offer.status === "en_proceso" && !r.offer.shipment,
+  );
+  const approvedCollections = collections.filter((c) => c.review === "aprobada");
+  const approvedKg = approvedCollections.reduce((sum, c) => sum + Number(c.weight_kg), 0);
+  const estimatedCOP = approvedCollections.reduce(
+    (sum, c) => sum + Number(c.weight_kg) * Number(c.offer.price_per_kg),
+    0,
+  );
 
   return (
     <main className="space-y-8">
       <CompanyPageHeader
         title="Mis rutas"
-        subtitle="Consulta tus rutas asignadas y registra tus entregas con foto."
+        subtitle="Tu trabajo, tu ganancia: cada kilo aprobado suma al valor que genera tu recolección."
       />
+
+      <section
+        aria-label="Resumen de tu actividad"
+        className="rounded-3xl bg-foreground p-5 text-white shadow-[0_12px_32px_rgba(27,59,95,0.22)] sm:p-6"
+      >
+        <div className="flex flex-wrap items-center gap-5">
+          <dl className="grid flex-1 grid-cols-3 gap-4">
+            <div>
+              <dt className="text-xs font-medium text-white/70">Rutas por recoger</dt>
+              <dd className="text-2xl font-extrabold sm:text-3xl">{openRoutes.length}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-white/70">Kg aprobados</dt>
+              <dd className="text-2xl font-extrabold sm:text-3xl">{formatKg(approvedKg)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-white/70">Valor generado*</dt>
+              <dd className="text-2xl font-extrabold sm:text-3xl">{formatCOP(estimatedCOP)}</dd>
+            </div>
+          </dl>
+          {openRoutes[0] ? (
+            <Link
+              href={{ pathname: "/reciclador/entrega", query: { route: openRoutes[0].id } }}
+              className={cn(buttonVariants({ variant: "cta", size: "lg" }), "rounded-full")}
+            >
+              Registrar entrega →
+            </Link>
+          ) : (
+            <Link
+              href="/reciclador/progreso"
+              className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "rounded-full")}
+            >
+              Ver mi progreso →
+            </Link>
+          )}
+        </div>
+        <p className="mt-3 text-xs text-white/65">
+          *Estimado según el precio por kg de las ofertas y los kg ya aprobados por tu organización.
+        </p>
+      </section>
 
       <section aria-labelledby="routes-heading" className="space-y-4">
         <h2 id="routes-heading" className="sr-only">
           Rutas asignadas
         </h2>
         {sortedRoutes.length === 0 ? (
-          <div className="rounded-3xl bg-white p-10 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-base font-medium text-[#1B3B5F]">
-              Aún no tienes rutas asignadas.
-            </p>
-            <p className="mt-1 text-sm text-[#4C6B8A]">
-              Cuando tu organización te asigne una recolección, aparecerá aquí con su ubicación.
-            </p>
-          </div>
+          <EmptyState
+            title="Aún no tienes rutas asignadas"
+            description="Cuando tu organización te asigne una recolección en playas o canales, aparecerá aquí con su ubicación y el material que debes recoger."
+          >
+            <Link
+              href="/reciclador/reportar"
+              className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}
+            >
+              Reportar un foco de plástico →
+            </Link>
+          </EmptyState>
         ) : (
           <ul className="grid gap-5 md:grid-cols-2">
             {sortedRoutes.map(({ id, offer, spot, notes, status }) => (
@@ -125,10 +180,7 @@ export default async function Page() {
                       <div className="pt-1">
                         <Link
                           href={{ pathname: "/reciclador/entrega", query: { route: id } }}
-                          className={cn(
-                            buttonVariants(),
-                            "rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-5 font-semibold text-white shadow-[0_6px_16px_rgba(109,169,36,0.28)] hover:brightness-105",
-                          )}
+                          className={cn(buttonVariants({ variant: "cta" }), "rounded-full")}
                         >
                           Registrar entrega →
                         </Link>
@@ -148,9 +200,10 @@ export default async function Page() {
           Mis entregas
         </h2>
         {collections.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-sm text-[#4C6B8A]">Aún no tienes entregas registradas.</p>
-          </div>
+          <EmptyState
+            title="Aún no tienes entregas registradas"
+            description="Cuando registres tu primera entrega con foto, aquí verás su estado: pendiente, aprobada o rechazada."
+          />
         ) : (
           <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
             <div className="p-4 sm:p-5">

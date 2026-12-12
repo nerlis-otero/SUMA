@@ -21,6 +21,7 @@ export default async function Page({
   const routeOptions = assignedRoutes.map(({ id, offer, spot, created_at }) => ({
     id,
     materialTypeId: offer.material_type_id,
+    pricePerKg: Number(offer.price_per_kg),
     label: [spot?.title, offer.material.category, offer.material.presentation, formatDate(created_at)]
       .filter(Boolean).join(" · "),
   }));

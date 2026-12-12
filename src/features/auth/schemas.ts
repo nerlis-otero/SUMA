@@ -17,13 +17,13 @@ export function hasValidInviteFormat(value: string): boolean {
 }
 
 export const signInSchema = z.object({
-  email: z.email("Ingresa un correo valido"),
+  email: z.email("Ingresa un correo válido"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
 });
 
 export const signUpSchema = z
   .object({
-    email: z.email("Ingresa un correo valido"),
+    email: z.email("Ingresa un correo válido"),
     password: z
       .string()
       .min(6, "La contraseña debe tener al menos 6 caracteres"),
@@ -44,7 +44,7 @@ export const signUpSchema = z
       }
     } else if (v.role === "reciclador") {
       if (v.subrole !== "individual" && v.subrole !== "miembro") {
-        issue("subrole", "Indica si eres individual o miembro de una organizacion");
+        issue("subrole", "Indica si eres individual o miembro de una organización");
       }
     }
 
@@ -53,7 +53,7 @@ export const signUpSchema = z
         "company_name",
         v.role === "empresa"
           ? "El nombre de la empresa es obligatorio"
-          : "El nombre de la organizacion es obligatorio",
+          : "El nombre de la organización es obligatorio",
       );
     }
 

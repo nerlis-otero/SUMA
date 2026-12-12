@@ -6,6 +6,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { selectClass } from "@/components/ui/select-class";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { reviewCollectionAction } from "@/features/collections/actions";
 import type { Collection } from "@/features/collections/queries";
 import type { MaterialType } from "@/features/offers/queries";
@@ -14,8 +16,7 @@ import { MATERIAL_CONDITION_LABELS } from "@/lib/format";
 
 import { CollectionCard } from "./collection-card";
 
-const selectClassName =
-  "h-9 w-full min-w-0 rounded-xl border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+const selectClassName = selectClass;
 
 export function PendingCollections({
   collections,
@@ -34,9 +35,10 @@ export function PendingCollections({
         </Alert>
       )}
       {collections.length === 0 && (
-        <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-          <p className="text-sm text-[#4C6B8A]">Aún no hay entregas pendientes.</p>
-        </div>
+        <EmptyState
+          title="Aún no hay entregas pendientes"
+          description="Cuando un reciclador registre una entrega, podrás confirmarla aquí con su foto."
+        />
       )}
       <div className="grid gap-5 md:grid-cols-2">
         {collections.map((collection) => (
@@ -57,7 +59,7 @@ export function PendingCollections({
                     min="0.01"
                     defaultValue={collection.weight_kg}
                     required
-                    className="h-9 bg-card"
+                    className="bg-card"
                   />
                 </div>
                 <div className="space-y-1">
@@ -99,7 +101,8 @@ export function PendingCollections({
                 <Button
                   type="submit"
                   disabled={pending}
-                  className="rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-5 font-semibold text-white hover:brightness-105"
+                  variant="cta"
+                  className="rounded-full"
                 >
                   Aprobar
                 </Button>

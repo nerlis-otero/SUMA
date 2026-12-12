@@ -1,6 +1,8 @@
 // Ofertas pendientes que la organización puede aceptar y avance de las aceptadas.
 
+
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { AvailableOffers } from "@/features/offers/components/organizacion/available-offers";
 import { listAvailableOffers, listOrgOffers } from "@/features/offers/queries";
@@ -62,9 +64,10 @@ export default async function Page() {
           </h2>
         </div>
         {orgOffers.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-sm text-[#4C6B8A]">Aún no hay ofertas aceptadas.</p>
-          </div>
+          <EmptyState
+            title="Aún no hay ofertas aceptadas"
+            description="Acepta una oferta disponible y podrás asignar rutas de recolección a tus recicladores."
+          />
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {orgOffers.map((offer) => {

@@ -1,5 +1,6 @@
 // Maqueta no funcional de la pantalla de pago. RPC: ninguna.
 
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -72,8 +73,8 @@ export default async function Page() {
                 {formatCOP(total)}
               </p>
             </div>
-            <Button disabled className="rounded-full px-6">
-              Pagar
+            <Button disabled variant="brand" className="rounded-full px-6">
+              Pagar · próximamente
             </Button>
           </div>
         </div>

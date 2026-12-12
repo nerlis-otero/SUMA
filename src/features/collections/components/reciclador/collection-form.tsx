@@ -1,25 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+
 
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { selectClass } from "@/components/ui/select-class";
 import { submitCollectionAction } from "@/features/collections/actions";
 import type { MaterialType } from "@/features/offers/queries";
 import { initialActionResult } from "@/lib/action-result";
 import { compressImage, formatFileSize } from "@/lib/compress-image";
-import { MATERIAL_CONDITION_LABELS } from "@/lib/format";
+import { formatCOP, MATERIAL_CONDITION_LABELS } from "@/lib/format";
 
-type RouteOption = { id: string; label: string; materialTypeId: number };
+type RouteOption = { id: string; label: string; materialTypeId: number; pricePerKg: number };
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
-const selectClassName =
-  "h-9 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
+const selectClassName = selectClass;
 
 export function CollectionForm({
   routes,
@@ -40,7 +41,23 @@ export function CollectionForm({
   const [photoInfo, setPhotoInfo] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [compressing, setCompressing] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const photoPreviewRef = useRef<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const photoSeq = useRef(0);
+
+  function replacePhotoPreview(url: string | null) {
+    if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+    photoPreviewRef.current = url;
+    setPhotoPreview(url);
+  }
+
+  useEffect(
+    () => () => {
+      if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+    },
+    [],
+  );
   const route = routes.find(({ id }) => id === routeId);
 
   // La revalidación puede quitar la última ruta asignada después del envío.
@@ -115,6 +132,12 @@ export function CollectionForm({
               onChange={(event) => setWeight(event.target.value)}
               required
             />
+            {route && Number(weight) > 0 ? (
+              <p className="text-sm font-semibold text-success" aria-live="polite">
+                ≈ {formatCOP(Number(weight) * route.pricePerKg)} según el precio de esta ruta (
+                {formatCOP(route.pricePerKg)}/kg)
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -166,6 +189,7 @@ export function CollectionForm({
             <Label htmlFor="photo">Foto (opcional)</Label>
             <Input
               id="photo"
+              ref={photoInputRef}
               name="photo"
               type="file"
               accept="image/*"
@@ -177,6 +201,7 @@ export function CollectionForm({
                 setPhotoError(null);
                 if (!file) {
                   setCompressing(false);
+                  replacePhotoPreview(null);
                   return setPhotoInfo(null);
                 }
                 setCompressing(true);
@@ -191,14 +216,43 @@ export function CollectionForm({
                 }
                 if (result.size > MAX_PHOTO_BYTES) {
                   setPhotoInfo(null);
+                  replacePhotoPreview(null);
                   setPhotoError("La foto pesa más de 4 MB. Elige una más liviana.");
                   return;
                 }
+                replacePhotoPreview(URL.createObjectURL(result));
                 setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
               }}
             />
             {photoInfo && <p className="text-sm text-muted-foreground">{photoInfo}</p>}
             {photoError && <p className="text-sm text-destructive">{photoError}</p>}
+            {photoPreview ? (
+              <div className="flex items-center gap-3 rounded-2xl bg-secondary p-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photoPreview}
+                  alt="Vista previa de la foto de tu entrega"
+                  className="size-16 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-foreground">Foto de tu entrega</p>
+                  <p className="text-xs text-muted-foreground">Revísala antes de enviar.</p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (photoInputRef.current) photoInputRef.current.value = "";
+                    replacePhotoPreview(null);
+                    setPhotoInfo(null);
+                    setPhotoError(null);
+                  }}
+                >
+                  Quitar
+                </Button>
+              </div>
+            ) : null}
           </div>
 
           {state.error && (
@@ -207,13 +261,17 @@ export function CollectionForm({
             </Alert>
           )}
 
-          <Button
-            type="submit"
-            disabled={pending || compressing || photoError != null}
-            className="rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-6 font-semibold text-white shadow-[0_6px_16px_rgba(109,169,36,0.28)] hover:brightness-105"
-          >
-            {pending ? "Enviando…" : "Enviar entrega →"}
-          </Button>
+          <div className="sticky bottom-3 z-10 sm:static">
+            <Button
+              type="submit"
+              variant="cta"
+              size="lg"
+              disabled={pending || compressing || photoError != null}
+              className="w-full rounded-full sm:w-auto"
+            >
+              {pending ? "Enviando…" : "Enviar entrega →"}
+            </Button>
+          </div>
         </form>
       </div>
       <CardWaveBottom variant="green" />

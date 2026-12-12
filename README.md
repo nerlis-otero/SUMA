@@ -52,6 +52,7 @@ La base de datos se crea siguiendo `supabase/README.md`.
 - `docs/API.md`: contrato de la capa de dominio (consultas y acciones).
 - `docs/DEMO.md`: usuarios de demo y guion de presentacion.
 - `docs/CAMBIOS-FRONTEND.md`: cambios pendientes en `src/` para la migracion 0004.
+- `docs/MARCA-Y-DISENO.md`: kit de marca SUMA integrado, tokens accesibles y patrones de UI.
 - `AGENTS.md`: reglas del proyecto para agentes de codigo.
 
 ## Estado

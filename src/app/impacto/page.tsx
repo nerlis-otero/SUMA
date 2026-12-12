@@ -39,7 +39,7 @@ export default async function Page() {
       <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/">
-            <SumaLogo markClassName="size-8" showSubtitle />
+            <SumaLogo markClassName="h-11 w-auto" showSubtitle />
           </Link>
           <Link href="/" className={buttonVariants({ variant: "outline", className: "rounded-full px-4" })}>
             Volver
@@ -48,13 +48,14 @@ export default async function Page() {
       </header>
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 p-4 py-6">
-        <div className="space-y-1">
-          <span className="inline-block rounded-full bg-[#EAF6DC] px-3 py-0.5 text-xs font-semibold text-[#2A5B10]">
-            Impacto en Cartagena
-          </span>
+        <div className="space-y-1.5">
           <h1 className="text-2xl font-extrabold tracking-tight text-[#1B3B5F]">
             Tablero de impacto
           </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Kg recuperados, focos limpiados y COP pagados en playas y canales de
+            Cartagena, según los registros aprobados en la plataforma.
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -85,7 +86,7 @@ export default async function Page() {
             Top 10 recicladores por kg recuperados
           </h2>
           {top.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aun no hay entregas aprobadas.</p>
+            <p className="text-sm text-muted-foreground">Aún no hay entregas aprobadas.</p>
           ) : (
             <Card className="overflow-hidden pb-0">
               <CardContent>

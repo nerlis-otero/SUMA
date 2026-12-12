@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { initialActionResult } from "@/lib/action-result";
@@ -62,11 +64,7 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
               </p>
             </div>
             <form action={createAction}>
-              <Button
-                type="submit"
-                disabled={creating}
-                className="rounded-full bg-[#257BC0] px-5 font-semibold text-white shadow-[0_6px_16px_rgba(37,123,192,0.24)] hover:bg-[#1E69A8]"
-              >
+              <Button type="submit" variant="brand" disabled={creating} className="rounded-full">
                 {creating ? "Generando…" : "Generar invitación →"}
               </Button>
             </form>
@@ -112,11 +110,10 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
         ) : null}
 
         {invites.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-sm text-[#4C6B8A]">
-              Aún no has generado invitaciones.
-            </p>
-          </div>
+          <EmptyState
+            title="Aún no has generado invitaciones"
+            description="Genera un código de un solo uso para invitar a un reciclador a tu organización."
+          />
         ) : (
           <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
             <ul className="divide-y divide-[#E6F0FA] p-2">

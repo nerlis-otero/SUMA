@@ -2,12 +2,15 @@
 
 import { z } from "zod";
 
+
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { StepEarnIcon } from "@/components/brand/SumaIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { requireProfile } from "@/features/auth/queries";
 import { JoinOrganizationCard } from "@/features/spots/components/join-organization-card";
-import { formatDate, formatKg } from "@/lib/format";
+import { listMyCollections } from "@/features/collections/queries";
+import { formatCOP, formatDate, formatKg } from "@/lib/format";
 import { myProgress } from "@/lib/rpc";
 
 const progressSchema = z.object({
@@ -29,10 +32,22 @@ const progressSchema = z.object({
 });
 
 export default async function Page() {
-  const [profile, raw] = await Promise.all([requireProfile(), myProgress()]);
+  const [profile, raw, collections] = await Promise.all([
+    requireProfile(),
+    myProgress(),
+    listMyCollections(),
+  ]);
   const progress = progressSchema.parse(raw);
+  const estimatedCOP = collections
+    .filter((c) => c.review === "aprobada")
+    .reduce((sum, c) => sum + Number(c.weight_kg) * Number(c.offer.price_per_kg), 0);
 
   const metrics = [
+    {
+      label: "Valor generado por tu material aprobado*",
+      value: formatCOP(estimatedCOP),
+      tone: "green" as const,
+    },
     {
       label: "Kg aprobados",
       value: formatKg(progress.kg_approved),
@@ -99,6 +114,9 @@ export default async function Page() {
               <p className="text-3xl font-extrabold text-[#1B3B5F]">
                 {formatKg(progress.kg_approved)}
               </p>
+              <p className="mt-1 text-sm font-semibold text-success">
+                ≈ {formatCOP(estimatedCOP)} generados*
+              </p>
             </div>
           </div>
 
@@ -116,6 +134,9 @@ export default async function Page() {
         </div>
 
         <div className="border-t border-[#E6F0FA] px-6 py-3 text-sm text-[#4C6B8A]">
+          <p className="mb-1 text-xs">
+            *Estimado según el precio por kg de cada oferta y tus kg aprobados. El pago lo gestiona tu organización.
+          </p>
           Última entrega:{" "}
           <strong className="font-semibold text-[#1B3B5F]">
             {progress.last_delivery_at
