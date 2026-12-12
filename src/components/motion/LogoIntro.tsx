@@ -87,12 +87,15 @@ export function LogoIntroProvider({
   children,
   enabled = true,
   tempo = 1,
+  ocean = true,
 }: {
   children: ReactNode;
   /** Con false el proveedor no muestra intro y sus destinos aparecen ya armados. */
   enabled?: boolean;
   /** Multiplicador de velocidad de toda la intro (1 = ritmo de la portada). */
   tempo?: number;
+  /** Mar que sube desde el borde inferior durante el armado. */
+  ocean?: boolean;
 }) {
   const reduce = usePrefersReducedMotion();
   const [phase, setPhase] = useState<Phase>("assemble");
@@ -111,7 +114,7 @@ export function LogoIntroProvider({
     >
       {children}
       {effectivePhase === "done" ? null : (
-        <LogoIntroOverlay targetRef={targetRef} onPhase={setPhase} tempo={tempo} />
+        <LogoIntroOverlay targetRef={targetRef} onPhase={setPhase} tempo={tempo} ocean={ocean} />
       )}
     </LogoIntroContext.Provider>
   );
@@ -146,10 +149,12 @@ function LogoIntroOverlay({
   targetRef,
   onPhase,
   tempo,
+  ocean,
 }: {
   targetRef: RefObject<HTMLSpanElement | null>;
   onPhase: (phase: Phase) => void;
   tempo: number;
+  ocean: boolean;
 }) {
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const assembly = useRef<AnimationPlaybackControls | null>(null);
@@ -186,8 +191,12 @@ function LogoIntroOverlay({
       { duration: 0.95, at, times: [0, 0.58, 0.8, 1], ease: EASE_BOUNCE },
     ];
 
+    const oceanRise: AnimationSequence = ocean
+      ? [[part("ocean"), { y: ["105%", "0%"] }, { duration: 1.1, at: 0, ease: EASE_EXPO }]]
+      : [];
+
     const sequence: AnimationSequence = [
-      [part("ocean"), { y: ["105%", "0%"] }, { duration: 1.1, at: 0, ease: EASE_EXPO }],
+      ...oceanRise,
       wave("waveLow", 0.3),
       wave("waveCrest", 0.42),
       drop("bottleBase", 0.95),
@@ -239,7 +248,9 @@ function LogoIntroOverlay({
           : // El emblema queda fuera de pantalla (movil): el logo se despide en su sitio.
             animate(logo, { opacity: 0, scale: 0.7 }, { duration: 0.5 * flyScale, ease: "easeIn" }),
         animate(part("backdrop"), { opacity: 0 }, { duration: 0.7 * flyScale, delay: 0.1 * flyScale, ease: "easeOut" }),
-        animate(part("ocean"), { y: "105%" }, { duration: 0.8 * flyScale, ease: [0.7, 0, 0.84, 0] }),
+        ocean
+          ? animate(part("ocean"), { y: "105%" }, { duration: 0.8 * flyScale, ease: [0.7, 0, 0.84, 0] })
+          : Promise.resolve(),
       ]);
 
       if (!cancelled) onPhase("done");
@@ -249,7 +260,7 @@ function LogoIntroOverlay({
       cancelled = true;
       controls.stop();
     };
-  }, [animate, scope, onPhase, targetRef, tempo]);
+  }, [animate, scope, onPhase, targetRef, tempo, ocean]);
 
   // Un toque o Escape adelanta el armado y pasa directo al vuelo.
   useEffect(() => {
@@ -274,16 +285,18 @@ function LogoIntroOverlay({
       />
 
       {/* Mar que sube desde el borde inferior y del que emerge la ola del logo */}
-      <div
-        data-intro="ocean"
-        className="absolute inset-x-0 bottom-0 h-[30vh]"
-        style={{ transform: "translateY(105%)" }}
-      >
-        <SwellStrip className="suma-swell-slow top-0" fill="#86C23B" opacity={0.3} />
-        <SwellStrip className="suma-swell top-[6%]" fill="#3B9AD9" opacity={0.24} />
-      </div>
+      {ocean ? (
+        <div
+          data-intro="ocean"
+          className="absolute inset-x-0 bottom-0 h-[30vh]"
+          style={{ transform: "translateY(105%)" }}
+        >
+          <SwellStrip className="suma-swell-slow top-0" fill="#86C23B" opacity={0.3} />
+          <SwellStrip className="suma-swell top-[6%]" fill="#3B9AD9" opacity={0.24} />
+        </div>
+      ) : null}
 
-      <div className="absolute inset-0 grid place-items-center pb-[10vh]">
+      <div className={cn("absolute inset-0 grid place-items-center", ocean && "pb-[10vh]")}>
         <div
           data-intro="logo"
           className="relative size-[min(62vw,300px)]"
@@ -379,16 +392,18 @@ export function HeroEmblem({
 export function RouteLogoIntro({
   paths,
   tempo,
+  ocean,
   children,
 }: {
   paths: readonly string[];
   tempo?: number;
+  ocean?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
   const [enabled] = useState(() => paths.includes(pathname));
   return (
-    <LogoIntroProvider enabled={enabled} tempo={tempo}>
+    <LogoIntroProvider enabled={enabled} tempo={tempo} ocean={ocean}>
       {children}
     </LogoIntroProvider>
   );

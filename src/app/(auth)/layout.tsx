@@ -9,12 +9,12 @@ import {
 } from "@/components/motion/LogoIntro";
 
 // El logo se arma (ola, botella, ciudad y flecha) cada vez que se abre el login,
-// en version rapida para no demorar el acceso.
+// en version rapida y sin el mar inferior para no demorar el acceso.
 const INTRO_PATHS = ["/login"] as const;
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <RouteLogoIntro paths={INTRO_PATHS} tempo={LOGO_INTRO_TEMPO_FAST}>
+    <RouteLogoIntro paths={INTRO_PATHS} tempo={LOGO_INTRO_TEMPO_FAST} ocean={false}>
     <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-b from-[#E5F2FC] via-[#F3F9FE] to-[#E9F5DF]">
       <div
         aria-hidden="true"
