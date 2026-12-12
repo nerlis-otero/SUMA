@@ -7,10 +7,16 @@ import { PageTransition } from "@/components/motion/PageTransition";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/auth/actions";
 import type { Profile } from "@/features/auth/queries";
-import { homeForRole, navForProfile, ROLE_LABELS, type UserRole } from "@/features/auth/roles";
-import { cn } from "@/lib/utils";
+import {
+  homeForRole,
+  navForProfile,
+  profileHref,
+  ROLE_LABELS,
+  type UserRole,
+} from "@/features/auth/roles";
 import { OnboardingDialog } from "@/features/onboarding/OnboardingDialog";
 import { OnboardingTrigger } from "@/features/onboarding/OnboardingTrigger";
+import { cn } from "@/lib/utils";
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
   empresa: "bg-[#EEF0F4] text-foreground",
@@ -28,13 +34,14 @@ export function CompanyShell({
 }) {
   const navItems = navForProfile(profile);
   const displayName =
-    profile.company_name?.trim() || profile.full_name || ROLE_LABELS[profile.role];
+    profile.company_name?.trim() || profile.full_name.trim() || ROLE_LABELS[profile.role];
   const initials = displayName
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
   const roleBadgeClass = ROLE_BADGE_STYLES[profile.role];
+  const profileLink = profileHref(profile.role);
 
   return (
     <div className="relative flex min-h-screen bg-gradient-to-b from-[#EAF4FD] via-[#F4FAFF] to-[#E2F0FB] text-foreground">
@@ -101,20 +108,14 @@ export function CompanyShell({
             </Link>
             <div className="flex min-w-0 items-center gap-2">
               <OnboardingTrigger role={profile.role} />
-              {profile.role === "empresa" ? (
-                <Link
-                  href="/empresa/perfil"
-                  aria-label="Ver mi perfil"
-                  title="Mi perfil"
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-white shadow-sm transition-transform hover:scale-105 motion-reduce:transition-none"
-                >
-                  {initials}
-                </Link>
-              ) : (
-                <span className={cn("max-w-36 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold max-[359px]:hidden sm:max-w-none", roleBadgeClass)}>
-                  {ROLE_LABELS[profile.role]}
-                </span>
-              )}
+              <Link
+                href={profileLink}
+                aria-label="Ver mi perfil"
+                title="Mi perfil"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-white shadow-sm transition-transform hover:scale-105 motion-reduce:transition-none"
+              >
+                {initials}
+              </Link>
               <form action={signOut}>
                 <Button type="submit" variant="outline" size="sm" className="rounded-full">
                   Salir
@@ -137,26 +138,14 @@ export function CompanyShell({
                 {ROLE_LABELS[profile.role]}
               </span>
             </div>
-            {profile.role === "empresa" ? (
-              <Link
-                href="/empresa/perfil"
-                aria-label="Ver mi perfil"
-                title="Mi perfil"
-                className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-white shadow-sm transition-transform hover:scale-105 motion-reduce:transition-none"
-              >
-                {initials}
-              </Link>
-            ) : (
-              <span
-                className="grid size-8 place-items-center rounded-full bg-[#F1F7FD] text-primary ring-1 ring-border"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 20 20" fill="none" className="size-4">
-                  <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.6" />
-                  <path d="M4.5 16.5C4.5 13.7 6.9 11.5 10 11.5C13.1 11.5 15.5 13.7 15.5 16.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
-              </span>
-            )}
+            <Link
+              href={profileLink}
+              aria-label="Ver mi perfil"
+              title="Mi perfil"
+              className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-white shadow-sm transition-transform hover:scale-105 motion-reduce:transition-none"
+            >
+              {initials}
+            </Link>
             <OnboardingTrigger role={profile.role} />
             <form action={signOut}>
               <Button type="submit" variant="outline" size="sm" className="rounded-full px-3">
