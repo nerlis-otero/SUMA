@@ -32,7 +32,7 @@ Los **avistadores** (vecinos, hoteles, comercios) reportan focos de residuos con
 - **SUMI, sugerencia de material con IA en el teléfono.** Un modelo CLIP corre en el navegador con `onnxruntime-web`, sin servidor ni APIs de pago. Sugiere el tipo de plástico desde la foto y el usuario siempre confirma. La foto no sale del teléfono para el análisis.
 - **Trazabilidad pública por QR**, con certificado imprimible y botón para compartir por WhatsApp.
 - **Progreso del reciclador:** niveles, logros y valor generado en pesos.
-- **Tablero de impacto:** kg recuperados, ofertas completadas, focos limpiados y ranking de recicladores.
+- **Tablero de impacto público:** kg recuperados, ofertas completadas y focos limpiados; con sesión muestra también el ranking de recicladores.
 - **Invitaciones de un solo uso**, que caducan a los 15 minutos, para sumar recicladores a una organización.
 - Diseño móvil primero, con navegación inferior por rol.
 
@@ -93,3 +93,18 @@ Límites conocidos:
 - [`docs/DEMO.md`](docs/DEMO.md): cuentas de demo y guion de presentación.
 - [`docs/MARCA-Y-DISENO.md`](docs/MARCA-Y-DISENO.md): marca SUMA, tokens de color accesibles, motion y patrones de UI.
 - [`docs/investigacion-ia/`](docs/investigacion-ia/README.md): investigación y decisión sobre la sugerencia de material.
+
+## Licencia
+
+El código de este repositorio se publica bajo la [licencia MIT](LICENSE).
+
+No están cubiertos por la licencia MIT:
+
+- La marca SUMA y sus logos (`public/marca/`).
+- La foto de portada (`public/images/cartagena-hero.jpg`).
+
+Créditos de terceros:
+
+- Imágenes satelitales © Esri y colaboradores (Esri World Imagery).
+- Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), disponibles bajo ODbL.
+- Modelo CLIP `Xenova/clip-vit-base-patch32`, licencia MIT, derivado de [OpenAI CLIP](https://github.com/openai/CLIP).
