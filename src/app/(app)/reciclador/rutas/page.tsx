@@ -15,8 +15,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { requireProfile } from "@/features/auth/queries";
 import { listMyCollections } from "@/features/collections/queries";
 import { listMyRoutes } from "@/features/routes/queries";
+import { JoinOrganizationCard } from "@/features/spots/components/join-organization-card";
 import {
   formatCOP,
   formatDate,
@@ -34,8 +37,19 @@ const REVIEW_BADGE: Record<Enums<"review_status">, string> = {
   rechazada: "bg-[#FEECEC] text-[#B42318]",
 };
 
-export default async function Page() {
-  const [routes, collections] = await Promise.all([listMyRoutes(), listMyCollections()]);
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ unido?: string | string[] }>;
+}) {
+  const [{ unido }, profile, routes, collections] = await Promise.all([
+    searchParams,
+    requireProfile(),
+    listMyRoutes(),
+    listMyCollections(),
+  ]);
+  const isIndividual = profile.subrole === "individual";
+  const justJoined = unido === "1" && profile.subrole === "miembro";
   const sortedRoutes = routes.toSorted(
     (a, b) => Number(b.status === "asignada") - Number(a.status === "asignada"),
   );
@@ -55,6 +69,16 @@ export default async function Page() {
         title="Mis rutas"
         subtitle="Tu trabajo, tu ganancia: cada kilo aprobado suma al valor que genera tu recolección."
       />
+
+      {justJoined ? (
+        <Alert className="rounded-2xl border-[#CBE6B0] bg-[#F2FAEC]">
+          <AlertDescription className="text-[#1B3B5F]">
+            Ya eres parte de la organización. Cuando te asigne una ruta, aparecerá aquí.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {isIndividual ? <JoinOrganizationCard /> : null}
 
       <section
         aria-label="Resumen de tu actividad"
@@ -103,7 +127,11 @@ export default async function Page() {
         {sortedRoutes.length === 0 ? (
           <EmptyState
             title="Aún no tienes rutas asignadas"
-            description="Cuando tu organización te asigne una recolección en playas o canales, aparecerá aquí con su ubicación y el material que debes recoger."
+            description={
+              isIndividual
+                ? "Las rutas las asigna una organización recicladora. Únete a una con su código de invitación (arriba) y, mientras tanto, reporta los focos de plástico que encuentres."
+                : "Cuando tu organización te asigne una recolección en playas o canales, aparecerá aquí con su ubicación y el material que debes recoger."
+            }
           >
             <Link
               href="/reciclador/reportar"

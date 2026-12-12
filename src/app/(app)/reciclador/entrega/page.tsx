@@ -4,9 +4,11 @@ import Link from "next/link";
 
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { buttonVariants } from "@/components/ui/button";
+import { requireProfile } from "@/features/auth/queries";
 import { CollectionForm } from "@/features/collections/components/reciclador/collection-form";
 import { listMaterialTypes } from "@/features/offers/queries";
 import { listDeliverableRoutes } from "@/features/routes/queries";
+import { JoinOrganizationCard } from "@/features/spots/components/join-organization-card";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +17,11 @@ export default async function Page({
 }: {
   searchParams: Promise<{ route?: string | string[] }>;
 }) {
-  const [{ route }, assignedRoutes] = await Promise.all([searchParams, listDeliverableRoutes()]);
+  const [{ route }, assignedRoutes, profile] = await Promise.all([
+    searchParams,
+    listDeliverableRoutes(),
+    requireProfile(),
+  ]);
   const materialTypes = assignedRoutes.length > 0 ? await listMaterialTypes() : [];
   const requestedRouteId = typeof route === "string" ? route : undefined;
   const routeOptions = assignedRoutes.map(({ id, offer, spot, created_at }) => ({
@@ -40,6 +46,7 @@ export default async function Page({
           </Link>
         }
       />
+      {profile.subrole === "individual" ? <JoinOrganizationCard /> : null}
       <CollectionForm
         key={requestedRouteId}
         routes={routeOptions}

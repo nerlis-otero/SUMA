@@ -82,5 +82,5 @@ export async function joinOrganizationAction(
     unstable_rethrow(error);
     return toActionError(error);
   }
-  redirect("/reciclador/rutas");
+  redirect("/reciclador/rutas?unido=1");
 }

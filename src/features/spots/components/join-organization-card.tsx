@@ -29,7 +29,9 @@ export function JoinOrganizationCard() {
               Unirme a una organización
             </h2>
             <p className="text-sm text-[#4C6B8A]">
-              Si una organización recicladora te compartió un código de invitación de un solo uso, ingrésalo aquí para recibir rutas de sus ofertas.
+              Como reciclador individual puedes reportar focos, pero las rutas y las entregas a ofertas
+              llegan a través de una organización. Pídele a una organización recicladora un código de
+              invitación (vale 15 minutos y sirve una sola vez) e ingrésalo aquí.
             </p>
           </div>
         </div>

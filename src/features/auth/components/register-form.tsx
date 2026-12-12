@@ -111,7 +111,7 @@ export function RegisterForm() {
         ]
       : role === "reciclador"
         ? [
-            { value: "individual", label: "Individual", description: "Trabajo por mi cuenta" },
+            { value: "individual", label: "Individual", description: "Trabajo por mi cuenta; puedo unirme a una organización después" },
             { value: "miembro", label: "Con organización", description: "Tengo código de invitación" },
           ]
         : [];

@@ -71,7 +71,7 @@ const pages = {
   empresa: ["/empresa/ofertas", "/empresa/ofertas/nueva", "/empresa/lotes", "/empresa/mapa", "/empresa/perfil", "/empresa/pago", "/impacto"],
   organizacion: ["/organizacion/ofertas", "/organizacion/rutas", "/organizacion/entregas", "/organizacion/lotes", "/organizacion/recicladores"],
   reciclador1: ["/reciclador/rutas", "/reciclador/entrega", "/reciclador/mapa"],
-  independiente: ["/reciclador/rutas", "/reciclador/mapa"],
+  independiente: ["/reciclador/rutas", "/reciclador/entrega", "/reciclador/progreso", "/reciclador/mapa"],
   avistador: ["/avistador/reportar", "/avistador/mis-reportes", "/avistador/mapa"],
 };
 

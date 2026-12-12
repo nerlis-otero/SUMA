@@ -138,6 +138,8 @@ export default async function Page() {
         subtitle="Resumen real de tu recolección, entregas, focos recuperados y lotes recibidos por la industria."
       />
 
+      {profile.subrole === "individual" ? <JoinOrganizationCard /> : null}
+
       {/* Tarjeta resumen superior */}
       <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
         <div className="flex flex-wrap items-center justify-between gap-4 p-6 pb-4">
@@ -266,7 +268,6 @@ export default async function Page() {
         </div>
       </section>
 
-      {profile.subrole === "individual" ? <JoinOrganizationCard /> : null}
     </main>
   );
 }
