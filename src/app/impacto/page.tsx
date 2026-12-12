@@ -82,6 +82,16 @@ export default async function Page() {
           ))}
         </div>
 
+        <p className="text-sm text-muted-foreground">
+          ≈{" "}
+          <strong className="font-semibold text-foreground">
+            {new Intl.NumberFormat("es-CO").format(Math.round((stats.kg_recovered ?? 0) * 40))}{" "}
+            botellas PET de 600 ml
+          </strong>{" "}
+          recuperadas y encaminadas a la industria, lejos del mar Caribe.
+          <span className="text-xs"> (Equivalencia referencial: 1 kg ≈ 40 botellas.)</span>
+        </p>
+
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold text-[#1B3B5F]">
             Top 10 recicladores por kg recuperados

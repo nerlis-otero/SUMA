@@ -175,6 +175,10 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
                       </dd>
                     </div>
                   </dl>
+
+                  <p className="rounded-2xl bg-secondary px-3 py-2.5 text-sm font-semibold text-success">
+                    Paga {formatCOP(offer.total_value)} a las recicladoras de la ruta
+                  </p>
                 </div>
               </div>
 

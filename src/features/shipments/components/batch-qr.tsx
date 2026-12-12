@@ -9,9 +9,11 @@ const subscribe = () => () => {};
 export function BatchQr({
   code,
   size = 128,
+  showDownload = true,
 }: {
   code: string;
   size?: number;
+  showDownload?: boolean;
 }) {
   const origin = useSyncExternalStore(
     subscribe,
@@ -48,15 +50,17 @@ export function BatchQr({
         )}
       </div>
       <span className="font-mono text-sm">{code}</span>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={download}
-        disabled={!origin}
-      >
-        Descargar QR
-      </Button>
+      {showDownload ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={download}
+          disabled={!origin}
+        >
+          Descargar QR
+        </Button>
+      ) : null}
     </div>
   );
 }
