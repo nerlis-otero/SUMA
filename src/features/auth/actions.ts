@@ -57,7 +57,14 @@ export async function signIn(
     .eq("id", data.user.id)
     .single();
   if (!profile) {
-    return { ok: false, error: "No se encontró el perfil de la cuenta" };
+    // Sesion huerfana (usuario sin perfil): cerrar para no dejar cookies que
+    // reboten /login -> "/" en bucle. La cuenta debe repararse en el backend
+    // o registrarse de nuevo.
+    await supabase.auth.signOut();
+    return {
+      ok: false,
+      error: "Esta cuenta no tiene perfil en SUMA. Regístrate de nuevo con este correo o usa otra cuenta.",
+    };
   }
 
   const next = text(formData, "next");

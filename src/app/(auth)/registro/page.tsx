@@ -1,8 +1,16 @@
 // Registro por rol; el trigger handle_new_user crea el perfil. RPC: ninguna.
+import { redirect } from "next/navigation";
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
+import { getCurrentProfile } from "@/features/auth/queries";
+import { homeForRole } from "@/features/auth/roles";
 import { RegisterForm } from "@/features/auth/components/register-form";
 
-export default function Page() {
+export default async function Page() {
+  const profile = await getCurrentProfile();
+  if (profile) {
+    redirect(homeForRole(profile.role));
+  }
   return (
     <div className="suma-rise overflow-hidden rounded-3xl bg-white shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]">
       <div className="space-y-5 p-6 pb-4">

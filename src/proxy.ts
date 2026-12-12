@@ -24,28 +24,31 @@ export async function proxy(request: NextRequest) {
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
 
-  let destination: URL;
+  // OJO: no redirigir aqui a un usuario autenticado que visita /login o
+  // /registro. El rebote del proxy (copiando cookies a la respuesta redirect)
+  // dejaba la sesion refrescada solo en el proxy y el Server Component la
+  // veia expirada/rotada: /login -> / -> panel -> /login en bucle, y el
+  // boton de Iniciar sesion parecia muerto. En su lugar, las paginas de
+  // login/registro deciden en el servidor (redirect si hay perfil) y el
+  // proxy deja pasar siempre: en el peor caso se muestra el formulario y
+  // el usuario re-entra, sin bucle posible.
   if (!user && isProtected) {
-    destination = new URL("/login", request.url);
+    const destination = new URL("/login", request.url);
     destination.searchParams.set("next", pathname + search);
-  } else if (user && (pathname === "/login" || pathname === "/registro")) {
-    destination = new URL("/", request.url);
-  } else {
-    return response;
-  }
-
-  const redirectResponse = NextResponse.redirect(destination);
-  for (const cookie of response.cookies.getAll()) {
-    redirectResponse.cookies.set(cookie);
-  }
-  for (const name of ["cache-control", "expires", "pragma"]) {
-    const value = response.headers.get(name);
-    if (value !== null) {
-      redirectResponse.headers.set(name, value);
+    const redirectResponse = NextResponse.redirect(destination);
+    for (const cookie of response.cookies.getAll()) {
+      redirectResponse.cookies.set(cookie);
     }
+    for (const name of ["cache-control", "expires", "pragma"]) {
+      const value = response.headers.get(name);
+      if (value !== null) {
+        redirectResponse.headers.set(name, value);
+      }
+    }
+    return redirectResponse;
   }
 
-  return redirectResponse;
+  return response;
 }
 
 export const config = {
