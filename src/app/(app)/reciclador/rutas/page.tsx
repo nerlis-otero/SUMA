@@ -147,9 +147,11 @@ export default async function Page({
               <li key={id} className="flex">
                 <article className="flex w-full flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
                   <div className="space-y-4 p-5 pb-3">
-                    <div className="flex items-start gap-3">
+                    {/* En movil la botella acompaña solo al titulo y los detalles usan
+                        todo el ancho de la tarjeta (grid + contents); desde sm, columna. */}
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 sm:flex sm:items-start sm:gap-3">
                       <PetBottleIllustration presentation={offer.material.presentation} />
-                      <div className="min-w-0 flex-1 space-y-2">
+                      <div className="contents sm:block sm:min-w-0 sm:flex-1 sm:space-y-2">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <h3 className="text-base font-bold text-[#1B3B5F]">
                             {offer.material.category} · {offer.material.presentation}
@@ -166,24 +168,24 @@ export default async function Page({
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <div className="col-span-2 flex flex-wrap items-center gap-2 text-xs">
                           <span className="text-[#4C6B8A]">Estado solicitado:</span>
                           <span className="rounded-full bg-[#E5F2FB] px-2.5 py-0.5 font-semibold text-[#257BC0]">
                             {MATERIAL_CONDITION_LABELS[offer.material_condition]}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <div className="col-span-2 flex flex-wrap items-center gap-2 text-xs">
                           <span className="text-[#4C6B8A]">Precio de la oferta:</span>
                           <span className="rounded-full bg-[#EAF6DC] px-2.5 py-0.5 font-semibold text-[#2A5B10]">
                             {formatCOP(offer.price_per_kg)}/kg
                           </span>
                         </div>
 
-                        <div className="rounded-2xl bg-[#F4FAFF] p-3 text-sm ring-1 ring-[#D5E6F5]">
+                        <div className="col-span-2 rounded-2xl bg-[#F4FAFF] p-3 text-sm ring-1 ring-[#D5E6F5]">
                           <p className="text-xs font-semibold text-[#4C6B8A]">Foco de recolección</p>
                           {spot ? (
-                            <div className="mt-1 space-y-1">
+                            <div className="mt-1 space-y-2">
                               <p className="break-words font-semibold text-[#1B3B5F]">
                                 {spot.title}
                               </p>
@@ -191,10 +193,18 @@ export default async function Page({
                                 href={`https://www.google.com/maps?q=${spot.lat},${spot.lng}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#257BC0] underline underline-offset-4"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-primary ring-1 ring-[#C8DEF1] transition-colors touch-manipulation hover:bg-[#E5F2FB] active:scale-[0.98] motion-reduce:active:scale-100"
                               >
-                                Ver en Google Maps ({spot.lat.toFixed(4)}, {spot.lng.toFixed(4)}) ↗
+                                <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true">
+                                  <path d="M10 17.5C10 17.5 15.5 12.6 15.5 8.2C15.5 5.1 13 2.5 10 2.5C7 2.5 4.5 5.1 4.5 8.2C4.5 12.6 10 17.5 10 17.5Z" stroke="currentColor" strokeWidth="1.6" />
+                                  <circle cx="10" cy="8.2" r="2" fill="currentColor" />
+                                </svg>
+                                Cómo llegar
+                                <span className="sr-only">(abre Google Maps)</span>
                               </a>
+                              <p className="text-[11px] text-muted-foreground tabular-nums">
+                                {spot.lat.toFixed(4)}, {spot.lng.toFixed(4)}
+                              </p>
                             </div>
                           ) : (
                             <p className="mt-1 text-sm text-[#4C6B8A]">Sin foco asignado</p>
@@ -202,7 +212,7 @@ export default async function Page({
                         </div>
 
                         {notes ? (
-                          <div className="text-sm">
+                          <div className="col-span-2 text-sm">
                             <span className="font-semibold text-[#1B3B5F]">Notas: </span>
                             <span className="whitespace-pre-wrap break-words text-[#4C6B8A]">
                               {notes}
@@ -216,7 +226,7 @@ export default async function Page({
                       <div className="pt-1">
                         <Link
                           href={{ pathname: "/reciclador/entrega", query: { route: id } }}
-                          className={cn(buttonVariants({ variant: "cta" }), "rounded-full")}
+                          className={cn(buttonVariants({ variant: "cta" }), "w-full rounded-full sm:w-auto")}
                         >
                           Registrar entrega →
                         </Link>
@@ -242,7 +252,42 @@ export default async function Page({
           />
         ) : (
           <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
-            <div className="p-4 sm:p-5">
+            {/* Movil: lista apilada (sin scroll lateral); desde sm: tabla. */}
+            <ul className="suma-stagger divide-y divide-[#E6F0FA] px-4 pt-2 pb-1 sm:hidden" aria-labelledby="collections-heading">
+              {collections.map(({ id, weight_kg, declared_weight_kg, review, created_at, offer }) => (
+                <li key={id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#1B3B5F]">
+                      {review !== "pendiente" && Number(weight_kg) !== Number(declared_weight_kg)
+                        ? `${formatKg(weight_kg)} recibidos`
+                        : formatKg(weight_kg)}
+                    </p>
+                    <p className="text-xs text-[#4C6B8A]">
+                      {formatDate(created_at)}
+                      {review !== "pendiente" && Number(weight_kg) !== Number(declared_weight_kg)
+                        ? ` · declaraste ${formatKg(declared_weight_kg)}`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                        REVIEW_BADGE[review],
+                      )}
+                    >
+                      {REVIEW_STATUS_LABELS[review]}
+                    </span>
+                    {review === "aprobada" ? (
+                      <span className="text-sm font-semibold tabular-nums text-[#1B3B5F]">
+                        {formatCOP(Number(weight_kg) * Number(offer.price_per_kg))}
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden p-4 sm:block sm:p-5">
               <Table aria-labelledby="collections-heading">
                 <TableHeader>
                   <TableRow>

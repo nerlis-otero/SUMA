@@ -16,6 +16,7 @@ import { compressImage, formatFileSize } from "@/lib/compress-image";
 
 import { reportSpotAction } from "../actions";
 import { selectClass } from "./select-class";
+import { PhotoPickerLabel } from "@/components/ui/photo-picker-label";
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
@@ -127,6 +128,7 @@ export function ReportSpotForm({
         <Label htmlFor="photo">Foto del foco</Label>
         <Input
           id="photo"
+          className="peer sr-only h-px w-px p-0"
           ref={photoInputRef}
           name="photo"
           type="file"
@@ -162,6 +164,7 @@ export function ReportSpotForm({
             setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
           }}
         />
+        <PhotoPickerLabel htmlFor="photo" hasPhoto={photoPreview != null} busy={compressing} />
         {photoInfo ? <p className="text-sm text-muted-foreground">{photoInfo}</p> : null}
         {photoPreview ? (
           <div className="flex items-center gap-3 rounded-2xl bg-secondary p-3">

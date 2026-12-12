@@ -39,7 +39,7 @@ Regla general: el movimiento informa (llegada, cambio de estado, confirmación) 
 - **Tokens** en `src/components/motion/tokens.ts`. Las curvas son enter `[0.22, 1, 0.36, 1]`, move y expo out. Las duraciones son 160, 260, 420 y 700 ms, y el escalonado es de 40 ms.
 - **`MotionProvider`** (layout raíz) aplica `MotionConfig reducedMotion="user"`. Con reduced-motion, motion conserva la opacidad y quita el desplazamiento. El CSS tiene además su propio override global.
 - **`PageTransition`** (dentro de `CompanyShell`): fundido corto en cada cambio de ruta. El encabezado (`suma-rise`) y las grillas (`suma-stagger`) ya traen su propia subida.
-- **Pestaña activa del menú**: es una pastilla con `layoutId` que se desliza con resorte (`SPRING_SNAPPY`), en el sidebar y en la franja móvil. En móvil la franja centra la pestaña activa.
+- **Pestaña activa del menú**: es una pastilla con `layoutId` que se desliza con resorte (`SPRING_SNAPPY`), en el sidebar y detrás del icono de la barra inferior móvil.
 - **Clases CSS** en `globals.css`, que sirven en Server Components:
   - `suma-rise`, `suma-pop`, `suma-fade`: entradas.
   - `suma-stagger`: en el contenedor de una grilla, escalona a sus hijos.
@@ -52,8 +52,19 @@ Regla general: el movimiento informa (llegada, cambio de estado, confirmación) 
 - **Botones de envío**: `Spinner` (`src/components/feedback/Spinner.tsx`) junto al texto en gerundio ("Enviando…").
 - **No hacer**: animar `width`/`height`/`top`/`left`, usar `transition: all`, sumar hover-lift a tarjetas que no son clicables, o escalonar un contenedor que ya entra animado.
 
+## Móvil primero
+
+El reciclador usa la app en campo, con el teléfono en una mano. Reglas:
+
+- Probar a 320 y 360 px. Ninguna página puede ensanchar el viewport: un hijo de grilla con texto `truncate` necesita `min-w-0` (ya incluido en `suma-stagger`).
+- Objetivos táctiles de 44 px como mínimo, también en enlaces como "Cómo llegar" y en los códigos de lote.
+- Las tablas de más de tres columnas se muestran como **lista apilada** en móvil (`sm:hidden` / `hidden sm:block`). Ejemplos: "Mis entregas" y "Rutas asignadas".
+- La foto se elige con `PhotoPickerLabel` (zona táctil grande) sobre un `<input type=file className="peer sr-only">`.
+- Los diálogos largos son **hoja inferior** en móvil (ver `OnboardingPanel`), con scroll interno y CTA a ancho completo.
+- Los mapas usan `MAP_HEIGHT` (46svh en móvil) para dejar franja de scroll, porque en táctil el mapa captura el arrastre.
+
 ## Patrones reutilizables
 
 - `EmptyState` (`src/components/feedback/EmptyState.tsx`): estados vacíos de listas y paneles.
-- Navegación por rol: `CompanyNav` resuelve el icono por último segmento de ruta y marca `aria-current="page"`; en móvil es franja horizontal con targets de 44 px y scroll con snap.
+- Navegación por rol: `CompanyNav` resuelve el icono por último segmento de ruta y marca `aria-current="page"`. En móvil es una **barra inferior fija** (hasta 6 secciones, etiquetas cortas en `SHORT_LABELS`, respeta `safe-area-inset-bottom`); la cabecera móvil queda solo con logo, ayuda, rol y Salir.
 - Fotos en formularios de campo: compresión a 4 MB, **vista previa con botón Quitar** y revocación de object URLs (`collection-form.tsx`, `report-spot-form.tsx`).

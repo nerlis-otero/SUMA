@@ -282,7 +282,7 @@ export function RecyclerRouteMap({ assigned }: { assigned: AssignedStop[] }) {
               {i + 1}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-foreground">{stop.title}</p>
+              <p className="line-clamp-2 text-sm leading-snug font-semibold break-words text-foreground">{stop.title}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {stop.subtitle ??
                   `${stop.lat.toFixed(4)}, ${stop.lng.toFixed(4)}`}
@@ -296,7 +296,7 @@ export function RecyclerRouteMap({ assigned }: { assigned: AssignedStop[] }) {
               }
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 text-sm font-semibold text-primary underline underline-offset-4"
+              className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold text-primary underline underline-offset-4 touch-manipulation"
             >
               Cómo llegar
             </a>

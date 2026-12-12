@@ -56,7 +56,36 @@ export default async function Page() {
           </div>
         ) : (
           <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
-            <div className="p-4 sm:p-5">
+            {/* Movil: lista apilada (sin scroll lateral); desde sm: tabla. */}
+            <ul className="suma-stagger divide-y divide-[#E6F0FA] px-4 pt-2 pb-1 sm:hidden" aria-labelledby="rutas-asignadas">
+              {routes.map((route) => (
+                <li key={route.id} className="space-y-1 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 font-semibold break-words text-[#1B3B5F]">
+                      {route.collector.full_name}
+                    </p>
+                    <span
+                      className={cn(
+                        "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                        route.status === "completada"
+                          ? "bg-[#EAF6DC] text-[#2A5B10]"
+                          : "bg-[#E3F1FC] text-[#257BC0]",
+                      )}
+                    >
+                      {ROUTE_STATUS_LABELS[route.status]}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[#1B3B5F]">
+                    {route.offer.material.category} · {route.offer.material.presentation} ·{" "}
+                    {formatKg(route.offer.quantity_kg)}
+                  </p>
+                  <p className="text-sm break-words text-[#4C6B8A]">
+                    {route.spot?.title ?? "Sin foco"}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden p-4 sm:block sm:p-5">
               <Table>
                 <TableHeader>
                   <TableRow>

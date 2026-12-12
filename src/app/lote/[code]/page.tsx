@@ -267,7 +267,7 @@ export default async function Page({
                             href={`https://www.google.com/maps?q=${item.lat},${item.lng}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-primary underline"
+                            className="inline-flex min-h-10 items-center font-medium text-primary underline underline-offset-4"
                           >
                             Ver en Google Maps
                           </a>
