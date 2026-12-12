@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialActionResult } from "@/lib/action-result";
+import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 import { joinOrganizationAction } from "../actions";
 import { Spinner } from "@/components/feedback/Spinner";
@@ -19,6 +20,7 @@ export function JoinOrganizationCard() {
     joinOrganizationAction,
     initialActionResult,
   );
+  const { onSubmit } = useSubmitKeepingValues(formAction);
 
   return (
     <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
@@ -37,13 +39,19 @@ export function JoinOrganizationCard() {
           </div>
         </div>
 
-        <form action={formAction} className="space-y-4">
+        <form action={formAction} onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="join_invite_code">Código de invitación</Label>
             <Input
               id="join_invite_code"
               name="invite_code"
               placeholder="RYG-XXXX-XXXX"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              onInput={(event) => {
+                event.currentTarget.value = event.currentTarget.value.toUpperCase();
+              }}
               required
             />
           </div>

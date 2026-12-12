@@ -18,6 +18,7 @@ import { compressImage, formatFileSize } from "@/lib/compress-image";
 import { formatCOP, MATERIAL_CONDITION_LABELS } from "@/lib/format";
 import { Spinner } from "@/components/feedback/Spinner";
 import { PhotoPickerLabel } from "@/components/ui/photo-picker-label";
+import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 type RouteOption = { id: string; label: string; materialTypeId: number; pricePerKg: number };
 
@@ -25,15 +26,35 @@ const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 const selectClassName = selectClass;
 
-export function CollectionForm({
-  routes,
-  requestedRouteId,
-  materialTypes,
-}: {
+type CollectionFormProps = {
   routes: RouteOption[];
   requestedRouteId?: string;
   materialTypes: MaterialType[];
-}) {
+};
+
+/**
+ * Formulario de entrega. Cada envio correcto muestra la confirmacion; "Registrar
+ * otra entrega" monta un formulario nuevo (key) para la siguiente ruta.
+ */
+export function CollectionForm({ requestedRouteId, ...props }: CollectionFormProps) {
+  const [round, setRound] = useState(0);
+  return (
+    <CollectionFormFields
+      key={round}
+      {...props}
+      // La ruta pedida por URL solo aplica al primer formulario: tras enviarla ya no esta abierta.
+      requestedRouteId={round === 0 ? requestedRouteId : undefined}
+      onAnother={() => setRound((n) => n + 1)}
+    />
+  );
+}
+
+function CollectionFormFields({
+  routes,
+  requestedRouteId,
+  materialTypes,
+  onAnother,
+}: CollectionFormProps & { onAnother: () => void }) {
   const [state, formAction, pending] = useActionState(submitCollectionAction, initialActionResult);
   const requestedMissing = requestedRouteId != null && !routes.some(({ id }) => id === requestedRouteId);
   const [routeId, setRouteId] = useState(requestedMissing ? "" : (requestedRouteId ?? routes[0]?.id ?? ""));
@@ -62,6 +83,11 @@ export function CollectionForm({
     [],
   );
   const route = routes.find(({ id }) => id === routeId);
+  // Sin esto, un error del servidor vaciaba el <input type=file> mientras la vista
+  // previa seguia visible, y el siguiente envio salia sin foto.
+  const { onSubmit } = useSubmitKeepingValues(formAction, {
+    canSubmit: () => !compressing && photoError == null,
+  });
 
   // La revalidación puede quitar la última ruta asignada después del envío.
   if (state.ok || routes.length === 0) {
@@ -73,12 +99,19 @@ export function CollectionForm({
               <p className="font-semibold">
                 {state.ok ? "Entrega enviada para revisión" : "No tienes rutas asignadas."}
               </p>
-              <Link
-                href="/reciclador/rutas"
-                className="inline-block font-semibold text-[#257BC0] underline underline-offset-4"
-              >
-                Ver mis rutas →
-              </Link>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {state.ok && routes.length > 0 ? (
+                  <Button type="button" variant="cta" className="rounded-full" onClick={onAnother}>
+                    Registrar otra entrega
+                  </Button>
+                ) : null}
+                <Link
+                  href="/reciclador/rutas"
+                  className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+                >
+                  Ver mis rutas
+                </Link>
+              </div>
             </AlertDescription>
           </Alert>
         </div>
@@ -93,9 +126,7 @@ export function CollectionForm({
         <form
           action={formAction}
           className="space-y-4"
-          onSubmit={(event) => {
-            if (compressing || photoError) event.preventDefault();
-          }}
+          onSubmit={onSubmit}
         >
           {requestedMissing && (
             <Alert>
@@ -280,7 +311,7 @@ export function CollectionForm({
               disabled={pending || compressing || photoError != null}
               className="w-full rounded-full sm:w-auto"
             >
-              {pending ? <><Spinner /> Enviando…</> : "Enviar entrega →"}
+              {pending ? <><Spinner /> Enviando…</> : "Enviar entrega"}
             </Button>
           </div>
         </form>

@@ -9,15 +9,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/feedback/Spinner";
+import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 const initial: ActionResult = { ok: false };
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(signIn, initial);
   const [showPassword, setShowPassword] = useState(false);
+  const { onSubmit } = useSubmitKeepingValues(action);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={onSubmit} className="space-y-4">
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div className="space-y-2">
         <Label htmlFor="email">Correo electrónico</Label>

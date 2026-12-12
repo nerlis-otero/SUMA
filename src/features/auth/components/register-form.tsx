@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/feedback/Spinner";
+import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 const initial: ActionResult = { ok: false };
 
@@ -89,6 +90,7 @@ export function RegisterForm() {
   const [role, setRole] = useState<RoleValue>("reciclador");
   const [subrole, setSubrole] = useState<string>("individual");
   const [showPassword, setShowPassword] = useState(false);
+  const { onSubmit } = useSubmitKeepingValues(action);
 
   if (state.ok) {
     return (
@@ -132,7 +134,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} onSubmit={onSubmit} className="space-y-4">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">¿Cómo quieres participar?</legend>
         <div className="grid grid-cols-2 gap-2.5">
@@ -222,6 +224,11 @@ export function RegisterForm() {
             name="invite_code"
             placeholder="RYG-XXXX-XXXX"
             autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            onInput={(event) => {
+              event.currentTarget.value = event.currentTarget.value.toUpperCase();
+            }}
             required
           />
           <p className="text-xs text-muted-foreground">
