@@ -86,7 +86,7 @@ async function main() {
   }
 
   // ---------- Invitaciones ----------
-  const company = await signUp("empresa");
+  const company = await signUp("empresa", { phone: "3001112233" });
   const org = await signUp("organizacion");
   const orgId = await step("Consultar organización del perfil", async () => {
     const { data } = await org.db.from("profiles").select("org_id").eq("id", org.id).single().throwOnError();
@@ -154,6 +154,19 @@ async function main() {
     () => independent.db.rpc("accept_offer", { p_offer: offer }), /Solo una organizacion/);
   await rejects("El miembro no puede aceptar ofertas",
     () => collector.db.rpc("accept_offer", { p_offer: offer }), /Solo una organizacion/);
+
+  // ---------- Telefono privado (0012 y 0013) ----------
+  await step("La empresa lee su teléfono con my_phone()", async () => {
+    const { data } = await company.db.rpc("my_phone").throwOnError();
+    assert.equal(data, "3001112233");
+  });
+  await rejects("Otro usuario no lee el teléfono de la empresa",
+    () => reporter.db.from("profiles").select("phone").eq("id", company.id), /permission denied/);
+  await step("Otro usuario sí ve el nombre de la empresa", async () => {
+    const { data } = await reporter.db.from("profiles").select("full_name,company_name")
+      .eq("id", company.id).single().throwOnError();
+    assert.ok(data.full_name);
+  });
 
   // ---------- Flujo principal ----------
   await step("Aceptar oferta", () => org.db.rpc("accept_offer", { p_offer: offer }).throwOnError());

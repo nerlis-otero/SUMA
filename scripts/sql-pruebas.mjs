@@ -29,7 +29,7 @@ grant execute on function auth.uid() to anon, authenticated;
 `;
 
 // Migraciones que no se pueden aplicar sin otra: al omitir la base se omiten tambien.
-const REQUIRES = { "0006": "0004", "0008": "0007", "0009": "0004", "0010": "0007" };
+const REQUIRES = { "0006": "0004", "0008": "0007", "0009": "0004", "0010": "0007", "0013": "0012" };
 const omit = (process.env.SQL_OMITIR ?? "").split(",").map(s => s.trim()).filter(Boolean);
 for (const [migration, base] of Object.entries(REQUIRES)) {
   if (omit.includes(base) && !omit.includes(migration)) omit.push(migration);
@@ -618,6 +618,40 @@ section("Ranking sin sesion");
     catch { return false; } finally { await supa.query("reset role"); }
   })());
   await supa.close();
+}
+
+// ---------- Telefono privado (0012 y 0013) ----------
+if (applied("0013")) {
+  section("Telefono privado (0012 y 0013)");
+  const owner = await user({ role: "empresa", full_name: "Con Telefono", company_name: "Tel SAS", phone: "3001234567" });
+  const curious = await user({ role: "avistador", full_name: "Curioso" });
+  denied("nadie lee el telefono de otro perfil",
+    await as(curious, "select phone from profiles where id = $1", [owner]), /permission denied/);
+  denied("select * sobre profiles ya no vale (el frontend pide columnas)",
+    await as(curious, "select * from profiles where id = $1", [owner]), /permission denied/);
+  const visible = await as(curious, "select id, role, subrole, full_name, company_name, org_id, created_at from profiles where id = $1", [owner]);
+  check("los demas datos del perfil siguen visibles", visible.ok && visible.rows[0]?.full_name === "Con Telefono",
+    visible.error ?? JSON.stringify(visible.rows));
+  const mine = await as(owner, "select my_phone() as phone");
+  check("el dueno lee su telefono con my_phone()", mine.rows[0]?.phone === "3001234567", mine.error ?? JSON.stringify(mine.rows));
+  const theirs = await as(curious, "select my_phone() as phone");
+  check("my_phone() de otro devuelve el suyo (null)", theirs.ok && theirs.rows[0]?.phone === null, theirs.error ?? JSON.stringify(theirs.rows));
+  allowed("el dueno edita su telefono (como updateProfileAction)",
+    await as(owner, "update profiles set phone = '3109876543', full_name = 'Con Telefono' where id = $1 returning id", [owner]));
+  check("el telefono nuevo queda guardado",
+    (await one("select phone from profiles where id = $1", [owner])).phone === "3109876543");
+  const other = await as(curious, "update profiles set phone = '1' where id = $1 returning id", [owner]);
+  check("nadie edita el telefono de otro", !other.ok || other.rows.length === 0, JSON.stringify(other));
+  denied("my_phone() sin sesion", await as(null, "select my_phone()"), /permission denied/);
+} else {
+  skip("telefono privado", "sin 0013");
+}
+if (applied("0012") && !applied("0013")) {
+  section("my_phone sin ocultar todavia (solo 0012)");
+  const owner = await user({ role: "empresa", full_name: "Paso 1", company_name: "P1", phone: "3005550000" });
+  const mine = await as(owner, "select my_phone() as phone");
+  check("my_phone() funciona antes de 0013", mine.rows[0]?.phone === "3005550000", mine.error ?? "");
+  allowed("select * sobre profiles sigue valiendo (frontend anterior)", await as(owner, "select * from profiles where id = $1", [owner]));
 }
 
 // ---------- Progreso (0004) ----------

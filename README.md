@@ -61,4 +61,10 @@ MVP funcional y desplegado. Los cuatro roles recorren el flujo central completo:
 
 Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.
 
-Base de produccion: `0001` a `0010` (comprobado el 2026-12-11: `pnpm e2e` y `pnpm smoke` pasan completos contra produccion). Falta `0011_ranking_sin_anon.sql`: la vista `leaderboard` responde sin sesion con nombres completos. No depende de otras migraciones ni requiere redeploy. El orden en que se aplicaron esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009,0010 pnpm sql:test`.
+Base de produccion: `0001` a `0010` (comprobado el 2026-12-11: `pnpm e2e` y `pnpm smoke` pasan completos contra produccion). Faltan, en este orden:
+
+1. `0011_ranking_sin_anon.sql` y `0012_mi_telefono.sql`: no cambian nada para el frontend desplegado.
+2. Desplegar el frontend que lee el perfil con columnas explicitas y el telefono con `my_phone()`.
+3. `0013_telefono_privado.sql`: el telefono solo lo ve su dueno. Despues del paso 2, nunca antes.
+
+Hasta el paso 3, `pnpm e2e` falla en "Otro usuario no lee el teléfono de la empresa".

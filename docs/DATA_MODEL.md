@@ -203,11 +203,11 @@ Propósito: datos de cada usuario (1:1 con `auth.users`). Se crea automáticamen
 | `subrole` | text | sí | CHECK `in ('persona','comercio','individual','miembro')`. Avistador: `persona`/`comercio`; reciclador: `individual`/`miembro` |
 | `full_name` | text | no | `''` |
 | `company_name` | text | sí | — |
-| `phone` | text | sí | — |
+| `phone` | text | sí | Privado desde 0013: solo lo lee su dueño, con `my_phone()` (0012) |
 | `org_id` | uuid | sí | FK `organizations(id)` |
 | `created_at` | timestamptz | no | `now()` |
 
-- Lectura: cualquier autenticado (`profiles_read`); incluye `phone`.
+- Lectura: cualquier autenticado (`profiles_read`). Desde 0013 el `select` es por columna y no incluye `phone`: `select *` falla, hay que pedir columnas.
 - Escritura: `insert` sin política (denegado; lo hace el trigger). `update` solo del propio perfil (`profiles_update_own`): `using id = auth.uid()` y `with check id = auth.uid() and role = my_role() and org_id is not distinct from my_org()`, es decir, no puede cambiar `role` ni `org_id` (sí `subrole`, nombre, empresa, teléfono). El cambio de rol solo ocurre por `become_collector` y `join_organization`.
 
 ### `material_types`
@@ -469,7 +469,7 @@ El seed no es idempotente (sin `on conflict`): correrlo dos veces viola `unique 
 3. **Rol autoasignado en el registro**: `role` viene del metadata del cliente, así que cualquiera puede registrarse como `empresa` u `organizacion`.
 4. **Autoaprobación**: `can_manage_org()` es verdadero para el reciclador individual, que puede aprobar sus propias entregas y ganar puntos. Resuelto en 0004: el individual no gestiona.
 5. **Vistas con y sin `security_invoker`**: `leaderboard` e `impact_stats` ignoran el RLS (probablemente intencional; exponen puntos y nombres a todo autenticado), mientras `offer_progress` sí lo aplica y devuelve 0 a quien no ve las entregas.
-6. **Privacidad**: `profiles_read` expone `phone` y `company_name` de todos a cualquier autenticado.
+6. **Privacidad**: `profiles_read` exponía `phone` y `company_name` de todos a cualquier autenticado. Desde 0013 `phone` solo lo lee su dueño (`my_phone()`); `company_name` sigue visible.
 7. **Acceso de `anon`**: no hay grants explícitos a `anon`, pero los privilegios por defecto de Supabase le daban `select` sobre `leaderboard` e `impact_stats`, que ignoran el RLS (comprobado en producción el 2026-12-11). Desde 0011 `anon` no lee `leaderboard`; `impact_stats` sigue pública (solo agregados).
 8. **Coherencia de material**: `submit_collection` no compara `p_material`/`p_condition` con la oferta.
 9. **`collections.route_id` nullable** aunque el único camino de alta siempre lo informa; `offers` no valida `expires_at` futuro al insertar.
