@@ -20,6 +20,14 @@ export default async function Page() {
       <CompanyPageHeader
         title="Lotes recibidos"
         subtitle="Verifica la trazabilidad por QR y confirma la recepción del material en planta."
+        action={
+          <Link
+            href="/empresa/reporte"
+            className="inline-flex min-h-11 items-center rounded-full bg-success px-5 text-sm font-semibold text-white shadow-xs hover:bg-success-dark"
+          >
+            Informe REP
+          </Link>
+        }
       />
 
       {shipments.length === 0 ? (

@@ -305,3 +305,12 @@
     @apply font-sans;
   }
 }
+
+/* Informe de aprovechamiento: al imprimir solo queda el documento. */
+@media print {
+  body:has([data-print-report]) aside,
+  body:has([data-print-report]) header:not([data-print-report] header),
+  body:has([data-print-report]) nav {
+    display: none !important;
+  }
+}
