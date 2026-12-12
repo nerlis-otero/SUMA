@@ -2,7 +2,8 @@
 
 import { redirect } from "next/navigation";
 
-import { homeForRole } from "@/features/auth/roles";
+import { isMapRoute } from "@/components/layout/map-route";
+import { homeForRole, isOtherRoleArea } from "@/features/auth/roles";
 import { signInSchema, signUpSchema } from "@/features/auth/schemas";
 import { createClient } from "@/lib/supabase/server";
 
@@ -72,7 +73,15 @@ export async function signIn(
   if (next.startsWith("/") && !next.includes("\\")) {
     try {
       const url = new URL(next, "http://local.invalid");
-      if (url.origin === "http://local.invalid") safeNext = url.pathname + url.search;
+      // Tras el login no se aterriza en un mapa ni en el area de otro rol:
+      // el "next" puede venir de cerrar sesion en el mapa o de otra cuenta.
+      if (
+        url.origin === "http://local.invalid" &&
+        !isMapRoute(url.pathname) &&
+        !isOtherRoleArea(url.pathname, profile.role)
+      ) {
+        safeNext = url.pathname + url.search;
+      }
     } catch {
       safeNext = "";
     }

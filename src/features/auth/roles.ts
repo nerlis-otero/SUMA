@@ -53,6 +53,12 @@ export function homeForRole(role: UserRole): string {
   return NAV_BY_ROLE[role][0].href;
 }
 
+/** Ruta del area de otro rol (p. ej. un "next" que dejo otra cuenta). */
+export function isOtherRoleArea(pathname: string, role: UserRole): boolean {
+  const segment = pathname.split("/")[1] ?? "";
+  return Object.hasOwn(NAV_BY_ROLE, segment) && segment !== role;
+}
+
 /** Pantalla de perfil propio: cada rol tiene la suya bajo su segmento. */
 export function profileHref(role: UserRole): string {
   return `/${role}/perfil`;
