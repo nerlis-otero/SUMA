@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { SPRING_SNAPPY } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
@@ -114,10 +114,27 @@ export function CompanyNav({
   variant?: "sidebar" | "mobile";
 }) {
   const pathname = usePathname();
+  const mobileNavRef = useRef<HTMLElement>(null);
+
+  // En movil la pestaña activa puede quedar fuera de la franja desplazable:
+  // se centra al cambiar de ruta para que siempre se vea donde esta la persona.
+  useEffect(() => {
+    if (variant !== "mobile") return;
+    const nav = mobileNavRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    nav.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" });
+  }, [pathname, variant]);
 
   if (variant === "mobile") {
     return (
-      <nav aria-label="Navegación principal" className="flex snap-x gap-2 overflow-x-auto px-4 py-2.5">
+      <nav
+        ref={mobileNavRef}
+        aria-label="Navegación principal"
+        className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-2.5 [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-28px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {items.map(({ href, label }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
