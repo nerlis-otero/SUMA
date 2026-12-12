@@ -33,6 +33,7 @@ Los **avistadores** (vecinos, hoteles, comercios) reportan focos de residuos con
 - **Trazabilidad pública por QR**, con constancia imprimible y botón para compartir por WhatsApp.
 - **Progreso del reciclador:** niveles, logros y valor generado en pesos.
 - **Tablero de impacto público:** kg recuperados, ofertas completadas y focos limpiados; con sesión muestra también el ranking de recicladores.
+- **Informe de aprovechamiento para la empresa** (`/empresa/reporte`): kg recibidos por material y por lote, avance frente a la meta de aprovechamiento de envases de la Resolución 1407 de 2018 (20 % en 2026) y versión imprimible en PDF. Es soporte operativo, no reemplaza el reporte oficial.
 - **Invitaciones de un solo uso**, que caducan a los 15 minutos, para sumar recicladores a una organización.
 - Diseño móvil primero, con navegación inferior por rol.
 
@@ -83,6 +84,13 @@ Límites conocidos:
 - **Los pagos son una maqueta.** El valor en pesos que ve el reciclador es lo que generó, no un pago hecho.
 - La constancia del lote documenta la trazabilidad; no es una certificación ambiental.
 - Fuera del MVP: pagos reales, PWA, notificaciones y actualización en tiempo real.
+
+## Uso de inteligencia artificial
+
+Las bases del hackathon permiten usar herramientas de IA indicando su uso. Así las usamos:
+
+- **En el desarrollo:** asistentes de IA, Claude (Anthropic) y Codex (OpenAI), para escribir y revisar código, investigar y verificar las fuentes de las cifras, comparar modelos para SUMI y redactar la documentación. Las decisiones de producto y de alcance son del equipo; las principales están registradas en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). El funcionamiento se verificó con pruebas automáticas (`pnpm sql:test`, `pnpm e2e`, `pnpm smoke`) y recorridos en la app desplegada.
+- **En el producto:** la única IA es SUMI, la sugerencia de material. Usa un modelo abierto (SigLIP 2, Apache 2.0) que corre en el teléfono, sin APIs de pago. Solo sugiere: la persona siempre confirma el material.
 
 ## Documentación
 
