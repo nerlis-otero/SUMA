@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/feedback/Spinner";
 
 const initial: ActionResult = { ok: false };
 
@@ -55,7 +56,7 @@ export function LoginForm({ next }: { next?: string }) {
         </div>
       </div>
       {state.error ? (
-        <Alert variant="destructive">
+        <Alert key={state.error} variant="destructive" className="suma-shake">
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       ) : null}
@@ -66,7 +67,7 @@ export function LoginForm({ next }: { next?: string }) {
         className="w-full rounded-full"
         disabled={pending}
       >
-        {pending ? "Entrando…" : "Entrar →"}
+        {pending ? <><Spinner /> Entrando…</> : "Entrar →"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         ¿No tienes cuenta?{" "}

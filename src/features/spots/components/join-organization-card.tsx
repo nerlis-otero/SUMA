@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { initialActionResult } from "@/lib/action-result";
 
 import { joinOrganizationAction } from "../actions";
+import { Spinner } from "@/components/feedback/Spinner";
 
 export function JoinOrganizationCard() {
   const [state, formAction, pending] = useActionState(
@@ -52,7 +53,7 @@ export function JoinOrganizationCard() {
             </Alert>
           ) : null}
           <Button type="submit" variant="brand" disabled={pending} className="rounded-full">
-            {pending ? "Uniéndome…" : "Unirme a organización →"}
+            {pending ? <><Spinner /> Uniéndome…</> : "Unirme a organización →"}
           </Button>
         </form>
       </div>

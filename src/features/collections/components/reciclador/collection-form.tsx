@@ -16,6 +16,7 @@ import type { MaterialType } from "@/features/offers/queries";
 import { initialActionResult } from "@/lib/action-result";
 import { compressImage, formatFileSize } from "@/lib/compress-image";
 import { formatCOP, MATERIAL_CONDITION_LABELS } from "@/lib/format";
+import { Spinner } from "@/components/feedback/Spinner";
 
 type RouteOption = { id: string; label: string; materialTypeId: number; pricePerKg: number };
 
@@ -276,7 +277,7 @@ export function CollectionForm({
               disabled={pending || compressing || photoError != null}
               className="w-full rounded-full sm:w-auto"
             >
-              {pending ? "Enviando…" : "Enviar entrega →"}
+              {pending ? <><Spinner /> Enviando…</> : "Enviar entrega →"}
             </Button>
           </div>
         </form>
