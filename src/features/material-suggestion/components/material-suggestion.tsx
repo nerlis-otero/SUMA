@@ -16,15 +16,6 @@ type Status =
   | { kind: "done"; message: string; applied: boolean; probability: number; detected: string }
   | { kind: "error" };
 
-function SparkleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="size-5 shrink-0" aria-hidden="true">
-      <path d="M12 2.5l1.8 5.9L20 10l-6.2 1.6L12 17.5l-1.8-5.9L4 10l6.2-1.6L12 2.5Z" />
-      <path d="M19 14.5l.9 2.6 2.6.7-2.6.7-.9 2.6-.9-2.6-2.6-.7 2.6-.7.9-2.6Z" opacity="0.75" />
-    </svg>
-  );
-}
-
 function LockIcon() {
   return (
     <svg
@@ -121,7 +112,7 @@ export function MaterialSuggestion({
           ? "Uy, no pude analizar la foto (revisa la conexión). Elige el material a mano, sin problema."
           : hasPhoto
             ? "¡Listo! Ya tengo la foto. Toca el botón y te sugiero el material del catálogo para que no tengas que adivinar códigos."
-            : "¡Hola! Soy SUMI. Sube la foto del foco o de tu entrega y te ayudo a identificar el material en segundos.";
+            : "¡Hola! Soy SUMI, tu asistente de IA. Sube la foto del foco o de tu entrega y te ayudo a identificar el material en segundos.";
 
   return (
     <div className="suma-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#F2F9FE] to-[#EAF6DC] p-4 shadow-[0_10px_28px_rgba(27,59,95,0.08)] ring-2 ring-primary/25 sm:p-5">
@@ -132,10 +123,7 @@ export function MaterialSuggestion({
 
         <div className="min-w-0 w-full flex-1 space-y-2.5">
           <div>
-            <p className="flex items-center justify-center gap-1.5 text-[11px] font-bold tracking-widest text-success uppercase sm:justify-start">
-              <SparkleIcon />
-              SUMI · IA en tu teléfono
-            </p>
+            <p className="text-[11px] font-bold tracking-widest text-success uppercase">SUMI</p>
             <h3 className="mt-1 text-lg leading-snug font-extrabold text-foreground">
               Te digo qué plástico es, desde la foto
             </h3>
@@ -146,6 +134,10 @@ export function MaterialSuggestion({
             aria-live="polite"
             className="suma-rise relative rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-border"
           >
+            <span
+              aria-hidden="true"
+              className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-t border-l border-border bg-white sm:top-5 sm:-left-1.5 sm:left-auto sm:translate-x-0"
+            />
             <p className={cn(status.kind === "done" && status.applied && "font-medium text-foreground")}>
               {bubbleText}
               {status.kind === "loading" ? <ThinkingDots /> : null}
@@ -197,20 +189,11 @@ export function MaterialSuggestion({
                 Analizando…
               </>
             ) : status.kind === "error" ? (
-              <>
-                <SparkleIcon />
-                Intentar de nuevo
-              </>
+              "Intentar de nuevo"
             ) : status.kind === "done" ? (
-              <>
-                <SparkleIcon />
-                Analizar de nuevo
-              </>
+              "Analizar de nuevo"
             ) : (
-              <>
-                <SparkleIcon />
-                Analizar foto con SUMI
-              </>
+              "Analizar foto con SUMI"
             )}
           </Button>
 
