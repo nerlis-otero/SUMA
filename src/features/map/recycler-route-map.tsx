@@ -2,7 +2,8 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import Link from "next/link";
+import { useEffect, useId, useMemo, useState, type ComponentType } from "react";
 import { CircleMarker, Marker, Popup, Polyline } from "react-leaflet";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -10,9 +11,9 @@ import { SPOT_STATUS_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Enums } from "@/types/database";
 
-import { BaseMap } from "./base-map";
-import { CountsOverlay, MapTitleCard } from "./map-overlay";
-import { SPOT_STATUS_COLORS } from "./spot-status";
+import { MAP_GLASS } from "./map-overlay";
+import { MapStage } from "./map-stage";
+import { SPOT_ICONS } from "./spot-icons";
 
 export type AssignedStop = {
   id: string;
@@ -109,6 +110,19 @@ function FootIcon() {
   );
 }
 
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      className={cn("size-5 transition-transform motion-reduce:transition-none", open && "rotate-180")}
+      aria-hidden="true"
+    >
+      <path d="M5.5 8L10 12.5L14.5 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function CarIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0" aria-hidden="true">
@@ -128,7 +142,7 @@ export function RecyclerRouteMap({
 }: {
   assigned: AssignedStop[];
   allSpots?: RouteMapSpot[];
-  title?: string;
+  title: string;
   subtitle?: string;
 }) {
   const [origin, setOrigin] = useState<LatLng | null>(null);
@@ -140,7 +154,11 @@ export function RecyclerRouteMap({
     meters: number;
     seconds: number;
   } | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
+  // En movil el panel arranca plegado para dejar ver el mapa.
+  const [panelOpen, setPanelOpen] = useState(
+    () => window.matchMedia("(min-width: 768px)").matches,
+  );
+  const panelBodyId = useId();
 
   const requestKey =
     origin && assigned.length > 0
@@ -194,18 +212,6 @@ export function RecyclerRouteMap({
     return () => controller.abort();
   }, [origin, assigned, profile, requestKey]);
 
-  // Encuadra origen y paradas cuando cambia la ubicacion.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || ordered.length === 0) return;
-    try {
-      const points: LatLng[] = ordered.map((s) => [s.lat, s.lng]);
-      if (origin) points.unshift(origin);
-      if (points.length > 1) map.fitBounds(L.latLngBounds(points), { padding: [32, 32] });
-    } catch {
-      // El mapa aun se esta montando.
-    }
-  }, [origin, ordered]);
 
   function locate() {
     setLocError(null);
@@ -220,20 +226,55 @@ export function RecyclerRouteMap({
     );
   }
 
+  const spots = allSpots ?? [];
+  const otherMarkers = otherSpots.map((spot) => (
+    <Marker
+      key={spot.id}
+      position={[spot.lat, spot.lng]}
+      icon={SPOT_ICONS[spot.status]}
+      title={`${spot.title}: ${SPOT_STATUS_LABELS[spot.status]}`}
+      keyboard
+    >
+      <Popup>
+        <strong>{spot.title}</strong>
+        <div>{SPOT_STATUS_LABELS[spot.status]}</div>
+        {spot.subtitle ? <div>{spot.subtitle}</div> : null}
+      </Popup>
+    </Marker>
+  ));
+
+  const panelHeader = (
+    <div className="flex items-center gap-2">
+      <PinIcon />
+      <h2 className="flex-1 text-base font-extrabold sm:text-lg">Mi ruta de hoy</h2>
+    </div>
+  );
+
   if (assigned.length === 0) {
     return (
-      <div className="rounded-2xl bg-secondary p-4 text-sm text-foreground">
-        <p>
-          Tu organización aún no te asignó recogidas. Cuando te asignen una ruta con foco,
-          aquí verás el orden de paradas y la ruta desde tu ubicación.
-        </p>
-        <a
-          href="/reciclador/rutas"
-          className={cn(buttonVariants({ variant: "outline" }), "mt-3 rounded-full")}
-        >
-          Ver mis rutas →
-        </a>
-      </div>
+      <MapStage
+        title={title}
+        subtitle={subtitle}
+        spots={spots}
+        fitPoints={spots.map(({ lat, lng }): LatLng => [lat, lng])}
+        panel={
+          <section className={cn(MAP_GLASS, "pointer-events-auto w-full max-w-sm p-4")}>
+            {panelHeader}
+            <p className="mt-1.5 text-sm text-white/80">
+              Tu organización aún no te asignó recogidas. Cuando te asignen una ruta con foco,
+              aquí verás el orden de paradas y la ruta desde tu ubicación.
+            </p>
+            <Link
+              href="/reciclador/rutas"
+              className={cn(buttonVariants({ variant: "brand" }), "mt-3 rounded-full")}
+            >
+              Ver mis rutas
+            </Link>
+          </section>
+        }
+      >
+        {otherMarkers}
+      </MapStage>
     );
   }
 
@@ -262,155 +303,145 @@ export function RecyclerRouteMap({
     </button>
   );
 
-  return (
-    <div>
-      <div className="suma-map-full relative h-[calc(100svh-10.5rem)] min-h-[540px] w-full overflow-hidden bg-[#0B2A44] md:h-[calc(100svh-8rem)]">
-        <BaseMap mapRef={mapRef} className="h-full rounded-none border-0">
-          <Polyline
-            positions={lineCoords}
-            pathOptions={
-              roadCoords
-                ? { color: "#2F7FE0", weight: 4, opacity: 0.95 }
-                : { color: "#2F7FE0", weight: 3, dashArray: "7 9", opacity: 0.9 }
-            }
-          />
-          {otherSpots.map((spot) => (
-            <CircleMarker
-              key={spot.id}
-              center={[spot.lat, spot.lng]}
-              radius={7}
-              pathOptions={{
-                color: "#fff",
-                weight: 2,
-                fillColor: SPOT_STATUS_COLORS[spot.status],
-                fillOpacity: 1,
-              }}
-            >
-              <Popup>
-                <strong>{spot.title}</strong>
-                <div>{SPOT_STATUS_LABELS[spot.status]}</div>
-                {spot.subtitle ? <div>{spot.subtitle}</div> : null}
-              </Popup>
-            </CircleMarker>
-          ))}
-          {ordered.map((stop, i) => (
-            <Marker key={stop.id} position={[stop.lat, stop.lng]} icon={icons[i]}>
-              <Popup>
-                <strong>
-                  {i + 1}. {stop.title}
-                </strong>
-                {stop.subtitle ? <div>{stop.subtitle}</div> : null}
-                <div>Recogida asignada</div>
-              </Popup>
-            </Marker>
-          ))}
-          {origin ? (
-            <CircleMarker
-              center={origin}
-              radius={9}
-              pathOptions={{ color: "#fff", weight: 3, fillColor: "#257BC0", fillOpacity: 1 }}
-            >
-              <Popup>Tú estás aquí</Popup>
-            </CircleMarker>
-          ) : null}
-        </BaseMap>
+  const routePanel = (
+    <section className={cn(MAP_GLASS, "pointer-events-auto w-full max-w-md p-4")}>
+      <h2 className="text-base font-extrabold sm:text-lg">
+        <button
+          type="button"
+          onClick={() => setPanelOpen((v) => !v)}
+          aria-expanded={panelOpen}
+          aria-controls={panelBodyId}
+          className="flex w-full items-center gap-2 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+        >
+          <PinIcon />
+          <span className="flex-1">Mi ruta de hoy</span>
+          <ChevronIcon open={panelOpen} />
+        </button>
+      </h2>
 
-        {title ? <MapTitleCard title={title} subtitle={subtitle} /> : null}
+      <div id={panelBodyId} hidden={!panelOpen}>
+        <p className="mt-1.5 flex items-center gap-2 text-sm text-white/80">
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#4ADE80]" />
+          Tus recogidas asignadas, ordénalas desde tu posición actual.
+        </p>
 
-        {/* Panel de ruta flotante */}
-        <div className="absolute top-[6.75rem] left-3 z-[500] w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-white/15 bg-[#0B2A44]/60 p-4 text-white shadow-xl backdrop-blur-md sm:top-32 sm:left-5">
-          <div className="flex items-center gap-2">
-            <PinIcon />
-            <h2 className="text-base font-extrabold">Mi ruta de hoy</h2>
-          </div>
-          <p className="mt-1.5 flex items-center gap-2 text-sm text-white/80">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#4ADE80]" />
-            Tus recogidas asignadas, ordénalas desde tu posición actual.
-          </p>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button type="button" variant="brand" onClick={locate} className="rounded-full">
-              <NavIcon />
-              {origin ? "Actualizar mi ubicación" : "Usar mi ubicación"}
-            </Button>
-            <div className="flex gap-1.5" role="group" aria-label="Perfil de ruta">
-              {profileBtn("foot", "A pie", FootIcon)}
-              {profileBtn("driving", "En vehículo", CarIcon)}
-            </div>
-          </div>
-
-          <div className="mt-3 space-y-1.5" aria-live="polite">
-            {locError ? (
-              <p role="alert" className="text-sm font-medium text-red-300">
-                {locError}
-              </p>
-            ) : null}
-            {origin && routeInfo && km !== null && minutes !== null ? (
-              <p className="flex items-start gap-2 text-sm text-white/90">
-                <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#4ADE80]" />
-                <span>
-                  Ruta por {profile === "foot" ? "vías peatonales" : "calles"}:{" "}
-                  {km.toLocaleString("es-CO", { maximumFractionDigits: 1 })} km · ~{minutes} min
-                  de recorrido continuo (sin paradas).
-                </span>
-              </p>
-            ) : origin ? (
-              <p className="flex items-start gap-2 text-sm text-white/80">
-                <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#FBBF24]" />
-                <span>
-                  Sin ruta por vías disponible hasta aquí: la línea punteada es la distancia
-                  directa entre paradas.
-                </span>
-              </p>
-            ) : (
-              <p className="flex items-start gap-2 text-sm text-white/80">
-                <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#4ADE80]" />
-                <span>Activa tu ubicación para obtener las paradas desde donde estás.</span>
-              </p>
-            )}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button type="button" variant="brand" onClick={locate} className="rounded-full">
+            <NavIcon />
+            {origin ? "Actualizar mi ubicación" : "Usar mi ubicación"}
+          </Button>
+          <div className="flex gap-1.5" role="group" aria-label="Perfil de ruta">
+            {profileBtn("foot", "A pie", FootIcon)}
+            {profileBtn("driving", "En vehículo", CarIcon)}
           </div>
         </div>
 
-        {allSpots ? <CountsOverlay spots={allSpots} /> : null}
-      </div>
+        <div className="mt-3 space-y-1.5 border-t border-white/15 pt-3" aria-live="polite">
+          {locError ? (
+            <p role="alert" className="text-sm font-medium text-red-300">
+              {locError}
+            </p>
+          ) : null}
+          {origin && routeInfo && km !== null && minutes !== null ? (
+            <p className="flex items-start gap-2 text-sm text-white/90">
+              <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#4ADE80]" />
+              <span>
+                Ruta por {profile === "foot" ? "vías peatonales" : "calles"}:{" "}
+                {km.toLocaleString("es-CO", { maximumFractionDigits: 1 })} km · ~{minutes} min
+                de recorrido continuo (sin paradas).
+              </span>
+            </p>
+          ) : origin ? (
+            <p className="flex items-start gap-2 text-sm text-white/80">
+              <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#FBBF24]" />
+              <span>
+                Sin ruta por vías disponible hasta aquí: la línea punteada es la distancia
+                directa entre paradas.
+              </span>
+            </p>
+          ) : (
+            <p className="flex items-start gap-2 text-sm text-white/80">
+              <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#4ADE80]" />
+              <span>Activa tu ubicación para obtener las paradas desde donde estás.</span>
+            </p>
+          )}
+        </div>
 
-      <ol
-        className="mx-auto w-full max-w-6xl space-y-2 px-4 pt-4 md:px-8"
-        aria-label="Orden de paradas de tu ruta"
-      >
-        {ordered.map((stop, i) => (
-          <li
-            key={stop.id}
-            className="flex items-center gap-3 rounded-2xl bg-[#F4FAFF] px-3.5 py-2.5 ring-1 ring-border"
-          >
-            <span
-              aria-hidden="true"
-              className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+        <ol className="mt-3 space-y-1.5" aria-label="Orden de paradas de tu ruta">
+          {ordered.map((stop, i) => (
+            <li
+              key={stop.id}
+              className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/10"
             >
-              {i + 1}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-sm leading-snug font-semibold break-words text-foreground">{stop.title}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {stop.subtitle ??
-                  `${stop.lat.toFixed(4)}, ${stop.lng.toFixed(4)}`}
-              </p>
-            </div>
-            <a
-              href={
-                origin
-                  ? `https://www.google.com/maps/dir/?api=1&origin=${origin[0]},${origin[1]}&destination=${stop.lat},${stop.lng}`
-                  : `https://www.google.com/maps?q=${stop.lat},${stop.lng}`
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold text-primary underline underline-offset-4 touch-manipulation"
-            >
-              Cómo llegar
-            </a>
-          </li>
-        ))}
-      </ol>
-    </div>
+              <span
+                aria-hidden="true"
+                className="grid size-7 shrink-0 place-items-center rounded-full bg-[#1E6CB8] text-xs font-bold text-white ring-2 ring-white"
+              >
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-sm leading-snug font-semibold break-words">{stop.title}</p>
+                <p className="truncate text-xs text-white/70">
+                  {stop.subtitle ?? `${stop.lat.toFixed(4)}, ${stop.lng.toFixed(4)}`}
+                </p>
+              </div>
+              <a
+                href={
+                  origin
+                    ? `https://www.google.com/maps/dir/?api=1&origin=${origin[0]},${origin[1]}&destination=${stop.lat},${stop.lng}`
+                    : `https://www.google.com/maps?q=${stop.lat},${stop.lng}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold text-white underline underline-offset-4 touch-manipulation"
+              >
+                Cómo llegar
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+
+  return (
+    <MapStage
+      title={title}
+      subtitle={subtitle}
+      spots={spots}
+      panel={routePanel}
+      onLocate={locate}
+      fitPoints={straightCoords}
+    >
+      <Polyline
+        positions={lineCoords}
+        pathOptions={
+          roadCoords
+            ? { color: "#2F7FE0", weight: 4, opacity: 0.95 }
+            : { color: "#2F7FE0", weight: 3, dashArray: "7 9", opacity: 0.9 }
+        }
+      />
+      {otherMarkers}
+      {ordered.map((stop, i) => (
+        <Marker key={stop.id} position={[stop.lat, stop.lng]} icon={icons[i]}>
+          <Popup>
+            <strong>
+              {i + 1}. {stop.title}
+            </strong>
+            {stop.subtitle ? <div>{stop.subtitle}</div> : null}
+            <div>Recogida asignada</div>
+          </Popup>
+        </Marker>
+      ))}
+      {origin ? (
+        <CircleMarker
+          center={origin}
+          radius={9}
+          pathOptions={{ color: "#fff", weight: 3, fillColor: "#257BC0", fillOpacity: 1 }}
+        >
+          <Popup>Tú estás aquí</Popup>
+        </CircleMarker>
+      ) : null}
+    </MapStage>
   );
 }

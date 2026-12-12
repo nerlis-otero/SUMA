@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 
 import { MAP_HEIGHT } from "./map-layout";
+import { MapStageLoading } from "./map-stage-loading";
 
 function MapLoading() {
   return (
@@ -17,12 +18,12 @@ function MapLoading() {
 
 export const SpotsMapLazy = dynamic(() => import("./spots-map").then((mod) => mod.SpotsMap), {
   ssr: false,
-  loading: MapLoading,
+  loading: MapStageLoading,
 });
 
 export const RecyclerRouteMapLazy = dynamic(
   () => import("./recycler-route-map").then((mod) => mod.RecyclerRouteMap),
-  { ssr: false, loading: MapLoading },
+  { ssr: false, loading: MapStageLoading },
 );
 
 export const LocationPickerLazy = dynamic(

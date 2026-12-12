@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { SumaLogo, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
 import { CompanyNav } from "@/components/layout/CompanyNav";
+import { ShellFrame } from "@/components/layout/ShellFrame";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/features/auth/actions";
@@ -44,7 +45,7 @@ export function CompanyShell({
   const profileLink = profileHref(profile.role);
 
   return (
-    <div className="relative flex min-h-screen bg-gradient-to-b from-[#EAF4FD] via-[#F4FAFF] to-[#E2F0FB] text-foreground">
+    <ShellFrame>
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -56,7 +57,7 @@ export function CompanyShell({
         viewBox="0 0 1440 220"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-44 w-full opacity-70"
+        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-44 w-full opacity-70 group-data-[immersive]/shell:hidden"
       >
         <path
           d="M0 120C280 40 560 190 920 110C1160 55 1320 90 1440 130V0H0Z"
@@ -65,19 +66,29 @@ export function CompanyShell({
         />
       </svg>
 
-      {/* Sidebar izquierdo en escritorio */}
-      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex">
+      {/* Sidebar izquierdo en escritorio; en los mapas, vidrio oscuro sobre el satelite */}
+      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex group-data-[immersive]/shell:rounded-r-3xl group-data-[immersive]/shell:border-white/10 group-data-[immersive]/shell:bg-[#0B2A44]/70 group-data-[immersive]/shell:shadow-[8px_0_32px_rgba(3,15,28,0.35)] group-data-[immersive]/shell:backdrop-blur-md">
         <div className="space-y-6 py-6">
           <div className="flex justify-center px-4">
             <Link href={homeForRole(profile.role)} className="inline-flex flex-col items-center gap-1">
-              <SumaLogo layout="stacked" markClassName="h-28 w-auto" />
+              <SumaLogo
+                layout="stacked"
+                markClassName="h-28 w-auto"
+                className="group-data-[immersive]/shell:hidden"
+              />
+              <SumaLogo
+                layout="stacked"
+                tone="white"
+                markClassName="h-28 w-auto"
+                className="hidden group-data-[immersive]/shell:flex"
+              />
             </Link>
           </div>
           <CompanyNav items={navItems} variant="sidebar" />
         </div>
 
         {/* Silueta costera sutil en la base del sidebar */}
-        <div className="pointer-events-none relative pt-8" aria-hidden="true">
+        <div className="pointer-events-none relative pt-8 group-data-[immersive]/shell:hidden" aria-hidden="true">
           <svg viewBox="0 0 240 90" fill="none" className="w-full">
             <path
               d="M20 74V46H38V34C38 28 43 24 49 24C55 24 60 28 60 34V46H78V38H96V74H20Z"
@@ -127,7 +138,7 @@ export function CompanyShell({
         <CompanyNav items={navItems} variant="mobile" />
 
         {/* Cabecera superior en escritorio */}
-        <header className="hidden items-center justify-between gap-4 px-8 pt-5 pb-2 md:flex">
+        <header className="relative z-20 hidden items-center justify-between gap-4 px-8 pt-5 pb-2 md:flex">
           <div className="w-24" aria-hidden="true" />
           <div className="flex items-center gap-2.5 rounded-full bg-white/95 py-1.5 pr-2 pl-4 shadow-[0_6px_22px_rgba(27,59,95,0.08)] ring-1 ring-border">
             <div className="text-right leading-tight">
@@ -160,7 +171,7 @@ export function CompanyShell({
         </div>
 
         {/* Ola inferior sutil */}
-        <div className="pointer-events-none relative mt-auto h-10 overflow-hidden" aria-hidden="true">
+        <div className="pointer-events-none relative mt-auto h-10 overflow-hidden group-data-[immersive]/shell:hidden" aria-hidden="true">
           <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="h-full w-full">
             <path
               d="M0 32C240 60 480 4 760 32C960 52 1090 36 1200 18V60H0Z"
@@ -177,6 +188,6 @@ export function CompanyShell({
 
         <OnboardingDialog role={profile.role} userId={profile.id} />
       </div>
-    </div>
+    </ShellFrame>
   );
 }

@@ -27,11 +27,16 @@ export function BaseMap({
   children,
   mapRef,
   className,
+  zoomControl = true,
+  fill = false,
 }: {
   center?: [number, number];
   children: ReactNode;
   mapRef?: Ref<LeafletMap>;
   className?: string;
+  zoomControl?: boolean;
+  /** Ocupa todo su contenedor (mapa inmersivo) en vez de la altura fija. */
+  fill?: boolean;
 }) {
   return (
     <MapContainer
@@ -39,7 +44,8 @@ export function BaseMap({
       center={center}
       zoom={12}
       worldCopyJump
-      className={cn(`${MAP_HEIGHT} z-0 w-full rounded-lg border`, className)}
+      zoomControl={zoomControl}
+      className={cn("z-0 w-full", fill ? "h-full" : `${MAP_HEIGHT} rounded-lg border`, className)}
     >
       <LayersControl position="topright">
         <LayersControl.BaseLayer checked name="Satélite">

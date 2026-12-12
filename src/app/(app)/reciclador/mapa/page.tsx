@@ -21,14 +21,13 @@ export default async function Page() {
   );
 
   return (
-    <main className="relative -mx-4 -mt-5 md:-mx-8 md:-mt-6">
+    <main>
       <RecyclerRouteMapLazy
         assigned={assigned}
         allSpots={toMapSpots(spots)}
         title="Mapa de focos de residuos"
         subtitle="Ubica focos reportados en playas, canales y zonas turísticas de Cartagena."
       />
-
     </main>
   );
 }
