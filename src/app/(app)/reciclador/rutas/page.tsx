@@ -16,6 +16,7 @@ import {
 import { listMyCollections } from "@/features/collections/queries";
 import { listMyRoutes } from "@/features/routes/queries";
 import {
+  formatCOP,
   formatDate,
   formatKg,
   MATERIAL_CONDITION_LABELS,
@@ -86,6 +87,13 @@ export default async function Page() {
                           <span className="text-[#4C6B8A]">Estado solicitado:</span>
                           <span className="rounded-full bg-[#E5F2FB] px-2.5 py-0.5 font-semibold text-[#257BC0]">
                             {MATERIAL_CONDITION_LABELS[offer.material_condition]}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="text-[#4C6B8A]">Precio de la oferta:</span>
+                          <span className="rounded-full bg-[#EAF6DC] px-2.5 py-0.5 font-semibold text-[#2A5B10]">
+                            {formatCOP(offer.price_per_kg)}/kg
                           </span>
                         </div>
 
