@@ -501,7 +501,7 @@ export default async function Page() {
               key={badge.id}
               style={{ animationDelay: `${idx * 55}ms` }}
               className={cn(
-                "suma-rise flex items-start gap-3 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1",
+                "suma-rise flex flex-col items-start gap-2.5 rounded-3xl sm:flex-row sm:gap-3 bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1",
                 badge.unlocked ? "ring-success/40" : "opacity-70 ring-[#D5E6F5]",
               )}
             >
@@ -509,7 +509,7 @@ export default async function Page() {
                 aria-hidden="true"
                 style={{ animationDelay: `${idx * 55}ms` }}
                 className={cn(
-                  "grid size-12 shrink-0 place-items-center rounded-full",
+                  "grid size-11 shrink-0 place-items-center rounded-full sm:size-12",
                   badge.unlocked
                     ? "suma-pop bg-success text-white"
                     : "bg-secondary text-muted-foreground",
