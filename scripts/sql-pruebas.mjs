@@ -26,7 +26,7 @@ grant execute on function auth.uid() to anon, authenticated;
 `;
 
 // Migraciones que no se pueden aplicar sin otra: al omitir la base se omiten tambien.
-const REQUIRES = { "0006": "0004" };
+const REQUIRES = { "0006": "0004", "0008": "0007" };
 const omit = (process.env.SQL_OMITIR ?? "").split(",").map(s => s.trim()).filter(Boolean);
 for (const [migration, base] of Object.entries(REQUIRES)) {
   if (omit.includes(base) && !omit.includes(migration)) omit.push(migration);
@@ -558,6 +558,22 @@ if (applied("0007")) {
   await upgraded.close();
 } else {
   skip("pesaje en la organizacion", "sin 0007");
+}
+
+// ---------- Relaciones para PostgREST ----------
+// La app embebe profiles desde otras tablas (collector:profiles(...)). Si una
+// tabla tiene dos FK a profiles, PostgREST responde PGRST201 y la pagina falla
+// (paso con reviewed_by en 0007; lo arregla 0008).
+section("Relaciones para PostgREST");
+const ambiguous = (await db.query(
+  `select conrelid::regclass::text t, count(*)::int n from pg_constraint
+    where contype = 'f' and confrelid = 'public.profiles'::regclass
+    group by conrelid having count(*) > 1`)).rows;
+check("ninguna tabla tiene dos FK a profiles", ambiguous.length === 0, JSON.stringify(ambiguous));
+if (applied("0008")) {
+  const target = await one(
+    `select confrelid::regclass::text t from pg_constraint where conname = 'collections_reviewed_by_fkey'`);
+  check("reviewed_by referencia auth.users", target?.t === "auth.users", JSON.stringify(target));
 }
 
 // ---------- Progreso (0004) ----------

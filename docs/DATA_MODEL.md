@@ -309,7 +309,7 @@ Propósito: formulario de entrega del reciclador a su organización; sujeto a re
 | `declared_weight_kg` | numeric(10,2) | no | CHECK `> 0`. Lo que declaró el reciclador (0007, trigger `collections_keep_declared`) |
 | `declared_material_type_id` | int | no | FK `material_types(id)`. Declarado (0007) |
 | `declared_material_condition` | `material_condition` | no | Declarado (0007) |
-| `reviewed_by` | uuid | sí | FK `profiles(id)` `on delete set null`: quién revisó (0007) |
+| `reviewed_by` | uuid | sí | FK `auth.users(id)` `on delete set null`: quién revisó (0007; desde 0008 apunta a `auth.users`, mismo id que `profiles.id`, para no duplicar la relación con `profiles` en PostgREST) |
 | `reviewed_at` | timestamptz | sí | Cuándo se revisó (0007) |
 | `origin` | text | sí | — |
 | `spot_id` | uuid | sí | FK `spots(id)` |
