@@ -6,6 +6,8 @@ Proyecto para el reto "Reciclo y gano" de la Cámara de Comercio de Cartagena.
 
 **Pruébalo:** https://suma-cartagena.vercel.app · cuentas de prueba por rol en [`docs/DEMO.md`](docs/DEMO.md#cuentas)
 
+**Video de presentación:** https://youtu.be/N6PNuEWv3yM
+
 ![Portada de SUMA](docs/img/portada.png)
 
 ## El problema
@@ -101,6 +103,14 @@ Las bases del hackathon permiten usar herramientas de IA indicando su uso. Así 
 - [`docs/DEMO.md`](docs/DEMO.md): cuentas de demo y guion de presentación.
 - [`docs/MARCA-Y-DISENO.md`](docs/MARCA-Y-DISENO.md): marca SUMA, tokens de color accesibles, motion y patrones de UI.
 - [`docs/investigacion-ia/`](docs/investigacion-ia/README.md): investigación y decisión sobre la sugerencia de material.
+
+## Equipo
+
+- Josh Ortega Castellón
+- Deiner Gonzalez Paredes
+- Nerlis Otero Perez
+- Melissa Lopez Diaz
+- Daniel Manjarres Herrera
 
 ## Licencia
 
