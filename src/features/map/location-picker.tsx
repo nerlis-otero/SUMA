@@ -85,22 +85,24 @@ export function LocationPicker({
 
   return (
     <div className="space-y-3">
+      {/* En campo lo mas rapido es el GPS: va primero. Tocar el mapa sirve para
+          corregir el punto o cuando el permiso de ubicacion esta negado. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="outline" className="rounded-full" disabled={locating} onClick={locateUser}>
+          {locating ? "Buscando ubicación…" : "Usar mi ubicación"}
+        </Button>
+        <p role="status" className="text-sm text-muted-foreground">
+          {position
+            ? `Ubicación marcada (${position[0].toFixed(4)}, ${position[1].toFixed(4)}). Toca el mapa para corregirla.`
+            : "O toca el mapa en el punto del foco."}
+        </p>
+      </div>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <BaseMap center={defaultCenter} mapRef={mapRef}>
         <LocationControl position={position} onSelect={selectPosition} />
       </BaseMap>
       <input type="hidden" name="lat" value={position?.[0] ?? ""} />
       <input type="hidden" name="lng" value={position?.[1] ?? ""} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" variant="outline" disabled={locating} onClick={locateUser}>
-          {locating ? "Buscando ubicación…" : "Usar mi ubicación"}
-        </Button>
-        <p role="status" className="text-sm text-muted-foreground">
-          {position
-            ? `Latitud: ${position[0].toFixed(6)}, longitud: ${position[1].toFixed(6)}`
-            : "Selecciona un punto en el mapa."}
-        </p>
-      </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </div>
   );
 }
