@@ -8,6 +8,7 @@ Proyecto: **Reciclo y gano**, MVP de hackathon (menos de 24 horas). Lee `README.
 - Supabase (Postgres, Auth, Storage, Realtime, RLS) con `@supabase/ssr`.
 - react-leaflet con capa satelital Esri y OpenStreetMap.
 - zod + react-hook-form (`@hookform/resolvers`), `qrcode.react`.
+- `onnxruntime-web` solo en cliente, para la sugerencia de material (`src/features/material-suggestion`).
 - pnpm. Despliegue en Vercel.
 - Solo en desarrollo: `@electric-sql/pglite` para `pnpm sql:test` (pruebas de las migraciones sin Supabase). No se importa desde `src/`.
 
@@ -51,7 +52,7 @@ Sin backend aparte: lecturas con `select` bajo RLS, altas simples con `insert`/`
 
 - No implementar trabajo de otro sprint ni de otro worktree.
 - No hacer `update` de columnas de estado desde la app: usa la RPC. Unica excepcion: cancelar una oferta `pendiente` de la propia empresa (`update` permitido por la politica `offers_update_company`).
-- No pagos reales, PWA, IA ni chat hasta que el plan lo indique.
+- No pagos reales, PWA ni chat hasta que el plan lo indique. La unica IA es la sugerencia de material en el navegador, sin APIs de pago.
 - No dejar `pnpm lint` o `pnpm build` en rojo al terminar.
 
 <!-- BEGIN:nextjs-agent-rules -->

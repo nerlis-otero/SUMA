@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { LocationPickerLazy } from "@/features/map";
+import { MaterialSuggestion } from "@/features/material-suggestion/components/material-suggestion";
 import type { MaterialType } from "@/features/offers/queries";
 import { initialActionResult, type ActionResult } from "@/lib/action-result";
 import { compressImage, formatFileSize } from "@/lib/compress-image";
@@ -32,6 +33,7 @@ export function ReportSpotForm({
   const [sentCount, setSentCount] = useState(0);
   const [isSubmitting, startTransition] = useTransition();
   const [clientError, setClientError] = useState<string | null>(null);
+  const [materialId, setMaterialId] = useState("");
   const [photoInfo, setPhotoInfo] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [compressing, setCompressing] = useState(false);
@@ -58,6 +60,7 @@ export function ReportSpotForm({
       const result = await reportSpotAction(prev, data);
       if (result.ok) {
         formRef.current?.reset();
+        setMaterialId("");
         replacePhotoPreview(null);
         setPhotoInfo(null);
         setSentCount((n) => n + 1);
@@ -131,7 +134,13 @@ export function ReportSpotForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="material_type_id">Material probable (opcional)</Label>
-          <select id="material_type_id" name="material_type_id" className={selectClass} defaultValue="">
+          <select
+            id="material_type_id"
+            name="material_type_id"
+            className={selectClass}
+            value={materialId}
+            onChange={(event) => setMaterialId(event.target.value)}
+          >
             <option value="">Sin especificar</option>
             {materials.map((m) => (
               <option key={m.id} value={m.id}>
@@ -211,6 +220,14 @@ export function ReportSpotForm({
               Quitar
             </Button>
           </div>
+        ) : null}
+        {photoPreview ? (
+          <MaterialSuggestion
+            key={photoPreview}
+            getPhoto={() => photoInputRef.current?.files?.[0]}
+            materials={materials}
+            onSuggest={setMaterialId}
+          />
         ) : null}
       </div>
 

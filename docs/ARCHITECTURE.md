@@ -44,7 +44,8 @@ No hay backend aparte. La logica de negocio vive en Postgres:
 | `src/features/<dominio>` | Codigo de dominio (componentes, acciones, esquemas zod, consultas) junto, para que cada worktree del Sprint 2 toque carpetas distintas. |
 | Mapa solo en cliente | Leaflet usa `window`; se carga con `next/dynamic` y `ssr: false`. Capas: satelital Esri World Imagery y OpenStreetMap. |
 | Tipos generados de Supabase | `src/types/database.ts` se regenera con `supabase gen types`; hoy es un placeholder con enums y firmas RPC escritas a mano. |
-| PWA, IA, chat y pagos reales fuera del MVP | Alcance de 24 h. La pantalla de pago es una maqueta. |
+| PWA, chat y pagos reales fuera del MVP | Alcance de 24 h. La pantalla de pago es una maqueta. |
+| Sugerencia de material con IA en el navegador | Opcional y sin costo: CLIP (`Xenova/clip-vit-base-patch32`, imagen cuantizada q4f16, 53 MB, MIT) corre con `onnxruntime-web` en el telefono y compara la foto con descripciones de texto precalculadas (`public/models/clip-residuos/`, `scripts/clip-embeddings.mjs`). Solo sugiere: preselecciona el PET del catalogo y muestra HDPE, LDPE, PP, PS y PVC como texto; el usuario confirma. No se guarda nada. Detalle en `docs/investigacion-ia/README.md`. |
 
 ## Estructura
 
