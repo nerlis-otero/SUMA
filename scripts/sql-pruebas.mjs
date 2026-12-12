@@ -587,6 +587,39 @@ if (applied("0010")) {
     await as(orgUser, "update collections set declared_material_type_id = 1"), /permission denied/);
 }
 
+// ---------- Ranking sin sesion (0011) ----------
+// Supabase da select a anon sobre lo nuevo de public (default privileges); la
+// imitacion base no lo hace, asi que se prueba en una base aparte que si.
+section("Ranking sin sesion");
+{
+  const supa = new PGlite();
+  await supa.exec(SUPABASE_STUBS);
+  await supa.exec("alter default privileges in schema public grant select on tables to anon, authenticated");
+  for (const file of migrations) await applyMigration(supa, file);
+  const read = async (role) => {
+    try {
+      await supa.query(`set role ${role}`);
+      await supa.query("select * from leaderboard limit 1");
+      return true;
+    } catch {
+      return false;
+    } finally {
+      await supa.query("reset role");
+    }
+  };
+  if (applied("0011")) {
+    check("anon no lee leaderboard aunque Supabase le de select por defecto", !(await read("anon")));
+  } else {
+    skip("anon no lee leaderboard", "sin 0011");
+  }
+  check("authenticated lee leaderboard (/impacto)", await read("authenticated"));
+  check("anon sigue leyendo impact_stats (agregados)", await (async () => {
+    try { await supa.query("set role anon"); await supa.query("select * from impact_stats"); return true; }
+    catch { return false; } finally { await supa.query("reset role"); }
+  })());
+  await supa.close();
+}
+
 // ---------- Progreso (0004) ----------
 if (applied("0004")) {
   section("Progreso (0004)");

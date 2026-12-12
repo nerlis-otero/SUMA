@@ -470,7 +470,7 @@ El seed no es idempotente (sin `on conflict`): correrlo dos veces viola `unique 
 4. **Autoaprobación**: `can_manage_org()` es verdadero para el reciclador individual, que puede aprobar sus propias entregas y ganar puntos. Resuelto en 0004: el individual no gestiona.
 5. **Vistas con y sin `security_invoker`**: `leaderboard` e `impact_stats` ignoran el RLS (probablemente intencional; exponen puntos y nombres a todo autenticado), mientras `offer_progress` sí lo aplica y devuelve 0 a quien no ve las entregas.
 6. **Privacidad**: `profiles_read` expone `phone` y `company_name` de todos a cualquier autenticado.
-7. **Acceso de `anon` por verificar**: no hay grants explícitos a `anon`, pero los privilegios por defecto de Supabase podrían permitirle leer `leaderboard` e `impact_stats`, que ignoran el RLS. Comprobarlo en la instancia.
+7. **Acceso de `anon`**: no hay grants explícitos a `anon`, pero los privilegios por defecto de Supabase le daban `select` sobre `leaderboard` e `impact_stats`, que ignoran el RLS (comprobado en producción el 2026-12-11). Desde 0011 `anon` no lee `leaderboard`; `impact_stats` sigue pública (solo agregados).
 8. **Coherencia de material**: `submit_collection` no compara `p_material`/`p_condition` con la oferta.
 9. **`collections.route_id` nullable** aunque el único camino de alta siempre lo informa; `offers` no valida `expires_at` futuro al insertar.
 10. **Sin `delete`**: ninguna tabla permite borrar; `routes.offer_id` tiene `on delete cascade` pero `collections.route_id` no, así que un borrado de oferta con rutas con entregas fallaría.
