@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { SumaLogo, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
+import { SidebarLogo } from "@/components/motion/SidebarLogo";
 import { CompanyNav } from "@/components/layout/CompanyNav";
 import { ShellFrame } from "@/components/layout/ShellFrame";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -71,7 +72,7 @@ export function CompanyShell({
         <div className="space-y-6 py-6">
           <div className="flex justify-center px-4">
             <Link href={homeForRole(profile.role)} className="inline-flex flex-col items-center gap-1">
-              <SumaLogo layout="stacked" markClassName="h-28 w-auto" />
+              <SidebarLogo className="h-28" />
             </Link>
           </div>
           <CompanyNav items={navItems} variant="sidebar" />

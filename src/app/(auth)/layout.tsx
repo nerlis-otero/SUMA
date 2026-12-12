@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { SumaLogo, SUMA_LOGO_FEATURED_CLASS } from "@/components/brand/SumaLogo";
+import { SUMA_LOGO_FEATURED_CLASS } from "@/components/brand/SumaLogo";
+import { HorizontalLogoReveal } from "@/components/motion/WordmarkReveal";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-8">
         <div className="flex flex-col items-center">
           <Link href="/" aria-label="SUMA — Volver al inicio">
-            <SumaLogo markClassName={SUMA_LOGO_FEATURED_CLASS} />
+            <HorizontalLogoReveal className={SUMA_LOGO_FEATURED_CLASS} />
           </Link>
         </div>
         {children}

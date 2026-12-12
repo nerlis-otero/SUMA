@@ -282,7 +282,18 @@
 }
 .suma-map-stage .leaflet-control-scale-line { background: transparent; backdrop-filter: none; }
 .suma-map-stage .leaflet-control-attribution { font-size: 10px; }
+/* Intro del logo en la portada: el oleaje se desplaza en bucle (tira de 200%
+   con dos crestas iguales, sin costura). */
+@keyframes suma-swell {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.suma-swell { animation: suma-swell 7s linear infinite; }
+.suma-swell-slow { animation: suma-swell 11s linear infinite reverse; }
+
 @media (prefers-reduced-motion: reduce) {
+  /* Sin intro: se oculta incluso antes de hidratar. */
+  [data-suma-intro] { display: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
