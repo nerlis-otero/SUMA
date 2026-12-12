@@ -122,17 +122,18 @@ export default async function Page() {
         </EmptyState>
       ) : (
         <div className="suma-stagger grid gap-5 md:grid-cols-2">
-          {offers.map((offer, idx) => {
+          {offers.map((offer) => {
             const pct =
               offer.quantity_kg > 0
                 ? Math.min(100, (offer.approved_kg / offer.quantity_kg) * 100)
                 : 0;
-            const useGreenBar = offer.status === "completada" || idx % 4 === 3;
+            // El color dice el estado: verde solo cuando la oferta se completo.
+            const completed = offer.status === "completada";
 
             return (
               <article
                 key={offer.id}
-                className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5] transition-transform hover:-translate-y-0.5"
+                className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
               >
                 <div className="space-y-4 p-5 pb-3">
                   <div className="flex items-start gap-3">
@@ -140,7 +141,7 @@ export default async function Page() {
                     <div className="min-w-0 flex-1 space-y-2.5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <h2 className="text-base font-bold leading-snug text-[#1B3B5F]">
-                          {offer.material.category} - {offer.material.presentation}
+                          {offer.material.category} · {offer.material.presentation}
                         </h2>
                         <StatusPill status={offer.status} />
                       </div>
@@ -206,12 +207,13 @@ export default async function Page() {
                       aria-valuenow={Math.min(offer.approved_kg, offer.quantity_kg)}
                       aria-valuemin={0}
                       aria-valuemax={offer.quantity_kg}
+                      aria-valuetext={`${formatKg(offer.approved_kg)} aprobados de ${formatKg(offer.quantity_kg)}`}
                       className="h-2.5 min-w-24 flex-1 overflow-hidden rounded-full bg-[#E6EFF8]"
                     >
                       <div
                         className={cn(
                           "suma-grow-x h-full rounded-full transition-all",
-                          useGreenBar
+                          completed
                             ? "bg-gradient-to-r from-success to-success-dark"
                             : "bg-gradient-to-r from-primary to-brand",
                         )}
@@ -222,21 +224,22 @@ export default async function Page() {
                       {formatKg(offer.approved_kg)} / {formatKg(offer.quantity_kg)}
                     </span>
                     {offer.status === "pendiente" ? (
-                      <CancelOfferForm offerId={offer.id} />
-                    ) : (
+                      <CancelOfferForm
+                        offerId={offer.id}
+                        summary={`${formatKg(offer.quantity_kg)} de ${offer.material.category} · ${offer.material.presentation}`}
+                      />
+                    ) : offer.shipment ? (
                       <Link
                         href="/empresa/lotes"
-                        title="Ver lotes"
-                        aria-label="Ver lotes de la empresa"
-                        className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF6FD] text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#EEF6FD] px-4 text-sm font-semibold text-primary ring-1 ring-[#D5E6F5] transition-colors hover:bg-primary hover:text-white"
                       >
-                        →
+                        Ver lote
                       </Link>
-                    )}
+                    ) : null}
                   </div>
                 </div>
                 <CardWaveBottom
-                  variant={offer.status === "completada" || idx % 2 === 1 ? "green" : "ocean"}
+                  variant={completed ? "green" : "ocean"}
                 />
               </article>
             );

@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { ConfirmSubmit } from "@/components/feedback/ConfirmSubmit";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import type { OfferWithProgress } from "@/features/offers/queries";
 import { shipBatchAction } from "@/features/shipments/actions";
 import { initialActionResult } from "@/lib/action-result";
@@ -14,14 +14,25 @@ import { formatKg } from "@/lib/format";
 
 export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
   const [state, formAction, pending] = useActionState(shipBatchAction, initialActionResult);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+
+  // El mensaje trae el codigo del lote: se lleva a la vista al terminar.
+  useEffect(() => {
+    if (!state.error && !state.message) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    statusRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  }, [state]);
 
   return (
       <div className="space-y-4">
-        {(state.error || state.message) && (
-          <Alert variant={state.error ? "destructive" : "default"} className="rounded-2xl bg-white">
-            <AlertDescription>{state.error ?? state.message}</AlertDescription>
-          </Alert>
-        )}
+        <div ref={statusRef} aria-live="polite" className="scroll-mt-24">
+          {(state.error || state.message) && (
+            <Alert variant={state.error ? "destructive" : "default"} className="rounded-2xl bg-white">
+              <AlertDescription>{state.error ?? state.message}</AlertDescription>
+            </Alert>
+          )}
+        </div>
         {offers.length === 0 && (
           <EmptyState
             title="Aún no hay ofertas listas para enviar"
@@ -73,11 +84,20 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
                     </p>
                   ) : (
                     <div className="pt-1">
-                      <form action={formAction}>
+                      <form action={formAction} onSubmit={() => setActiveId(offer.id)}>
                         <input type="hidden" name="offer_id" value={offer.id} />
-                        <Button type="submit" variant="brand" disabled={pending} className="rounded-full">
-                          Enviar lote →
-                        </Button>
+                        <ConfirmSubmit
+                          variant="brand"
+                          className="rounded-full"
+                          disabled={pending}
+                          pending={pending && activeId === offer.id}
+                          pendingLabel="Enviando lote…"
+                          title={`¿Enviar el lote de ${formatKg(offer.approved_kg)}?`}
+                          description={`Se genera el código QR para ${offer.company.company_name ?? offer.company.full_name}. Después del envío ya no se pueden asignar rutas ni aprobar entregas en esta oferta.`}
+                          confirmLabel="Enviar lote"
+                        >
+                          Enviar lote
+                        </ConfirmSubmit>
                       </form>
                     </div>
                   )}

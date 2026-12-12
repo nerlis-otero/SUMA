@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createOfferAction } from "@/features/offers/actions";
 import type { MaterialType } from "@/features/offers/queries";
-import { initialActionResult } from "@/lib/action-result";
+import { initialActionResult, type ActionResult } from "@/lib/action-result";
 import { formatCOP, MATERIAL_CONDITION_LABELS, todayInBogota } from "@/lib/format";
 
 import { selectClass } from "@/components/ui/select-class";
@@ -18,27 +18,28 @@ import { Spinner } from "@/components/feedback/Spinner";
 import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 export function CreateOfferForm({ materials }: { materials: MaterialType[] }) {
-  const [state, formAction, pending] = useActionState(
-    createOfferAction,
-    initialActionResult,
-  );
+  const formRef = useRef<HTMLFormElement>(null);
   const [materialId, setMaterialId] = useState("");
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
-  const formRef = useRef<HTMLFormElement>(null);
+  // Tras publicar se limpia el formulario para no duplicar la oferta;
+  // si hubo un error, los valores se conservan.
+  const [state, formAction, pending] = useActionState(
+    async (prev: ActionResult, data: FormData) => {
+      const result = await createOfferAction(prev, data);
+      if (result.ok) {
+        formRef.current?.reset();
+        setMaterialId("");
+        setQuantity("");
+        setPrice("");
+      }
+      return result;
+    },
+    initialActionResult,
+  );
   const { onSubmit } = useSubmitKeepingValues(formAction);
   const selected = materials.find((m) => String(m.id) === materialId);
   const total = Number(quantity) * Number(price);
-
-  // Tras publicar se limpia el formulario para no duplicar la oferta;
-  // si hubo un error, los valores se conservan.
-  useEffect(() => {
-    if (!state.ok) return;
-    formRef.current?.reset();
-    setMaterialId("");
-    setQuantity("");
-    setPrice("");
-  }, [state]);
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} className="space-y-4">

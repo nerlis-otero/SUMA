@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { ConfirmSubmit } from "@/components/feedback/ConfirmSubmit";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { acceptOfferAction } from "@/features/offers/actions";
 import type { Offer } from "@/features/offers/queries";
 import { initialActionResult } from "@/lib/action-result";
@@ -84,14 +84,24 @@ function OfferRowIcon({ kind }: { kind: "condition" | "weight" | "price" | "tota
 
 export function AvailableOffers({ offers }: { offers: Offer[] }) {
   const [state, formAction, pending] = useActionState(acceptOfferAction, initialActionResult);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!state.error && !state.message) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    statusRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  }, [state]);
 
   return (
     <div className="space-y-4">
-      {(state.error || state.message) && (
-        <Alert variant={state.error ? "destructive" : "default"} className="rounded-2xl bg-white">
-          <AlertDescription>{state.error ?? state.message}</AlertDescription>
-        </Alert>
-      )}
+      <div ref={statusRef} aria-live="polite" className="scroll-mt-24">
+        {(state.error || state.message) && (
+          <Alert variant={state.error ? "destructive" : "default"} className="rounded-2xl bg-white">
+            <AlertDescription>{state.error ?? state.message}</AlertDescription>
+          </Alert>
+        )}
+      </div>
       {offers.length === 0 && (
         <EmptyState
           title="Aún no hay ofertas disponibles"
@@ -102,7 +112,7 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
         {offers.map((offer) => (
           <article
             key={offer.id}
-            className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5] transition-transform hover:-translate-y-0.5"
+            className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
           >
             <div className="space-y-4 p-5 pb-3">
               <div className="flex items-start gap-3">
@@ -110,7 +120,7 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
                 <div className="min-w-0 flex-1 space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="text-base font-bold leading-snug text-[#1B3B5F]">
-                      {offer.material.category} - {offer.material.presentation}
+                      {offer.material.category} · {offer.material.presentation}
                     </h3>
                     <span className="inline-flex shrink-0 items-center rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
                       Disponible
@@ -183,11 +193,20 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-1">
-                <form action={formAction}>
+                <form action={formAction} onSubmit={() => setActiveId(offer.id)}>
                   <input type="hidden" name="offer_id" value={offer.id} />
-                  <Button type="submit" variant="brand" disabled={pending} className="rounded-full">
-                    Aceptar <span aria-hidden="true">→</span>
-                  </Button>
+                  <ConfirmSubmit
+                    variant="brand"
+                    className="rounded-full"
+                    disabled={pending}
+                    pending={pending && activeId === offer.id}
+                    pendingLabel="Aceptando…"
+                    title="¿Aceptar esta oferta?"
+                    description={`${formatKg(offer.quantity_kg)} de ${offer.material.category} · ${offer.material.presentation} para ${offer.company.company_name ?? offer.company.full_name}. Tu organización se compromete a reunir el material; la oferta no se puede liberar después.`}
+                    confirmLabel="Aceptar oferta"
+                  >
+                    Aceptar oferta
+                  </ConfirmSubmit>
                 </form>
                 <svg viewBox="0 0 36 28" fill="none" className="h-6 w-8 text-[#9CD259]" aria-hidden="true">
                   <path d="M6 24C6 15 12 9 21 9C21 18 15 24 6 24Z" fill="currentColor" fillOpacity="0.55" />

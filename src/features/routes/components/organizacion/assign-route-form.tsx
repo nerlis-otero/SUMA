@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { assignRouteAction } from "@/features/routes/actions";
 import type { Collector } from "@/features/routes/queries";
 import type { MapSpot } from "@/features/spots/queries";
+import { Spinner } from "@/components/feedback/Spinner";
 import { initialActionResult } from "@/lib/action-result";
+import { useSubmitKeepingValues } from "@/lib/use-submit-keeping-values";
 
 const selectClassName = selectClass;
 
@@ -26,9 +28,16 @@ export function AssignRouteForm({
 }) {
   const [state, formAction, pending] = useActionState(assignRouteAction, initialActionResult);
   const canAssign = offers.length > 0 && collectors.length > 0;
+  const formRef = useRef<HTMLFormElement>(null);
+  const { onSubmit } = useSubmitKeepingValues(formAction);
+
+  // Tras asignar se limpia para la siguiente ruta; con error se conserva lo elegido.
+  useEffect(() => {
+    if (state.ok) formRef.current?.reset();
+  }, [state]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="space-y-4">
       {(state.error || state.message) && (
         <Alert variant={state.error ? "destructive" : "default"}>
           <AlertDescription>{state.error ?? state.message}</AlertDescription>
@@ -97,7 +106,13 @@ export function AssignRouteForm({
         disabled={pending || !canAssign}
         className="w-full rounded-full sm:w-auto"
       >
-        Asignar ruta →
+        {pending ? (
+          <>
+            <Spinner /> Asignando…
+          </>
+        ) : (
+          "Asignar ruta"
+        )}
       </Button>
     </form>
   );

@@ -86,7 +86,7 @@ export default async function Page() {
 
                 {s.status === "enviado" ? (
                   <div className="rounded-2xl bg-[#F5FAFF] p-3.5 ring-1 ring-[#D5E6F5]">
-                    <ConfirmReceiptForm shipmentId={s.id} />
+                    <ConfirmReceiptForm shipmentId={s.id} code={s.code} totalKg={s.total_kg} />
                   </div>
                 ) : null}
 
