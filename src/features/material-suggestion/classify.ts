@@ -1,9 +1,11 @@
 // Solo se importa desde el cliente: carga onnxruntime-web y el modelo bajo demanda.
 //
-// Clasificacion "zero-shot" con CLIP: el modelo de imagen convierte la foto en
-// un vector y se compara con vectores de descripciones de texto ("a photo of a
-// green plastic soda bottle", ...) calculados de antemano con
+// Clasificacion "zero-shot" con SigLIP 2: el modelo de imagen convierte la foto
+// en un vector y se compara con vectores de descripciones de texto ("a photo of
+// a green plastic soda bottle", ...) calculados de antemano con
 // scripts/clip-embeddings.mjs y guardados en public/models/clip-residuos/.
+// Se eligio frente a CLIP B/32 con un benchmark de 490 fotos
+// (docs/investigacion-ia/README.md).
 
 export type WasteLabel =
   | "pet_clear"
@@ -24,15 +26,16 @@ export type WasteLabel =
 
 export type WasteScore = { label: WasteLabel; probability: number };
 
-const MODEL_REVISION = "6b7c523703ae26e39be4b03774966f8571c7f523";
-export const MODEL_URL = `https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/${MODEL_REVISION}/onnx/vision_model_q4f16.onnx`;
+const MODEL_REVISION = "dedd1e35000301332db9d8d769b3c0f9d5af72ad";
+export const MODEL_URL = `https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/${MODEL_REVISION}/onnx/vision_model_q4f16.onnx`;
 const EMBEDDINGS_URL = "/models/clip-residuos/text-embeddings.json";
 const ORT_VERSION = "1.31.1";
 const WASM_URL = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/ort-wasm-simd-threaded.wasm`;
-const CACHE_NAME = "reciclo-modelos-ia-v1";
+const CACHE_NAME = "reciclo-modelos-ia-v2";
+const OLD_CACHES = ["reciclo-modelos-ia-v1"];
 const SIZE = 224;
-const MEAN = [0.48145466, 0.4578275, 0.40821073];
-const STD = [0.26862954, 0.26130258, 0.27577711];
+const MEAN = [0.5, 0.5, 0.5];
+const STD = [0.5, 0.5, 0.5];
 const LOGIT_SCALE = 100;
 
 type Ort = typeof import("onnxruntime-web/wasm");
@@ -45,6 +48,8 @@ let loading: Promise<{ ort: Ort; session: Session; text: Embeddings }> | null = 
 async function fetchModel(): Promise<Uint8Array> {
   let cache: Cache | undefined;
   try {
+    // El modelo anterior (CLIP, 53 MB) ya no se usa: se libera el espacio.
+    await Promise.all(OLD_CACHES.map((name) => caches.delete(name)));
     cache = await caches.open(CACHE_NAME);
     const hit = await cache.match(MODEL_URL);
     if (hit) return new Uint8Array(await hit.arrayBuffer());
@@ -90,28 +95,17 @@ export function preloadWasteModel(): void {
   void loadModel().catch(() => undefined);
 }
 
-/** Recorta la foto al cuadrado central, la lleva a 224x224 y la normaliza (NCHW). */
+/** Lleva la foto completa a 224x224 (como el procesador de SigLIP) y la normaliza (NCHW). */
 async function toPixelValues(file: File): Promise<Float32Array> {
   const bitmap = await createImageBitmap(file);
   try {
-    const side = Math.min(bitmap.width, bitmap.height);
     const canvas = document.createElement("canvas");
     canvas.width = SIZE;
     canvas.height = SIZE;
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) throw new Error("Canvas no disponible");
     context.imageSmoothingQuality = "high";
-    context.drawImage(
-      bitmap,
-      (bitmap.width - side) / 2,
-      (bitmap.height - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      SIZE,
-      SIZE,
-    );
+    context.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, SIZE, SIZE);
     const rgba = context.getImageData(0, 0, SIZE, SIZE).data;
     const plane = SIZE * SIZE;
     const pixels = new Float32Array(3 * plane);
@@ -133,7 +127,11 @@ export async function classifyWaste(file: File): Promise<WasteScore[]> {
   const outputs = await session.run({
     [session.inputNames[0]]: new ort.Tensor("float32", pixels, [1, 3, SIZE, SIZE]),
   });
-  const image = outputs[session.outputNames[0]].data as Float32Array;
+  // SigLIP entrega el vector de la imagen en "pooler_output".
+  const outputName = session.outputNames.includes("pooler_output")
+    ? "pooler_output"
+    : session.outputNames[session.outputNames.length - 1];
+  const image = outputs[outputName].data as Float32Array;
 
   let norm = 0;
   for (const value of image) norm += value * value;

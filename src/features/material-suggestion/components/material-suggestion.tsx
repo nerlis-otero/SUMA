@@ -57,7 +57,7 @@ function ThinkingDots() {
 }
 
 /**
- * SUMI, la IA de SUMA: sugiere el material desde la foto con un modelo CLIP
+ * SUMI, la IA de SUMA: sugiere el material desde la foto con un modelo SigLIP 2
  * que corre en el teléfono (sin subir la foto a ningún servidor). Si falla,
  * el formulario sigue igual y el material se elige a mano.
  */
@@ -165,7 +165,7 @@ export function MaterialSuggestion({
             ) : null}
             {status.kind === "loading" ? (
               <p className="mt-1 text-xs text-muted-foreground">
-                La primera vez se descarga el modelo (~53 MB) y puede tardar un poco; después
+                La primera vez se descarga el modelo (~55 MB) y puede tardar un poco; después
                 responde en segundos y queda guardado en tu teléfono.
               </p>
             ) : null}

@@ -29,7 +29,7 @@ Los **avistadores** (vecinos, hoteles, comercios) reportan focos de residuos con
 ## Funcionalidades
 
 - **Mapa satelital de focos** (Esri World Imagery y OpenStreetMap) con focos reportados, asignados y recogidos.
-- **SUMI, sugerencia de material con IA en el teléfono.** Un modelo CLIP corre en el navegador con `onnxruntime-web`, sin servidor ni APIs de pago. Sugiere el tipo de plástico desde la foto y el usuario siempre confirma. La foto no sale del teléfono para el análisis.
+- **SUMI, sugerencia de material con IA en el teléfono.** Un modelo SigLIP 2 corre en el navegador con `onnxruntime-web`, sin servidor ni APIs de pago. Sugiere el tipo de plástico desde la foto y el usuario siempre confirma. La foto no sale del teléfono para el análisis.
 - **Trazabilidad pública por QR**, con constancia imprimible y botón para compartir por WhatsApp.
 - **Progreso del reciclador:** niveles, logros y valor generado en pesos.
 - **Tablero de impacto público:** kg recuperados, ofertas completadas y focos limpiados; con sesión muestra también el ranking de recicladores.
@@ -79,7 +79,7 @@ MVP funcional y desplegado. Los cuatro roles recorren el flujo completo, desde l
 
 Límites conocidos:
 
-- **SUMI sugiere, no certifica.** Una foto no identifica la resina con certeza. Se probó con 7 fotos y todavía no se ha medido en un celular real. Con 40 % de confianza o menos responde "No estoy seguro". La primera vez descarga unos 53 MB. Detalle en [`docs/investigacion-ia/README.md`](docs/investigacion-ia/README.md).
+- **SUMI sugiere, no certifica.** Una foto no identifica la resina con certeza. En un benchmark con 490 fotos acierta el material en 67-81 % de los casos según el tipo de foto (el modelo anterior, CLIP, 45-71 %); todavía no se ha medido en un celular real. Con 50 % de confianza o menos responde "No estoy seguro". La primera vez descarga unos 55 MB. Detalle en [`docs/investigacion-ia/README.md`](docs/investigacion-ia/README.md).
 - **Los pagos son una maqueta.** El valor en pesos que ve el reciclador es lo que generó, no un pago hecho.
 - La constancia del lote documenta la trazabilidad; no es una certificación ambiental.
 - Fuera del MVP: pagos reales, PWA, notificaciones y actualización en tiempo real.
@@ -107,4 +107,4 @@ Créditos de terceros:
 
 - Imágenes satelitales © Esri y colaboradores (Esri World Imagery).
 - Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), disponibles bajo ODbL.
-- Modelo CLIP `Xenova/clip-vit-base-patch32`, licencia MIT, derivado de [OpenAI CLIP](https://github.com/openai/CLIP).
+- Modelo SigLIP 2 `onnx-community/siglip2-base-patch16-224-ONNX`, licencia Apache 2.0, derivado de [Google SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224).
