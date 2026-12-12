@@ -49,7 +49,7 @@ export default async function Page() {
           </p>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="suma-stagger grid gap-4 md:grid-cols-2">
           {spots.map((spot) => (
             <li key={spot.id}>
               <article className="flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">

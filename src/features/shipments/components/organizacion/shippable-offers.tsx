@@ -28,7 +28,7 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
             description="Cuando los kg aprobados completen una oferta, podrás enviar el lote con código QR desde aquí."
           />
         )}
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="suma-stagger grid gap-5 md:grid-cols-2">
           {offers.map((offer) => {
             // ship_batch (0005) exige revisar las entregas pendientes antes de enviar.
             const blocked = offer.pending_kg > 0;

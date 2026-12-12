@@ -36,7 +36,7 @@ export default async function Page() {
             <p className="text-sm text-[#4C6B8A]">Aún no hay lotes enviados.</p>
           </div>
         )}
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="suma-stagger grid gap-5 md:grid-cols-2">
           {shipments.map((shipment) => (
             <article
               key={shipment.id}

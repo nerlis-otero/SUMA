@@ -142,7 +142,7 @@ export default async function Page({
             </Link>
           </EmptyState>
         ) : (
-          <ul className="grid gap-5 md:grid-cols-2">
+          <ul className="suma-stagger grid gap-5 md:grid-cols-2">
             {sortedRoutes.map(({ id, offer, spot, notes, status }) => (
               <li key={id} className="flex">
                 <article className="flex w-full flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">

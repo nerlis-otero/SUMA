@@ -236,12 +236,12 @@ export default async function Page() {
         </section>
 
         {/* Cifras clave */}
-        <section aria-label="Cifras principales" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <section aria-label="Cifras principales" className="suma-stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           {tiles.map((tile, idx) => (
             <article
               key={tile.label}
               style={{ animationDelay: `${idx * 70}ms` }}
-              className="suma-rise min-w-0 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]"
+              className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]"
             >
               <span className={cn("grid size-11 place-items-center rounded-full", tile.tone)}>
                 <StatGlyph kind={tile.icon} />

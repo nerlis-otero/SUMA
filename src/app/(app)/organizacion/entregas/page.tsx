@@ -46,7 +46,7 @@ export default async function Page() {
             description="Las entregas que apruebes o rechaces quedarán en este historial con su peso confirmado."
           />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="suma-stagger grid gap-5 md:grid-cols-2">
             {history.map((collection) => (
               <CollectionCard key={collection.id} collection={collection} materials={materials} />
             ))}

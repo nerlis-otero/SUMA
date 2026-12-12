@@ -40,7 +40,7 @@ export function PendingCollections({
           description="Cuando un reciclador registre una entrega, podrás confirmarla aquí con su foto."
         />
       )}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="suma-stagger grid gap-5 md:grid-cols-2">
         {collections.map((collection) => (
           <CollectionCard key={collection.id} collection={collection} materials={materials}>
             <form action={formAction} className="space-y-3">
