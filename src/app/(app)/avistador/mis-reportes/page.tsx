@@ -51,20 +51,20 @@ export default async function Page() {
       ) : (
         <ul className="suma-stagger grid gap-4 md:grid-cols-2">
           {spots.map((spot) => (
-            <li key={spot.id}>
+            <li key={spot.id} className="min-w-0">
               <article className="flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
-                <div className="flex items-center gap-3.5 p-5 pb-3">
+                <div className="flex items-center gap-3 p-4 pb-3 sm:gap-3.5 sm:p-5">
                   {spot.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={spot.photo_url}
                       alt={spot.title}
-                      className="size-16 shrink-0 rounded-2xl object-cover ring-1 ring-[#D5E6F5]"
+                      className="size-14 shrink-0 rounded-2xl object-cover ring-1 ring-[#D5E6F5] sm:size-16"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[#EEF7FD] text-[#257BC0] ring-1 ring-[#D5E6F5]"
+                      className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#EEF7FD] sm:size-16 text-[#257BC0] ring-1 ring-[#D5E6F5]"
                     >
                       <svg viewBox="0 0 24 24" fill="none" className="size-7">
                         <path
@@ -77,16 +77,25 @@ export default async function Page() {
                     </span>
                   )}
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="truncate text-base font-bold text-[#1B3B5F]">
+                    <p className="line-clamp-2 text-base leading-snug font-bold break-words text-[#1B3B5F] sm:line-clamp-1">
                       {spot.title}
                     </p>
-                    <p className="text-xs text-[#4C6B8A]">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4C6B8A]">
                       {formatDate(spot.created_at)}
+                      {/* En movil la etiqueta va bajo el titulo para no robarle ancho. */}
+                      <span
+                        className={cn(
+                          "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold sm:hidden",
+                          SPOT_BADGE[spot.status],
+                        )}
+                      >
+                        {SPOT_STATUS_LABELS[spot.status]}
+                      </span>
                     </p>
                   </div>
                   <span
                     className={cn(
-                      "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold",
+                      "hidden shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold sm:inline-flex",
                       SPOT_BADGE[spot.status],
                     )}
                   >
