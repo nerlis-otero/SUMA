@@ -1,45 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "onboarding_completed";
 
-function getInitialState(): boolean {
-  if (typeof window === "undefined") return true;
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
 
+function readCompleted(): boolean {
   try {
-    const completed = localStorage.getItem(STORAGE_KEY);
-    return completed !== "true";
+    return localStorage.getItem(STORAGE_KEY) === "true";
   } catch {
-    return true;
+    return false;
   }
 }
 
 export function useOnboardingState() {
-  const [isOpen, setIsOpen] = useState(getInitialState);
+  // En el servidor se asume vista para que la guia solo se abra tras hidratar.
+  const completed = useSyncExternalStore(subscribe, readCompleted, () => true);
+  const [dismissed, setDismissed] = useState(false);
 
   const markCompleted = () => {
     try {
       localStorage.setItem(STORAGE_KEY, "true");
     } catch {
-      // Handle localStorage unavailable gracefully
+      // Sin almacenamiento la guia se cierra solo durante esta visita.
     }
-    setIsOpen(false);
+    setDismissed(true);
   };
 
-  const resetOnboarding = () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Handle localStorage unavailable gracefully
-    }
-    setIsOpen(true);
-  };
-
-  return {
-    isOpen,
-    setIsOpen,
-    markCompleted,
-    resetOnboarding,
-  };
+  return { isOpen: !completed && !dismissed, markCompleted };
 }

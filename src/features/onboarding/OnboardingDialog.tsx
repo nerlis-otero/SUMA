@@ -19,7 +19,7 @@ interface OnboardingDialogProps {
 }
 
 export function OnboardingDialog({ role }: OnboardingDialogProps) {
-  const { isOpen, setIsOpen, markCompleted } = useOnboardingState();
+  const { isOpen, markCompleted } = useOnboardingState();
   const [currentStep, setCurrentStep] = useState(0);
   const content = ONBOARDING_CONTENT[role];
 
@@ -54,7 +54,7 @@ export function OnboardingDialog({ role }: OnboardingDialogProps) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleSkip(); }}>
       <DialogContent
         className="max-w-md rounded-xl border-2 border-[#E6F0FA] bg-white/98 shadow-lg backdrop-blur"
         onKeyDown={handleEscape}
