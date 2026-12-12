@@ -1,10 +1,12 @@
 // Layout raiz: estructura HTML comun a todas las rutas.
 
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const brandFont = Plus_Jakarta_Sans({
+// Sans serif neutra para toda la interfaz. El wordmark SUMA no usa esta
+// fuente: es un SVG vectorial del kit de marca (trazos, no texto).
+const brandFont = Inter({
   subsets: ["latin"],
   variable: "--font-brand",
   weight: ["400", "500", "600", "700", "800"],

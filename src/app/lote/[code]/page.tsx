@@ -97,7 +97,7 @@ export default async function Page({
       <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
           <Link href="/">
-            <SumaLogo markClassName="h-11 w-auto" showSubtitle />
+            <SumaLogo markClassName="h-12 w-auto" showSubtitle />
           </Link>
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
             <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true">

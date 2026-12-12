@@ -173,7 +173,6 @@ export function ReportSpotForm({
             />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-foreground">Foto del foco</p>
-              <p className="text-xs text-muted-foreground">Revísala antes de enviar el reporte.</p>
             </div>
             <Button
               type="button"

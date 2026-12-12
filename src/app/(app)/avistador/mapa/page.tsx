@@ -16,7 +16,6 @@ export default async function Page() {
     <main className="space-y-6">
       <CompanyPageHeader
         title="Mapa de focos de residuos"
-        subtitle="Los focos marcados en verde ya fueron recogidos."
         action={
           <Link
             href="/avistador/reportar"

@@ -306,7 +306,7 @@ export default async function Page() {
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   const impactRows = [
-    { label: "Kg entregados (incluye pendientes)", value: formatKg(progress.kg_delivered) },
+    { label: "Kg entregados", value: formatKg(progress.kg_delivered) },
     {
       label: "Rutas completadas / asignadas",
       value: `${progress.routes_completed} / ${progress.routes_assigned}`,
@@ -318,7 +318,7 @@ export default async function Page() {
     },
     { label: "Ofertas a las que aportaste", value: String(progress.offers_contributed) },
     {
-      label: "Kg tuyos que ya recibió una empresa",
+      label: "Kg que ya recibió una empresa",
       value: formatKg(progress.kg_in_received_batches),
       hint: `${formatCOP(progress.value_in_received_batches_cop)} en material`,
     },

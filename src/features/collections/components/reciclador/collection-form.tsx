@@ -237,7 +237,6 @@ export function CollectionForm({
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-foreground">Foto de tu entrega</p>
-                  <p className="text-xs text-muted-foreground">Revísala antes de enviar.</p>
                 </div>
                 <Button
                   type="button"

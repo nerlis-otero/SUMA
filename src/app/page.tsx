@@ -123,7 +123,7 @@ export default async function Page() {
       <header className="sticky top-0 z-30 px-4 pt-4">
         <div className="suma-fade mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
           <Link href="/" className="shrink-0">
-            <SumaLogo markClassName="h-8 w-auto min-[400px]:h-9 sm:h-12" />
+            <SumaLogo markClassName="h-9 w-auto min-[400px]:h-10 sm:h-12" />
           </Link>
 
           <LandingNav links={NAV_LINKS} />
@@ -325,15 +325,6 @@ export default async function Page() {
                   />
                 </svg>
               </div>
-              <p className="text-base leading-relaxed text-[#385778]">
-                Es muy fácil. Conoce el ciclo de SUMA y sé parte de la solución.
-              </p>
-              <a
-                href="#sobre-suma"
-                className="inline-flex items-center gap-2 rounded-full border border-[#B8D4EC] bg-white px-5 py-2 text-sm font-semibold text-[#1B3B5F] shadow-xs transition-colors hover:bg-[#E5F2FB]"
-              >
-                Conoce más <span aria-hidden="true">&gt;</span>
-              </a>
             </div>
             </Reveal>
 

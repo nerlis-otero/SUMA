@@ -9,13 +9,6 @@ import type { Profile } from "@/features/auth/queries";
 import { homeForRole, navForProfile, ROLE_LABELS, type UserRole } from "@/features/auth/roles";
 import { cn } from "@/lib/utils";
 
-const TAGLINES: Record<UserRole, string> = {
-  empresa: "Reciclar hoy, un mar más limpio mañana",
-  organizacion: "Juntos por una Cartagena más limpia",
-  reciclador: "Cada kilo recuperado transforma nuestro mar",
-  avistador: "Tu reporte protege nuestras playas y canales",
-};
-
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
   empresa: "bg-[#EAF6DC] text-[#2A5B10]",
   organizacion: "bg-[#EAF6DC] text-[#2A5B10]",
@@ -33,7 +26,6 @@ export function CompanyShell({
   const navItems = navForProfile(profile);
   const displayName =
     profile.company_name?.trim() || profile.full_name || ROLE_LABELS[profile.role];
-  const tagline = TAGLINES[profile.role];
   const roleBadgeClass = ROLE_BADGE_STYLES[profile.role];
 
   return (
@@ -97,7 +89,7 @@ export function CompanyShell({
         <header className="sticky top-0 z-30 border-b border-[#D5E6F5] bg-white/95 px-4 backdrop-blur md:hidden">
           <div className="flex items-center justify-between gap-3 py-3">
             <Link href={homeForRole(profile.role)} className="shrink-0">
-              <SumaLogo markClassName="h-10 w-auto" />
+              <SumaLogo markClassName="h-11 w-auto" />
             </Link>
             <div className="flex min-w-0 items-center gap-2">
               <span className={cn("max-w-36 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold sm:max-w-none", roleBadgeClass)}>
@@ -118,12 +110,6 @@ export function CompanyShell({
         {/* Cabecera superior en escritorio */}
         <header className="hidden items-center justify-between gap-4 px-8 pt-5 pb-2 md:flex">
           <div className="w-24" aria-hidden="true" />
-          <p className="inline-flex items-center gap-2 text-sm font-medium italic text-[#385778]">
-            <span>{tagline}</span>
-            <svg viewBox="0 0 24 24" fill="none" className="size-4 text-[#3B9AD9]" aria-hidden="true">
-              <path d="M5 14C8 10 11 7 15 4M9 18C13 15 17 13 21 12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-            </svg>
-          </p>
           <div className="flex items-center gap-2.5 rounded-full bg-white/95 py-1.5 pr-2 pl-4 shadow-[0_6px_22px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]">
             <div className="text-right leading-tight">
               <div className="max-w-44 truncate text-sm font-semibold text-[#1B3B5F]">

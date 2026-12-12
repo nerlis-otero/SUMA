@@ -178,7 +178,7 @@ export default async function Page() {
       <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <Link href="/">
-            <SumaLogo markClassName="h-11 w-auto" showSubtitle />
+            <SumaLogo markClassName="h-12 w-auto" showSubtitle />
           </Link>
           <Link href={panelHref} className={buttonVariants({ variant: "outline", className: "rounded-full px-4" })}>
             {profile ? "Mi panel" : "Volver"}

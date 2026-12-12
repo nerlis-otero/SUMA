@@ -59,7 +59,7 @@ export default async function Page({
 
         <article className="suma-rise rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.09)] ring-1 ring-border print:rounded-none print:p-2 print:shadow-none print:ring-0 sm:p-8">
           <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-lime pb-5">
-            <SumaLogo markClassName="h-14 w-auto" />
+            <SumaLogo markClassName="h-16 w-auto" />
             <div className="text-right">
               <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
                 Certificado de lote
@@ -70,10 +70,8 @@ export default async function Page({
           </header>
 
           <p className="mt-5 text-sm leading-relaxed text-foreground/85">
-            SUMA certifica que el siguiente lote de plástico recuperado en playas, canales y
-            zonas turísticas de Cartagena fue consolidado por la organización recicladora y
-            entregado a la empresa transformadora, con la trazabilidad que se detalla a
-            continuación.
+            SUMA certifica que este lote de plástico recuperado en Cartagena fue consolidado
+            por la organización recicladora y entregado a la empresa transformadora.
           </p>
 
           <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
