@@ -26,7 +26,8 @@ export default async function Page() {
     { label: "Ofertas completadas", value: String(stats.offers_completed ?? 0) },
     { label: "Focos limpiados", value: String(stats.spots_cleaned ?? 0) },
     { label: "Recicladores", value: String(stats.collectors ?? 0) },
-    { label: "COP pagados", value: formatCOP(stats.cop_paid ?? 0) },
+    // cop_paid suma el valor pedido de las ofertas completadas; el MVP no registra pagos.
+    { label: "Valor de ofertas completadas", value: formatCOP(stats.cop_paid ?? 0) },
   ];
   const top = leaderboard.slice(0, 10);
 
