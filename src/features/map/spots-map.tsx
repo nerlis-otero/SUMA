@@ -34,10 +34,16 @@ const ICONS = Object.fromEntries(
   ]),
 ) as Record<Enums<"spot_status">, L.DivIcon>;
 
-export function SpotsMap({ spots }: { spots: MapSpot[] }) {
+export function SpotsMap({
+  spots,
+  fullHeight = false,
+}: {
+  spots: MapSpot[];
+  fullHeight?: boolean;
+}) {
   return (
-    <div className="space-y-3">
-      <BaseMap>
+    <div className={fullHeight ? "relative h-full" : "space-y-3"}>
+      <BaseMap className={fullHeight ? "h-full rounded-none border-0" : undefined}>
         {spots.map(({ id, title, lat, lng, status, subtitle }) => (
           <Marker
             key={id}
@@ -54,6 +60,7 @@ export function SpotsMap({ spots }: { spots: MapSpot[] }) {
           </Marker>
         ))}
       </BaseMap>
+      {fullHeight ? null : (
       <ul aria-label="Leyenda del mapa" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
         {SPOT_STATUSES.map((status) => (
           <li key={status} className="flex items-center gap-2">
@@ -62,6 +69,7 @@ export function SpotsMap({ spots }: { spots: MapSpot[] }) {
           </li>
         ))}
       </ul>
+      )}
     </div>
   );
 }

@@ -240,6 +240,27 @@
   animation: suma-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* Chrome de mapas inmersivos: controles redondeados sobre el satelite */
+.suma-map-full .leaflet-container { background: #0b2a44; font-family: inherit; }
+.suma-map-full .leaflet-control-zoom {
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(11, 42, 68, 0.3);
+}
+.suma-map-full .leaflet-control-layers {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(11, 42, 68, 0.3);
+}
+.suma-map-full .leaflet-control-scale-line {
+  background: rgba(11, 42, 68, 0.78);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-top: none;
+  font-size: 10px;
+  backdrop-filter: blur(4px);
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

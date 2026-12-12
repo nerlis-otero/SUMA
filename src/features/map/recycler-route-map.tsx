@@ -2,19 +2,32 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { CircleMarker, Marker, Popup, Polyline } from "react-leaflet";
 
 import { Button, buttonVariants } from "@/components/ui/button";
+import { SPOT_STATUS_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { Enums } from "@/types/database";
 
 import { BaseMap } from "./base-map";
+import { CountsOverlay, MapTitleCard } from "./map-overlay";
+import { SPOT_STATUS_COLORS } from "./spot-status";
 
 export type AssignedStop = {
   id: string;
   title: string;
   lat: number;
   lng: number;
+  subtitle?: string;
+};
+
+export type RouteMapSpot = {
+  id: string;
+  title: string;
+  lat: number;
+  lng: number;
+  status: Enums<"spot_status">;
   subtitle?: string;
 };
 
@@ -68,7 +81,56 @@ const PROFILE_SERVERS: Record<Profile, string> = {
   driving: "https://router.project-osrm.org/route/v1/driving",
 };
 
-export function RecyclerRouteMap({ assigned }: { assigned: AssignedStop[] }) {
+function PinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="size-6 shrink-0" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"
+      />
+    </svg>
+  );
+}
+
+function NavIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="size-4 shrink-0" aria-hidden="true">
+      <path d="M4.5 19.5 19.5 12 4.5 4.5l2.6 7.5-2.6 7.5Z" />
+    </svg>
+  );
+}
+
+function FootIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0" aria-hidden="true">
+      <circle cx="13.5" cy="4.2" r="1.9" fill="currentColor" stroke="none" />
+      <path d="M12.5 8 10 12.5l2.2 2.8.6 4.7M10 12.5 6.8 14.8 5.5 18M12.5 8 15 10l2.4.8M11 9.2 7.8 11" />
+    </svg>
+  );
+}
+
+function CarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0" aria-hidden="true">
+      <path d="M4 15.5 5.6 9.8A2 2 0 0 1 7.5 8.3h9a2 2 0 0 1 1.9 1.5L20 15.5" />
+      <path d="M3.5 15.5h17v3.2h-2.4M3.5 18.7h2.4M6 18.7h12" />
+      <circle cx="7.2" cy="18.7" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="16.8" cy="18.7" r="1.6" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function RecyclerRouteMap({
+  assigned,
+  allSpots,
+  title,
+  subtitle,
+}: {
+  assigned: AssignedStop[];
+  allSpots?: RouteMapSpot[];
+  title?: string;
+  subtitle?: string;
+}) {
   const [origin, setOrigin] = useState<LatLng | null>(null);
   const [locError, setLocError] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile>("foot");
@@ -96,6 +158,11 @@ export function RecyclerRouteMap({ assigned }: { assigned: AssignedStop[] }) {
   );
 
   const icons = useMemo(() => ordered.map((_, i) => stopIcon(i)), [ordered]);
+  const assignedIds = useMemo(() => new Set(assigned.map((s) => s.id)), [assigned]);
+  const otherSpots = useMemo(
+    () => (allSpots ?? []).filter((s) => !assignedIds.has(s.id)),
+    [allSpots, assignedIds],
+  );
 
   // Ruta real por vias (OSRM). Si falla, se usa la polilinea punteada directa.
   useEffect(() => {
@@ -178,98 +245,139 @@ export function RecyclerRouteMap({ assigned }: { assigned: AssignedStop[] }) {
   const km = routeInfo ? routeInfo.meters / 1000 : null;
   const minutes = routeInfo ? Math.round(routeInfo.seconds / 60) : null;
 
+  const profileBtn = (value: Profile, label: string, Icon: ComponentType) => (
+    <button
+      type="button"
+      aria-pressed={profile === value}
+      onClick={() => setProfile(value)}
+      className={cn(
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors",
+        profile === value
+          ? "bg-white text-[#0B2A44]"
+          : "text-white ring-1 ring-white/35 hover:bg-white/10",
+      )}
+    >
+      <Icon />
+      {label}
+    </button>
+  );
+
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="brand" onClick={locate} className="rounded-full">
-          {origin ? "Actualizar mi ubicación" : "Usar mi ubicación"}
-        </Button>
-        <div className="flex gap-1" role="group" aria-label="Perfil de ruta">
-          <button
-            type="button"
-            aria-pressed={profile === "foot"}
-            onClick={() => setProfile("foot")}
-            className={cn(
-              "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors",
-              profile === "foot"
-                ? "bg-primary text-primary-foreground"
-                : "bg-white text-foreground ring-1 ring-border hover:bg-secondary",
+    <div>
+      <div className="suma-map-full relative h-[calc(100svh-10.5rem)] min-h-[540px] w-full overflow-hidden bg-[#0B2A44] md:h-[calc(100svh-8rem)]">
+        <BaseMap mapRef={mapRef} className="h-full rounded-none border-0">
+          <Polyline
+            positions={lineCoords}
+            pathOptions={
+              roadCoords
+                ? { color: "#2F7FE0", weight: 4, opacity: 0.95 }
+                : { color: "#2F7FE0", weight: 3, dashArray: "7 9", opacity: 0.9 }
+            }
+          />
+          {otherSpots.map((spot) => (
+            <CircleMarker
+              key={spot.id}
+              center={[spot.lat, spot.lng]}
+              radius={7}
+              pathOptions={{
+                color: "#fff",
+                weight: 2,
+                fillColor: SPOT_STATUS_COLORS[spot.status],
+                fillOpacity: 1,
+              }}
+            >
+              <Popup>
+                <strong>{spot.title}</strong>
+                <div>{SPOT_STATUS_LABELS[spot.status]}</div>
+                {spot.subtitle ? <div>{spot.subtitle}</div> : null}
+              </Popup>
+            </CircleMarker>
+          ))}
+          {ordered.map((stop, i) => (
+            <Marker key={stop.id} position={[stop.lat, stop.lng]} icon={icons[i]}>
+              <Popup>
+                <strong>
+                  {i + 1}. {stop.title}
+                </strong>
+                {stop.subtitle ? <div>{stop.subtitle}</div> : null}
+                <div>Recogida asignada</div>
+              </Popup>
+            </Marker>
+          ))}
+          {origin ? (
+            <CircleMarker
+              center={origin}
+              radius={9}
+              pathOptions={{ color: "#fff", weight: 3, fillColor: "#257BC0", fillOpacity: 1 }}
+            >
+              <Popup>Tú estás aquí</Popup>
+            </CircleMarker>
+          ) : null}
+        </BaseMap>
+
+        {title ? <MapTitleCard title={title} subtitle={subtitle} /> : null}
+
+        {/* Panel de ruta flotante */}
+        <div className="absolute top-[6.75rem] left-3 z-[500] w-[calc(100%-1.5rem)] max-w-sm rounded-2xl border border-white/15 bg-[#0B2A44]/60 p-4 text-white shadow-xl backdrop-blur-md sm:top-32 sm:left-5">
+          <div className="flex items-center gap-2">
+            <PinIcon />
+            <h2 className="text-base font-extrabold">Mi ruta de hoy</h2>
+          </div>
+          <p className="mt-1.5 flex items-center gap-2 text-sm text-white/80">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#4ADE80]" />
+            Tus recogidas asignadas, ordénalas desde tu posición actual.
+          </p>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button type="button" variant="brand" onClick={locate} className="rounded-full">
+              <NavIcon />
+              {origin ? "Actualizar mi ubicación" : "Usar mi ubicación"}
+            </Button>
+            <div className="flex gap-1.5" role="group" aria-label="Perfil de ruta">
+              {profileBtn("foot", "A pie", FootIcon)}
+              {profileBtn("driving", "En vehículo", CarIcon)}
+            </div>
+          </div>
+
+          <div className="mt-3 space-y-1.5" aria-live="polite">
+            {locError ? (
+              <p role="alert" className="text-sm font-medium text-red-300">
+                {locError}
+              </p>
+            ) : null}
+            {origin && routeInfo && km !== null && minutes !== null ? (
+              <p className="flex items-start gap-2 text-sm text-white/90">
+                <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#4ADE80]" />
+                <span>
+                  Ruta por {profile === "foot" ? "vías peatonales" : "calles"}:{" "}
+                  {km.toLocaleString("es-CO", { maximumFractionDigits: 1 })} km · ~{minutes} min
+                  de recorrido continuo (sin paradas).
+                </span>
+              </p>
+            ) : origin ? (
+              <p className="flex items-start gap-2 text-sm text-white/80">
+                <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#FBBF24]" />
+                <span>
+                  Sin ruta por vías disponible hasta aquí: la línea punteada es la distancia
+                  directa entre paradas.
+                </span>
+              </p>
+            ) : (
+              <p className="flex items-start gap-2 text-sm text-white/80">
+                <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-[#4ADE80]" />
+                <span>Activa tu ubicación para obtener las paradas desde donde estás.</span>
+              </p>
             )}
-          >
-            A pie
-          </button>
-          <button
-            type="button"
-            aria-pressed={profile === "driving"}
-            onClick={() => setProfile("driving")}
-            className={cn(
-              "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors",
-              profile === "driving"
-                ? "bg-primary text-primary-foreground"
-                : "bg-white text-foreground ring-1 ring-border hover:bg-secondary",
-            )}
-          >
-            En vehículo
-          </button>
+          </div>
         </div>
+
+        {allSpots ? <CountsOverlay spots={allSpots} /> : null}
       </div>
 
-      {locError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {locError}
-        </p>
-      ) : null}
-
-      {origin && routeInfo && km !== null && minutes !== null ? (
-        <p className="text-sm font-medium text-foreground" aria-live="polite">
-          Ruta por {profile === "foot" ? "vías peatonales" : "calles"}:{" "}
-          {km.toLocaleString("es-CO", { maximumFractionDigits: 1 })} km · ~{minutes} min de
-          recorrido continuo (sin paradas).
-        </p>
-      ) : origin ? (
-        <p className="text-sm text-muted-foreground">
-          Sin ruta por vías disponible hasta aquí: la línea punteada es la distancia directa
-          entre paradas.
-        </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Activa tu ubicación para ordenar las paradas desde donde estás y ver la ruta
-          completa. Tu posición no se guarda.
-        </p>
-      )}
-
-      <BaseMap mapRef={mapRef}>
-        <Polyline
-          positions={lineCoords}
-          pathOptions={
-            roadCoords
-              ? { color: "#1E6CB8", weight: 4, opacity: 0.9 }
-              : { color: "#1E6CB8", weight: 3, dashArray: "7 9", opacity: 0.85 }
-          }
-        />
-        {ordered.map((stop, i) => (
-          <Marker key={stop.id} position={[stop.lat, stop.lng]} icon={icons[i]}>
-            <Popup>
-              <strong>
-                {i + 1}. {stop.title}
-              </strong>
-              {stop.subtitle ? <div>{stop.subtitle}</div> : null}
-              <div>Recogida asignada</div>
-            </Popup>
-          </Marker>
-        ))}
-        {origin ? (
-          <CircleMarker
-            center={origin}
-            radius={9}
-            pathOptions={{ color: "#fff", weight: 3, fillColor: "#257BC0", fillOpacity: 1 }}
-          >
-            <Popup>Tú estás aquí</Popup>
-          </CircleMarker>
-        ) : null}
-      </BaseMap>
-
-      <ol className="space-y-2" aria-label="Orden de paradas de tu ruta">
+      <ol
+        className="mx-auto w-full max-w-6xl space-y-2 px-4 pt-4 md:px-8"
+        aria-label="Orden de paradas de tu ruta"
+      >
         {ordered.map((stop, i) => (
           <li
             key={stop.id}

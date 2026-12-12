@@ -1,7 +1,6 @@
-// Mapa de focos de residuos, conteo por estado y ruta de recogidas asignadas del reciclador.
-import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
-import { RecyclerRouteMapLazy, SpotsMapLazy } from "@/features/map";
-import { SpotCounts, toMapSpots } from "@/features/map/map-spots";
+// Mapa inmersivo: ruta de recogidas asignadas + todos los focos en un solo mapa.
+import { RecyclerRouteMapLazy } from "@/features/map";
+import { toMapSpots } from "@/features/map/map-spots";
 import { listMyRoutes } from "@/features/routes/queries";
 import { listSpots } from "@/features/spots/queries";
 
@@ -22,31 +21,14 @@ export default async function Page() {
   );
 
   return (
-    <main className="space-y-6">
-      <CompanyPageHeader
+    <main className="relative -mx-4 -mt-5 md:-mx-8 md:-mt-6">
+      <RecyclerRouteMapLazy
+        assigned={assigned}
+        allSpots={toMapSpots(spots)}
         title="Mapa de focos de residuos"
         subtitle="Ubica focos reportados en playas, canales y zonas turísticas de Cartagena."
       />
 
-      <section
-        aria-labelledby="mi-ruta-heading"
-        className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border"
-      >
-        <div>
-          <h2 id="mi-ruta-heading" className="text-lg font-bold text-foreground">
-            Mi ruta de hoy
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tus recogidas asignadas, ordenadas desde tu ubicación actual.
-          </p>
-        </div>
-        <RecyclerRouteMapLazy assigned={assigned} />
-      </section>
-
-      <div className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
-        <SpotCounts spots={spots} />
-        <SpotsMapLazy spots={toMapSpots(spots)} />
-      </div>
     </main>
   );
 }
