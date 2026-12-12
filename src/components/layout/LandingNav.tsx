@@ -1,46 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 type LandingLink = { href: string; label: string };
 
 /**
- * Barra superior de la portada como selector de secciones: tocar un enlace
- * muestra SOLO esa sección en pantalla (con scrollspy retirado: ya no hay
- * scroll entre secciones, hay cambio de vista). El activo se subraya.
+ * Navegacion de la portada con scrollspy: subraya la seccion que estas
+ * leyendo al hacer scroll (IntersectionObserver) y cierra el menu movil
+ * al tocar un enlace. La pagina es una sola pantalla deslizable.
  */
-export function LandingNav({
-  links,
-  activeId,
-  onSelect,
-}: {
-  links: readonly LandingLink[];
-  activeId: string;
-  onSelect: (id: string) => void;
-}) {
+export function LandingNav({ links }: { links: readonly LandingLink[] }) {
+  const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
-  function go(href: string) {
-    onSelect(href.slice(1));
-    setOpen(false);
-  }
+  useEffect(() => {
+    const ids = links.map((l) => l.href.slice(1)).filter(Boolean);
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 },
+    );
+    sections.forEach((section) => io.observe(section));
+    return () => io.disconnect();
+  }, [links]);
 
   return (
     <>
       <nav aria-label="Navegación principal" className="hidden items-center gap-6 md:flex">
         {links.map((item) => {
-          const isActive = activeId === item.href.slice(1);
+          const isActive = active === item.href.slice(1);
           return (
             <a
               key={item.href}
               href={item.href}
               aria-current={isActive ? "true" : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                go(item.href);
-              }}
+              onClick={() => setActive(item.href.slice(1))}
               className={cn(
                 "group relative py-1 text-sm transition-colors",
                 isActive
@@ -62,7 +66,7 @@ export function LandingNav({
       </nav>
 
       <details
-        className="group relative md:hidden"
+        className="group md:hidden"
         open={open}
         onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
       >
@@ -75,18 +79,18 @@ export function LandingNav({
         </summary>
         <nav
           aria-label="Navegación móvil"
-          className="absolute right-0 top-full z-40 mt-2 flex w-56 flex-col rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(27,59,95,0.18)] ring-1 ring-[#D5E6F5]"
+          className="absolute top-full right-4 z-40 mt-2 flex w-56 max-w-[calc(100vw-2rem)] flex-col rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(27,59,95,0.18)] ring-1 ring-[#D5E6F5]"
         >
           {links.map((item) => {
-            const isActive = activeId === item.href.slice(1);
+            const isActive = active === item.href.slice(1);
             return (
               <a
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? "true" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  go(item.href);
+                onClick={() => {
+                  setActive(item.href.slice(1));
+                  setOpen(false);
                 }}
                 className={cn(
                   "inline-flex min-h-11 items-center rounded-xl px-3 text-sm hover:bg-[#E5F2FB] hover:text-[#1B3B5F]",

@@ -14,8 +14,8 @@ import {
   StepRecycleIcon,
   StepRegisterIcon,
 } from "@/components/brand/SumaIcons";
-import { SumaMark } from "@/components/brand/SumaLogo";
-import { LandingShowcase } from "@/components/layout/LandingShowcase";
+import { SumaLogo, SumaMark } from "@/components/brand/SumaLogo";
+import { LandingNav } from "@/components/layout/LandingNav";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCurrentProfile } from "@/features/auth/queries";
 import { homeForRole } from "@/features/auth/roles";
@@ -66,14 +66,50 @@ const STEPS = [
   },
 ] as const;
 
-// Cada enlace muestra SOLO su seccion en pantalla (ver LandingShowcase).
-// "Contacto" se elimino del menu: no tenia destino real.
+// Anclas a secciones de esta misma pagina (una sola pantalla deslizable).
+// "Inicio" sobraba (el logo ya lleva ahi) y "Contacto" no tenia destino.
 const NAV_LINKS = [
-  { href: "#inicio", label: "Inicio" },
   { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#beneficios", label: "Beneficios" },
   { href: "#sobre-suma", label: "Sobre SUMA" },
 ] as const;
+
+function SobreIcon({ kind }: { kind: "tag" | "pin" | "qr" }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "size-7",
+    "aria-hidden": true,
+  };
+  if (kind === "tag") {
+    return (
+      <svg {...common}>
+        <path d="M4 4h7.2L20 12.8a1.6 1.6 0 0 1 0 2.3l-6.6 6.6a1.6 1.6 0 0 1-2.3 0L4 14.8V4Z" />
+        <circle cx="8.6" cy="8.6" r="1.5" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (kind === "pin") {
+    return (
+      <svg {...common}>
+        <path d="M12 21.5C12 21.5 18.5 15 18.5 9.9 18.5 6.2 15.6 3.5 12 3.5S5.5 6.2 5.5 9.9C5.5 15 12 21.5 12 21.5Z" />
+        <circle cx="12" cy="9.8" r="2.6" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <rect x="4" y="4" width="6" height="6" rx="1.4" />
+      <rect x="14" y="4" width="6" height="6" rx="1.4" />
+      <rect x="4" y="14" width="6" height="6" rx="1.4" />
+      <path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M21 21v.01M17.5 17.5h.01" />
+    </svg>
+  );
+}
 
 export default async function Page() {
   const profile = await getCurrentProfile();
@@ -83,9 +119,42 @@ export default async function Page() {
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-[#1B3B5F]">
-      <LandingShowcase
-        links={NAV_LINKS}
-        inicio={
+      {/* Barra de navegación flotante */}
+      <header className="sticky top-0 z-30 px-4 pt-4">
+        <div className="suma-fade mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
+          <Link href="/" className="shrink-0">
+            <SumaLogo markClassName="h-8 w-auto min-[400px]:h-9 sm:h-12" />
+          </Link>
+
+          <LandingNav links={NAV_LINKS} />
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-success to-success-dark px-3 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50 sm:px-5"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                className="hidden size-4 min-[400px]:block"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.7" />
+                <path
+                  d="M4.5 16.5C4.5 13.7 6.9 11.5 10 11.5C13.1 11.5 15.5 13.7 15.5 16.5"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+              Iniciar sesión
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {/* Hero con ola costera y fotografía de Cartagena */}
         <section id="inicio" className="relative scroll-mt-28 overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
           {/* Ondas suaves decorativas de fondo */}
           <div
@@ -207,8 +276,8 @@ export default async function Page() {
             </div>
           </div>
         </section>
-        }
-        beneficios={
+
+        {/* Tarjeta blanca horizontal de los 4 actores */}
         <section id="beneficios" className="relative z-20 mx-auto -mt-8 max-w-6xl scroll-mt-28 px-4">
           <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] sm:p-8">
@@ -231,9 +300,9 @@ export default async function Page() {
           </div>
           </Reveal>
         </section>
-        }
-        comoFunciona={
-        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:py-16">
+
+        {/* Sección "¿Cómo funciona?" */}
+        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 py-14 sm:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Texto introductorio izquierda */}
             <Reveal className="lg:col-span-4">
@@ -295,13 +364,16 @@ export default async function Page() {
             </div>
           </div>
         </section>
-        }
-        sobreSuma={
-        <section id="sobre-suma" className="mx-auto max-w-6xl scroll-mt-28 px-4 pb-14">
+
+        {/* Bloque "Sobre SUMA": conecta la portada con la plataforma real */}
+        <section id="sobre-suma" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 pt-12 pb-14 sm:pt-14">
           <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-1.5">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-[#257BC0] shadow-sm ring-1 ring-[#D5E6F5]">
+                  <SobreIcon kind="tag" />
+                </div>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
                   Ofertas con precio claro
                 </h3>
@@ -310,6 +382,9 @@ export default async function Page() {
                 </p>
               </div>
               <div className="space-y-1.5">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-[#257BC0] shadow-sm ring-1 ring-[#D5E6F5]">
+                  <SobreIcon kind="pin" />
+                </div>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
                   Focos en playas y canales
                 </h3>
@@ -318,6 +393,9 @@ export default async function Page() {
                 </p>
               </div>
               <div className="space-y-1.5">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-[#257BC0] shadow-sm ring-1 ring-[#D5E6F5]">
+                  <SobreIcon kind="qr" />
+                </div>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
                   Del foco a la industria
                 </h3>
@@ -329,8 +407,7 @@ export default async function Page() {
           </div>
           </Reveal>
         </section>
-        }
-      />
+      </main>
 
       {/* Pie de página con ola azul */}
       <footer className="relative overflow-hidden bg-[#257BC0] text-white">

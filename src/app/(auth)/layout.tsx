@@ -10,12 +10,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         className="h-1.5 w-full bg-gradient-to-r from-[#257BC0] via-[#3B9AD9] to-[#82BE37]"
       />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-8">
-        <div className="flex flex-col items-center gap-2 text-center">
-          <Link
-            href="/"
-            className="rounded-full bg-white px-5 py-2.5 shadow-[0_8px_24px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]"
-          >
-            <SumaLogo markClassName="h-12 w-auto" showSubtitle />
+        <div className="flex flex-col items-center">
+          <Link href="/" aria-label="SUMA — Volver al inicio">
+            <SumaLogo markClassName="h-14 w-auto" />
           </Link>
         </div>
         {children}
