@@ -12,7 +12,8 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 const impactLink = { href: "/impacto", label: "Impacto" };
 
 export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = {
-  // Empresa: "Impacto" va primero (es su dashboard principal al entrar) y
+  // Empresa: "Impacto" va primero en el menu como su dashboard de metricas
+  // (sin ser la pantalla de aterrizaje: al entrar va a Ofertas, ver abajo) y
   // "Perfil" vive en el icono superior del header, no en el lateral.
   empresa: [
     impactLink,
@@ -45,8 +46,9 @@ export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = 
 };
 
 export function homeForRole(role: UserRole): string {
-  // Para empresas, el dashboard principal es el tablero de impacto.
-  if (role === "empresa") return "/impacto";
+  // Empresa: tras el login aterriza en Ofertas (su tarea principal); el
+  // tablero de impacto queda primero en el menu lateral como dashboard.
+  if (role === "empresa") return "/empresa/ofertas";
   return NAV_BY_ROLE[role][0].href;
 }
 
