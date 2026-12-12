@@ -158,13 +158,17 @@ export function RegisterForm() {
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Creando cuenta..." : "Crear cuenta"}
+      <Button
+        type="submit"
+        className="w-full rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] font-semibold text-white shadow-[0_6px_16px_rgba(109,169,36,0.28)] hover:brightness-105"
+        disabled={pending}
+      >
+        {pending ? "Creando cuenta..." : "Crear cuenta →"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         ¿Ya tienes cuenta?{" "}
-        <Link href="/login" className="underline">
-          Inicia sesion
+        <Link href="/login" className="font-semibold text-[#257BC0] underline">
+          Inicia sesión
         </Link>
       </p>
     </form>

@@ -12,7 +12,7 @@ import type { MapSpot } from "@/features/spots/queries";
 import { initialActionResult } from "@/lib/action-result";
 
 const selectClassName =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm";
+  "h-9 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm";
 
 export function AssignRouteForm({
   offers,
@@ -68,7 +68,13 @@ export function AssignRouteForm({
           <Textarea id="notes" name="notes" />
         </div>
       </fieldset>
-      <Button type="submit" disabled={pending || !canAssign}>Asignar ruta</Button>
+      <Button
+        type="submit"
+        disabled={pending || !canAssign}
+        className="rounded-full bg-[#257BC0] px-6 font-semibold text-white hover:bg-[#1E69A8]"
+      >
+        Asignar ruta →
+      </Button>
     </form>
   );
 }

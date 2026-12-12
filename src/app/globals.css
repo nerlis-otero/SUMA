@@ -47,38 +47,38 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f2f8fd;
+  --foreground: #1b3b5f;
+  --card: #ffffff;
+  --card-foreground: #1b3b5f;
+  --popover: #ffffff;
+  --popover-foreground: #1b3b5f;
+  --primary: #257bc0;
+  --primary-foreground: #ffffff;
+  --secondary: #e5f2fb;
+  --secondary-foreground: #1b3b5f;
+  --muted: #e8f2fa;
+  --muted-foreground: #4c6b8a;
+  --accent: #eaf6dc;
+  --accent-foreground: #2a5b10;
+  --destructive: #d9383a;
+  --border: #d5e6f5;
+  --input: #c8def1;
+  --ring: #257bc0;
+  --chart-1: #257bc0;
+  --chart-2: #6eb029;
+  --chart-3: #3b9ad9;
+  --chart-4: #95cc48;
+  --chart-5: #1b3b5f;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b3b5f;
+  --sidebar-primary: #257bc0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e5f2fb;
+  --sidebar-accent-foreground: #1b3b5f;
+  --sidebar-border: #d5e6f5;
+  --sidebar-ring: #257bc0;
 }
 
 .dark {

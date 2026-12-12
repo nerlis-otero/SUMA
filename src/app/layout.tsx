@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Reciclo y gano",
-  description: "Plataforma para conectar a quienes participan en el reciclaje.",
+  title: "SUMA · Reciclo y gano",
+  description:
+    "SUMA conecta a recicladores, comunidad costera, hoteles y comercios con empresas locales para recuperar plástico en Cartagena y convertirlo en insumo trazable.",
 };
 
 export default function RootLayout({
@@ -14,8 +15,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="es" className="h-full scroll-smooth antialiased">
+      <body className="flex min-h-full flex-col bg-background text-foreground">
+        {children}
+      </body>
     </html>
   );
 }

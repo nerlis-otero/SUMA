@@ -1,18 +1,25 @@
 // Reporte de un foco de residuos con foto y ubicacion (insert en spots). RPC: ninguna.
 
-import { ReportSpotForm } from "@/features/spots/components/report-spot-form";
+import { CardWaveBottom } from "@/components/brand/BottleIcons";
+import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { listMaterialTypes } from "@/features/offers/queries";
+import { ReportSpotForm } from "@/features/spots/components/report-spot-form";
 
 export default async function Page() {
   const materials = await listMaterialTypes();
 
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-semibold">Reportar foco</h1>
-      <p className="text-sm text-muted-foreground">
-        Marca en el mapa dónde hay residuos aprovechables y agrega una foto.
-      </p>
-      <ReportSpotForm materials={materials} />
+    <main className="mx-auto max-w-3xl space-y-6">
+      <CompanyPageHeader
+        title="Reportar foco"
+        subtitle="Marca en el mapa dónde hay residuos aprovechables en playas, caños o comercios y agrega una foto."
+      />
+      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+        <div className="p-6 pb-4">
+          <ReportSpotForm materials={materials} />
+        </div>
+        <CardWaveBottom variant="green" />
+      </div>
     </main>
   );
 }

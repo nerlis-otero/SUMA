@@ -1,5 +1,6 @@
 // Revisión de entregas pendientes e historial de entregas revisadas.
 
+import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { CollectionCard } from "@/features/collections/components/organizacion/collection-card";
 import { PendingCollections } from "@/features/collections/components/organizacion/pending-collections";
 import { listOrgCollections } from "@/features/collections/queries";
@@ -17,23 +18,37 @@ export default async function Page() {
   );
 
   return (
-    <main className="space-y-6">
-      <h1 className="text-2xl font-semibold">Entregas</h1>
-      <section aria-labelledby="pendientes" className="space-y-3">
-        <h2 id="pendientes" className="text-lg font-semibold">Pendientes</h2>
+    <main className="space-y-8">
+      <CompanyPageHeader
+        title="Entregas"
+        subtitle="Verifica el peso, estado y foto de evidencia antes de aprobar cada entrega."
+      />
+
+      <section aria-labelledby="pendientes" className="space-y-4">
+        <h2 id="pendientes" className="text-lg font-bold text-[#1B3B5F]">
+          Pendientes
+        </h2>
         <PendingCollections
           collections={pending}
           shippedOfferIds={shipments.map((shipment) => shipment.offer_id)}
         />
       </section>
-      <section aria-labelledby="historial" className="space-y-3">
-        <h2 id="historial" className="text-lg font-semibold">Historial</h2>
-        {history.length === 0 && (
-          <p className="text-sm text-muted-foreground">Aún no hay entregas revisadas.</p>
+
+      <section aria-labelledby="historial" className="space-y-4">
+        <h2 id="historial" className="text-lg font-bold text-[#1B3B5F]">
+          Historial
+        </h2>
+        {history.length === 0 ? (
+          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
+            <p className="text-sm text-[#4C6B8A]">Aún no hay entregas revisadas.</p>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {history.map((collection) => (
+              <CollectionCard key={collection.id} collection={collection} />
+            ))}
+          </div>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {history.map((collection) => <CollectionCard key={collection.id} collection={collection} />)}
-        </div>
       </section>
     </main>
   );

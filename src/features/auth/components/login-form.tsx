@@ -37,13 +37,17 @@ export function LoginForm({ next }: { next?: string }) {
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Entrando..." : "Entrar"}
+      <Button
+        type="submit"
+        className="w-full rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] font-semibold text-white shadow-[0_6px_16px_rgba(109,169,36,0.28)] hover:brightness-105"
+        disabled={pending}
+      >
+        {pending ? "Entrando..." : "Entrar →"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         ¿No tienes cuenta?{" "}
-        <Link href="/registro" className="underline">
-          Registrate
+        <Link href="/registro" className="font-semibold text-[#257BC0] underline">
+          Regístrate
         </Link>
       </p>
     </form>

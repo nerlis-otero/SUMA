@@ -2,6 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CardWaveBottom } from "@/components/brand/BottleIcons";
+import { SumaLogo } from "@/components/brand/SumaLogo";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getBatchTrace } from "@/features/shipments/queries";
@@ -18,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ code: string }>;
 }): Promise<Metadata> {
   const { code } = await params;
-  return { title: `Lote ${decodeURIComponent(code)} | Reciclo y gano` };
+  return { title: `Lote ${decodeURIComponent(code)} | SUMA` };
 }
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -40,104 +42,124 @@ export default async function Page({
   if (!trace) notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-      <header>
-        <Link href="/" className="text-lg font-semibold hover:underline">
-          Reciclo y gano
-        </Link>
+    <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F5FAFE] to-[#EDF6FD]">
+      <div
+        aria-hidden="true"
+        className="h-1.5 w-full bg-gradient-to-r from-[#257BC0] via-[#3B9AD9] to-[#82BE37]"
+      />
+      <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
+          <Link href="/">
+            <SumaLogo markClassName="size-8" showSubtitle />
+          </Link>
+          <span className="rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
+            Trazabilidad verificada
+          </span>
+        </div>
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex flex-wrap items-center gap-2">
-            <span className="font-mono">{trace.code}</span>
-            <Badge variant={trace.status === "recibido" ? "default" : "secondary"}>
-              {SHIPMENT_STATUS_LABELS[trace.status]}
-            </Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Recuperado por" value={trace.organization} />
-            <Field label="Empresa receptora" value={trace.company} />
-            <Field
-              label="Material"
-              value={`${trace.material.category} - ${trace.material.presentation}`}
-            />
-            <Field
-              label="Estado pedido"
-              value={MATERIAL_CONDITION_LABELS[trace.material.condition]}
-            />
-            <Field label="Kg enviados" value={formatKg(trace.total_kg)} />
-            <Field
-              label="Kg recibidos"
-              value={
-                trace.received_kg === null
-                  ? "Pendiente"
-                  : formatKg(trace.received_kg)
-              }
-            />
-            <Field label="Fecha de envio" value={formatDate(trace.shipped_at)} />
-            <Field
-              label="Fecha de recepcion"
-              value={trace.received_at ? formatDate(trace.received_at) : "Pendiente"}
-            />
-          </dl>
-        </CardContent>
-      </Card>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 p-4 py-6">
+        <Card className="relative overflow-hidden pb-0">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#257BC0] to-[#82BE37]"
+          />
+          <CardHeader>
+            <CardTitle className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-lg font-bold text-[#1B3B5F]">
+                {trace.code}
+              </span>
+              <Badge variant={trace.status === "recibido" ? "default" : "secondary"}>
+                {SHIPMENT_STATUS_LABELS[trace.status]}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Recuperado por" value={trace.organization} />
+              <Field label="Empresa receptora" value={trace.company} />
+              <Field
+                label="Material"
+                value={`${trace.material.category} - ${trace.material.presentation}`}
+              />
+              <Field
+                label="Estado pedido"
+                value={MATERIAL_CONDITION_LABELS[trace.material.condition]}
+              />
+              <Field label="Kg enviados" value={formatKg(trace.total_kg)} />
+              <Field
+                label="Kg recibidos"
+                value={
+                  trace.received_kg === null
+                    ? "Pendiente"
+                    : formatKg(trace.received_kg)
+                }
+              />
+              <Field label="Fecha de envio" value={formatDate(trace.shipped_at)} />
+              <Field
+                label="Fecha de recepcion"
+                value={trace.received_at ? formatDate(trace.received_at) : "Pendiente"}
+              />
+            </dl>
+          </CardContent>
+          <CardWaveBottom variant={trace.status === "recibido" ? "green" : "ocean"} />
+        </Card>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-base font-semibold">Entregas que componen el lote</h2>
-        {trace.items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Sin entregas registradas.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {trace.items.map((item, i) => (
-              <li key={i}>
-                <Card size="sm">
-                  <CardContent className="flex items-center gap-3">
-                    {item.photo_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.photo_url}
-                        alt="Foto de la entrega"
-                        className="size-16 shrink-0 rounded-md object-cover"
-                      />
-                    ) : null}
-                    <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-                      <span className="font-medium">
-                        {formatKg(item.weight_kg)} · {item.category} -{" "}
-                        {item.presentation}
-                      </span>
-                      <span className="text-muted-foreground">
-                        {item.origin ?? "Origen no indicado"}
-                        {item.collector
-                          ? ` · ${item.collector.trim().split(/\s+/)[0]}`
-                          : ""}
-                        {` · ${formatDate(item.created_at)}`}
-                      </span>
-                      {item.lat !== null && item.lng !== null ? (
-                        <a
-                          href={`https://www.google.com/maps?q=${item.lat},${item.lng}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-primary underline"
-                        >
-                          Ver en Google Maps
-                        </a>
+        <section className="flex flex-col gap-2">
+          <h2 className="text-base font-bold text-[#1B3B5F]">
+            Entregas que componen el lote
+          </h2>
+          {trace.items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Sin entregas registradas.</p>
+          ) : (
+            <ul className="flex flex-col gap-2.5">
+              {trace.items.map((item, i) => (
+                <li key={i}>
+                  <Card size="sm">
+                    <CardContent className="flex items-center gap-3">
+                      {item.photo_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.photo_url}
+                          alt="Foto de la entrega"
+                          className="size-16 shrink-0 rounded-xl object-cover ring-1 ring-border"
+                        />
                       ) : null}
-                    </div>
-                  </CardContent>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                      <div className="flex min-w-0 flex-col gap-0.5 text-sm">
+                        <span className="font-semibold text-[#1B3B5F]">
+                          {formatKg(item.weight_kg)} · {item.category} -{" "}
+                          {item.presentation}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {item.origin ?? "Origen no indicado"}
+                          {item.collector
+                            ? ` · ${item.collector.trim().split(/\s+/)[0]}`
+                            : ""}
+                          {` · ${formatDate(item.created_at)}`}
+                        </span>
+                        {item.lat !== null && item.lng !== null ? (
+                          <a
+                            href={`https://www.google.com/maps?q=${item.lat},${item.lng}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-primary underline"
+                          >
+                            Ver en Google Maps
+                          </a>
+                        ) : null}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </main>
 
-      <footer className="text-center text-sm text-muted-foreground">
-        Plastico recuperado de playas, canales y zonas turisticas de Cartagena
+      <footer className="bg-[#257BC0] py-4 text-center text-sm text-white/95">
+        SUMA · Plástico recuperado de playas, canales y zonas turísticas de Cartagena
       </footer>
-    </main>
+    </div>
   );
 }

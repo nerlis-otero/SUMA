@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
+import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CancelOfferForm } from "@/features/offers/components/empresa/cancel-offer-form";
 import { listCompanyOffers } from "@/features/offers/queries";
 import {
@@ -14,66 +14,222 @@ import {
   OFFER_STATUS_LABELS,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { Enums } from "@/types/database";
+
+function StatusPill({ status }: { status: Enums<"offer_status"> }) {
+  const styles: Record<Enums<"offer_status">, string> = {
+    en_proceso: "bg-[#E3F1FC] text-[#257BC0]",
+    completada: "bg-[#EAF6DC] text-[#2A5B10]",
+    pendiente: "bg-[#FFF6DF] text-[#8E5B00]",
+    cancelada: "bg-[#FEECEC] text-[#B42318]",
+  };
+
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
+        styles[status],
+      )}
+    >
+      {status === "completada" ? (
+        <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5" fill="#7EC034" />
+          <path d="M5.2 8.2L7 10L10.8 6.2" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : status === "en_proceso" ? (
+        <svg viewBox="0 0 16 16" fill="none" className="size-3.5" aria-hidden="true">
+          <path d="M5.5 4.2L11.8 8L5.5 11.8V4.2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <span className="size-2 rounded-full bg-current" aria-hidden="true" />
+      )}
+      {OFFER_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+function MetaIcon({ kind }: { kind: "weight" | "price" | "total" | "date" | "org" }) {
+  if (kind === "weight") {
+    return (
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+        <path d="M5 5.5C5 3.8 6.3 2.5 8 2.5C9.7 2.5 11 3.8 11 5.5" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M3.2 5.5H12.8L13.8 13.5H2.2L3.2 5.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (kind === "price") {
+    return (
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+        <path d="M8 2V14M10.8 4.8C10.8 3.9 9.6 3.3 8 3.3C6.4 3.3 5.2 4 5.2 5C5.2 6.2 6.5 6.6 8 7C9.6 7.4 11 7.9 11 9.2C11 10.3 9.7 11.2 8 11.2C6.3 11.2 5 10.5 5 9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (kind === "total") {
+    return (
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+        <rect x="2" y="3.8" width="12" height="8.4" rx="1.6" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="8" cy="8" r="1.7" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    );
+  }
+  if (kind === "date") {
+    return (
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+        <rect x="2.5" y="3.5" width="11" height="10" rx="1.6" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M2.5 6.8H13.5M5.5 2V4.2M10.5 2V4.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+      <circle cx="8" cy="5.5" r="2.5" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M3.5 13.5C3.5 11.2 5.5 9.5 8 9.5C10.5 9.5 12.5 11.2 12.5 13.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export default async function Page() {
   const offers = await listCompanyOffers();
 
   return (
-    <main className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Mis ofertas</h1>
-        <Link href="/empresa/ofertas/nueva" className={cn(buttonVariants())}>
-          Nueva oferta
-        </Link>
-      </div>
+    <main className="space-y-6">
+      <CompanyPageHeader
+        title="Mis ofertas"
+        action={
+          <Link
+            href="/empresa/ofertas/nueva"
+            className={cn(
+              buttonVariants(),
+              "rounded-full bg-[#257BC0] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(37,123,192,0.28)] hover:bg-[#1E69A8]",
+            )}
+          >
+            + Nueva oferta
+          </Link>
+        }
+      />
+
       {offers.length === 0 ? (
-        <p className="text-muted-foreground">Aun no hay ofertas</p>
+        <div className="rounded-3xl bg-white p-10 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
+          <p className="text-base font-medium text-[#1B3B5F]">
+            Aún no has publicado ofertas.
+          </p>
+          <p className="mt-1 text-sm text-[#4C6B8A]">
+            Crea tu primera oferta para conectar con organizaciones recicladoras de Cartagena.
+          </p>
+        </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {offers.map((offer) => {
+        <div className="grid gap-5 md:grid-cols-2">
+          {offers.map((offer, idx) => {
             const pct =
               offer.quantity_kg > 0
                 ? Math.min(100, (offer.approved_kg / offer.quantity_kg) * 100)
                 : 0;
+            const useGreenBar = offer.status === "completada" || idx % 4 === 3;
+
             return (
-              <Card key={offer.id}>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between gap-2">
-                    <span>
-                      {offer.material.category} - {offer.material.presentation}
-                    </span>
-                    <Badge>{OFFER_STATUS_LABELS[offer.status]}</Badge>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3 text-sm">
-                  <dl className="grid grid-cols-2 gap-1">
-                    <dt className="text-muted-foreground">Pedidos</dt>
-                    <dd>{formatKg(offer.quantity_kg)}</dd>
-                    <dt className="text-muted-foreground">Precio por kg</dt>
-                    <dd>{formatCOP(offer.price_per_kg)}</dd>
-                    <dt className="text-muted-foreground">Valor total</dt>
-                    <dd>{formatCOP(offer.total_value)}</dd>
-                    <dt className="text-muted-foreground">Plazo</dt>
-                    <dd>{offer.expires_at ? formatDate(offer.expires_at) : "Sin plazo"}</dd>
-                    <dt className="text-muted-foreground">Organizacion</dt>
-                    <dd>{offer.organization?.name ?? "Sin aceptar"}</dd>
-                  </dl>
-                  <div className="space-y-1">
-                    <div className="flex justify-between">
-                      <span>Avance</span>
-                      <span>
-                        {formatKg(offer.approved_kg)} / {formatKg(offer.quantity_kg)}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded bg-muted">
-                      <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+              <article
+                key={offer.id}
+                className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5] transition-transform hover:-translate-y-0.5"
+              >
+                <div className="space-y-4 p-5 pb-3">
+                  <div className="flex items-start gap-3">
+                    <PetBottleIllustration presentation={offer.material.presentation} />
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <h2 className="text-base font-bold leading-snug text-[#1B3B5F]">
+                          {offer.material.category} - {offer.material.presentation}
+                        </h2>
+                        <StatusPill status={offer.status} />
+                      </div>
+
+                      <dl className="space-y-1.5 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                            <MetaIcon kind="weight" />
+                            Peso pedido:
+                          </dt>
+                          <dd className="font-semibold text-[#1B3B5F]">
+                            {formatKg(offer.quantity_kg)}
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                            <MetaIcon kind="price" />
+                            Precio por kg:
+                          </dt>
+                          <dd className="font-semibold text-[#1B3B5F]">
+                            {formatCOP(offer.price_per_kg)}
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                            <MetaIcon kind="total" />
+                            Valor total:
+                          </dt>
+                          <dd className="font-semibold text-[#1B3B5F]">
+                            {formatCOP(offer.total_value)}
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                            <MetaIcon kind="date" />
+                            Plazo:
+                          </dt>
+                          <dd className="font-medium text-[#1B3B5F]">
+                            {offer.expires_at ? formatDate(offer.expires_at) : "Sin plazo"}
+                          </dd>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                            <MetaIcon kind="org" />
+                            Organización:
+                          </dt>
+                          <dd className="truncate font-medium text-[#1B3B5F]">
+                            {offer.organization?.name ?? "Sin aceptar"}
+                          </dd>
+                        </div>
+                      </dl>
                     </div>
                   </div>
-                  {offer.status === "pendiente" ? (
-                    <CancelOfferForm offerId={offer.id} />
-                  ) : null}
-                </CardContent>
-              </Card>
+
+                  {/* Fila de avance + acción */}
+                  <div className="flex items-center gap-3 pt-1">
+                    <span className="shrink-0 text-xs font-semibold text-[#1B3B5F]">
+                      Avance:
+                    </span>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E6EFF8]">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all",
+                          useGreenBar
+                            ? "bg-gradient-to-r from-[#86C23B] to-[#6DA924]"
+                            : "bg-gradient-to-r from-[#257BC0] to-[#3B9AD9]",
+                        )}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="shrink-0 text-xs font-medium text-[#4C6B8A]">
+                      {formatKg(offer.approved_kg)} / {formatKg(offer.quantity_kg)}
+                    </span>
+                    {offer.status === "pendiente" ? (
+                      <CancelOfferForm offerId={offer.id} />
+                    ) : (
+                      <Link
+                        href="/empresa/lotes"
+                        title="Ver lotes"
+                        aria-label="Ver lotes de la empresa"
+                        className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EEF6FD] text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
+                      >
+                        →
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
+                <CardWaveBottom
+                  variant={offer.status === "completada" || idx % 2 === 1 ? "green" : "ocean"}
+                />
+              </article>
             );
           })}
         </div>

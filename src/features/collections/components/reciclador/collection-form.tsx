@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 
+import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { submitCollectionAction } from "@/features/collections/actions";
@@ -19,7 +19,7 @@ type RouteOption = { id: string; label: string; materialTypeId: number };
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 const selectClassName =
-  "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
+  "h-9 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
 export function CollectionForm({
   routes,
@@ -46,18 +46,30 @@ export function CollectionForm({
   // La revalidación puede quitar la última ruta asignada después del envío.
   if (state.ok || routes.length === 0) {
     return (
-      <Alert>
-        <AlertDescription>
-          <p>{state.ok ? "Entrega enviada para revisión" : "No tienes rutas asignadas."}</p>
-          <Link href="/reciclador/rutas">Ver mis rutas</Link>
-        </AlertDescription>
-      </Alert>
+      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+        <div className="space-y-4 p-6">
+          <Alert className="rounded-2xl border-[#CBE6B0] bg-[#F4FAEC]">
+            <AlertDescription className="space-y-2 text-[#1B3B5F]">
+              <p className="font-semibold">
+                {state.ok ? "Entrega enviada para revisión" : "No tienes rutas asignadas."}
+              </p>
+              <Link
+                href="/reciclador/rutas"
+                className="inline-block font-semibold text-[#257BC0] underline underline-offset-4"
+              >
+                Ver mis rutas →
+              </Link>
+            </AlertDescription>
+          </Alert>
+        </div>
+        <CardWaveBottom variant={state.ok ? "green" : "ocean"} />
+      </div>
     );
   }
 
   return (
-    <Card>
-      <CardContent>
+    <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="p-6 pb-4">
         <form
           action={formAction}
           className="space-y-4"
@@ -195,11 +207,16 @@ export function CollectionForm({
             </Alert>
           )}
 
-          <Button type="submit" disabled={pending || compressing || photoError != null}>
-            {pending ? "Enviando…" : "Enviar entrega"}
+          <Button
+            type="submit"
+            disabled={pending || compressing || photoError != null}
+            className="rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-6 font-semibold text-white shadow-[0_6px_16px_rgba(109,169,36,0.28)] hover:brightness-105"
+          >
+            {pending ? "Enviando…" : "Enviar entrega →"}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+      <CardWaveBottom variant="green" />
+    </div>
   );
 }

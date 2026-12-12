@@ -2,12 +2,14 @@
 
 import { useActionState, useState } from "react";
 
+import { CardWaveBottom } from "@/components/brand/BottleIcons";
+import { CollectorRoleIcon } from "@/components/brand/SumaIcons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initialActionResult } from "@/lib/action-result";
+import { cn } from "@/lib/utils";
 
 import { becomeCollectorAction } from "../actions";
 
@@ -16,17 +18,28 @@ export function BecomeCollectorCard() {
   const [kind, setKind] = useState<"individual" | "miembro">("individual");
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Quiero ser reciclador</CardTitle>
-        <CardDescription>
-          Al cambiar de rol se cambia tu panel: dejarás de ver el de avistador y pasarás al de reciclador.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="space-y-5 p-6 pb-4">
+        <div className="flex items-start gap-3.5">
+          <CollectorRoleIcon className="size-14 shrink-0" />
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold text-[#1B3B5F]">Quiero ser reciclador</h2>
+            <p className="text-sm text-[#4C6B8A]">
+              Al cambiar de rol se cambia tu panel: dejarás de ver el de avistador y pasarás al de reciclador.
+            </p>
+          </div>
+        </div>
+
         <form action={formAction} className="space-y-4">
-          <div className="space-y-2">
-            <label className="flex items-center gap-2 text-sm">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label
+              className={cn(
+                "flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
+                kind === "individual"
+                  ? "border-[#257BC0] bg-[#EEF7FE] text-[#1B3B5F]"
+                  : "border-[#D5E6F5] bg-white text-[#4C6B8A] hover:bg-[#F7FBFF]",
+              )}
+            >
               <input
                 type="radio"
                 name="kind"
@@ -36,7 +49,14 @@ export function BecomeCollectorCard() {
               />
               Reciclador individual
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label
+              className={cn(
+                "flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
+                kind === "miembro"
+                  ? "border-[#257BC0] bg-[#EEF7FE] text-[#1B3B5F]"
+                  : "border-[#D5E6F5] bg-white text-[#4C6B8A] hover:bg-[#F7FBFF]",
+              )}
+            >
               <input
                 type="radio"
                 name="kind"
@@ -47,12 +67,14 @@ export function BecomeCollectorCard() {
               Miembro de una organización
             </label>
           </div>
+
           {kind === "miembro" ? (
             <div className="space-y-2">
               <Label htmlFor="org_id">Código de la organización</Label>
               <Input id="org_id" name="org_id" required placeholder="Pega el código que te dio la organización" />
             </div>
           ) : null}
+
           {state.error ? (
             <Alert variant="destructive">
               <AlertDescription>{state.error}</AlertDescription>
@@ -63,11 +85,17 @@ export function BecomeCollectorCard() {
               <AlertDescription>{state.message}</AlertDescription>
             </Alert>
           ) : null}
-          <Button type="submit" disabled={pending}>
-            {pending ? "Cambiando…" : "Cambiar a reciclador"}
+
+          <Button
+            type="submit"
+            disabled={pending}
+            className="rounded-full bg-[#257BC0] px-6 font-semibold text-white hover:bg-[#1E69A8]"
+          >
+            {pending ? "Cambiando…" : "Cambiar a reciclador →"}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+      <CardWaveBottom variant="green" />
+    </article>
   );
 }

@@ -127,8 +127,12 @@ export function ReportSpotForm({ materials }: { materials: MaterialType[] }) {
           </AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" disabled={pending || compressing || photoError != null}>
-        {pending ? "Enviando…" : "Reportar foco"}
+      <Button
+        type="submit"
+        disabled={pending || compressing || photoError != null}
+        className="rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-6 font-semibold text-white shadow-[0_6px_16px_rgba(109,169,36,0.28)] hover:brightness-105"
+      >
+        {pending ? "Enviando…" : "Reportar foco →"}
       </Button>
     </form>
   );
