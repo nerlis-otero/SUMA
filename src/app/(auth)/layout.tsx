@@ -1,9 +1,18 @@
 import Link from "next/link";
 
-import { SumaLogo, SUMA_LOGO_FEATURED_CLASS } from "@/components/brand/SumaLogo";
+import { SUMA_LOGO_FEATURED_CLASS } from "@/components/brand/SumaLogo";
+import {
+  AfterLogoIntro,
+  IntroHorizontalLogo,
+  RouteLogoIntro,
+} from "@/components/motion/LogoIntro";
+
+// El logo se arma (ola, botella, ciudad y flecha) cada vez que se abre el login.
+const INTRO_PATHS = ["/login"] as const;
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
+    <RouteLogoIntro paths={INTRO_PATHS}>
     <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-b from-[#E5F2FC] via-[#F3F9FE] to-[#E9F5DF]">
       <div
         aria-hidden="true"
@@ -12,10 +21,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-8">
         <div className="flex flex-col items-center">
           <Link href="/" aria-label="SUMA — Volver al inicio">
-            <SumaLogo markClassName={SUMA_LOGO_FEATURED_CLASS} />
+            <IntroHorizontalLogo className={SUMA_LOGO_FEATURED_CLASS} />
           </Link>
         </div>
-        {children}
+        <AfterLogoIntro>{children}</AfterLogoIntro>
         <p className="text-center text-xs text-muted-foreground">
           <Link href="/" className="font-medium text-primary hover:underline">
             ← Volver al inicio
@@ -26,5 +35,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         SUMA · Economía circular del plástico · Cartagena, Colombia
       </footer>
     </div>
+    </RouteLogoIntro>
   );
 }

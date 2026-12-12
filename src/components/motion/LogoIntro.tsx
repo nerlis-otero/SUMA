@@ -6,6 +6,7 @@ import {
   type AnimationPlaybackControls,
   type AnimationSequence,
 } from "motion/react";
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useContext,
@@ -44,6 +45,8 @@ type Phase = "assemble" | "fly" | "done";
 
 type LogoIntroState = {
   phase: Phase;
+  /** La intro corre en esta carga (no en rutas excluidas ni con movimiento reducido). */
+  active: boolean;
   /** Retraso extra (s) para las entradas del hero mientras corre la intro. */
   delay: number;
   targetRef: RefObject<HTMLSpanElement | null>;
@@ -51,6 +54,7 @@ type LogoIntroState = {
 
 const LogoIntroContext = createContext<LogoIntroState>({
   phase: "done",
+  active: false,
   delay: 0,
   targetRef: { current: null },
 });
@@ -76,15 +80,28 @@ function usePrefersReducedMotion() {
   );
 }
 
-export function LogoIntroProvider({ children }: { children: ReactNode }) {
+export function LogoIntroProvider({
+  children,
+  enabled = true,
+}: {
+  children: ReactNode;
+  /** Con false el proveedor no muestra intro y sus destinos aparecen ya armados. */
+  enabled?: boolean;
+}) {
   const reduce = usePrefersReducedMotion();
   const [phase, setPhase] = useState<Phase>("assemble");
   const targetRef = useRef<HTMLSpanElement>(null);
-  const effectivePhase: Phase = reduce ? "done" : phase;
+  const active = enabled && !reduce;
+  const effectivePhase: Phase = active ? phase : "done";
 
   return (
     <LogoIntroContext.Provider
-      value={{ phase: effectivePhase, delay: reduce ? 0 : LOGO_INTRO_FLY_AT, targetRef }}
+      value={{
+        phase: effectivePhase,
+        active,
+        delay: active ? LOGO_INTRO_FLY_AT : 0,
+        targetRef,
+      }}
     >
       {children}
       {effectivePhase === "done" ? null : (
@@ -338,6 +355,83 @@ export function HeroEmblem({
           animate={phase === "done" ? "float" : "none"}
         />
       </span>
+    </motion.div>
+  );
+}
+
+/**
+ * Intro solo en las rutas indicadas. La ruta se fija al montar: si el layout
+ * sigue montado y se navega entre sus paginas, la intro no se repite.
+ */
+export function RouteLogoIntro({
+  paths,
+  children,
+}: {
+  paths: readonly string[];
+  children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const [enabled] = useState(() => paths.includes(pathname));
+  return <LogoIntroProvider enabled={enabled}>{children}</LogoIntroProvider>;
+}
+
+/** Fraccion del ancho del logo horizontal que ocupa el icono (viewBox 1285, icono 660). */
+const ICON_SHARE = 660 / 1285;
+const WORDMARK_CUT = `${((1 - ICON_SHARE) * 100).toFixed(2)}%`;
+
+/**
+ * Logo horizontal como destino del vuelo: el icono aterriza sobre su parte
+ * izquierda y despues la palabra SUMA se descubre con un barrido.
+ */
+export function IntroHorizontalLogo({ className }: { className?: string }) {
+  const { phase, active, targetRef } = useContext(LogoIntroContext);
+  const shown = { opacity: 1, clipPath: "inset(0% 0% 0% 0%)" };
+  const hidden = { opacity: 0, clipPath: `inset(0% ${WORDMARK_CUT} 0% 0%)` };
+
+  return (
+    <span className="relative inline-block transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100">
+      <motion.img
+        src="/marca/suma-logo-horizontal.svg"
+        alt="SUMA"
+        width={1285}
+        height={648}
+        className={cn("block object-contain", className)}
+        initial={active ? hidden : shown}
+        animate={phase === "done" ? shown : hidden}
+        transition={
+          active
+            ? { opacity: { duration: 0 }, clipPath: { duration: 0.8, ease: EASE_EXPO, delay: 0.05 } }
+            : { duration: 0 }
+        }
+      />
+      <span
+        ref={targetRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0"
+        style={{ width: `${ICON_SHARE * 100}%` }}
+      />
+    </span>
+  );
+}
+
+/** Contenido que entra cuando el logo ya va hacia su sitio (sin intro, se muestra tal cual). */
+export function AfterLogoIntro({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const { active, delay } = useContext(LogoIntroContext);
+  if (!active) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: EASE_EXPO, delay: delay + 0.2 }}
+    >
+      {children}
     </motion.div>
   );
 }
