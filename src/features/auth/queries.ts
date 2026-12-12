@@ -33,25 +33,12 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
     .select(PROFILE_COLUMNS)
     .eq("id", user.id)
     .maybeSingle();
-  if (!profileError) {
-    return profile;
-  }
-
-  // Fallback sin `phone`: la BD actual deniega SELECT sobre esa columna al rol
-  // authenticated (42501) y cualquier select("*") tumba el perfil completo
-  // (login -> panel -> /login en bucle). Se reintenta con las columnas utiles
-  // y phone queda null hasta que backend decida el permiso (ver AGENTS).
-  const { data: fallback, error: fallbackError } = await supabase
-    .from("profiles")
-    .select("id,role,subrole,full_name,company_name,org_id,created_at")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (fallbackError) {
-    console.error("[auth] No se pudo leer el perfil:", fallbackError.message);
+  if (profileError) {
+    console.error("[auth] No se pudo leer el perfil:", profileError.message);
     return null;
   }
 
-  return fallback ? { ...fallback, phone: null } : null;
+  return profile;
 });
 
 export async function requireProfile(): Promise<Profile> {
