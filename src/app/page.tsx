@@ -14,7 +14,8 @@ import {
   StepRecycleIcon,
   StepRegisterIcon,
 } from "@/components/brand/SumaIcons";
-import { SumaLogo, SumaMark } from "@/components/brand/SumaLogo";
+import { SumaMark } from "@/components/brand/SumaLogo";
+import { LandingShowcase } from "@/components/layout/LandingShowcase";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCurrentProfile } from "@/features/auth/queries";
 import { homeForRole } from "@/features/auth/roles";
@@ -65,12 +66,13 @@ const STEPS = [
   },
 ] as const;
 
+// Cada enlace muestra SOLO su seccion en pantalla (ver LandingShowcase).
+// "Contacto" se elimino del menu: no tenia destino real.
 const NAV_LINKS = [
   { href: "#inicio", label: "Inicio" },
   { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#beneficios", label: "Beneficios" },
   { href: "#sobre-suma", label: "Sobre SUMA" },
-  { href: "#contacto", label: "Contacto" },
 ] as const;
 
 export default async function Page() {
@@ -80,88 +82,11 @@ export default async function Page() {
   }
 
   return (
-    <div id="inicio" className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-[#1B3B5F]">
-      {/* Barra de navegación flotante */}
-      <header className="sticky top-0 z-30 px-4 pt-4">
-        <div className="suma-fade mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
-          <Link href="/" className="shrink-0">
-            <SumaLogo markClassName="h-8 w-auto min-[400px]:h-9 sm:h-12" />
-          </Link>
-
-          <nav aria-label="Navegación principal" className="hidden items-center gap-6 md:flex">
-            {NAV_LINKS.map((item, idx) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className={
-                  idx === 0
-                    ? "relative py-1 text-sm font-semibold text-[#1B3B5F] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[#257BC0]"
-                    : "py-1 text-sm font-medium text-[#3C5C7D] transition-colors hover:text-[#257BC0]"
-                }
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <details className="group relative md:hidden">
-            <summary
-              aria-label="Abrir menú de navegación"
-              className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-[#1B3B5F] ring-1 ring-[#C8DEF1] transition-colors hover:bg-[#E5F2FB] sm:px-4 [&::-webkit-details-marker]:hidden"
-            >
-              Menú
-              <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
-            </summary>
-            <nav
-              aria-label="Navegación móvil"
-              className="absolute right-0 top-full z-40 mt-2 flex w-56 flex-col rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(27,59,95,0.18)] ring-1 ring-[#D5E6F5]"
-            >
-              {NAV_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-[#385778] hover:bg-[#E5F2FB] hover:text-[#1B3B5F]"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <a
-                href="/impacto"
-                className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-[#385778] hover:bg-[#E5F2FB] hover:text-[#1B3B5F]"
-              >
-                Impacto
-              </a>
-            </nav>
-          </details>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href="/login"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-success to-success-dark px-3 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50 sm:px-5"
-            >
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                className="hidden size-4 min-[400px]:block"
-                aria-hidden="true"
-              >
-                <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.7" />
-                <path
-                  d="M4.5 16.5C4.5 13.7 6.9 11.5 10 11.5C13.1 11.5 15.5 13.7 15.5 16.5"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-              </svg>
-              Iniciar sesión
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1">
-        {/* Hero con ola costera y fotografía de Cartagena */}
-        <section className="relative overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
+    <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-[#1B3B5F]">
+      <LandingShowcase
+        links={NAV_LINKS}
+        inicio={
+        <section id="inicio" className="relative scroll-mt-28 overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
           {/* Ondas suaves decorativas de fondo */}
           <div
             aria-hidden="true"
@@ -230,6 +155,7 @@ export default async function Page() {
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-[#1B3B5F] ring-1 ring-[#C8DEF1] transition-colors hover:bg-[#E5F2FB]"
                 >
                   Ver cómo funciona
+                  <span aria-hidden="true">↓</span>
                 </a>
               </div>
             </div>
@@ -273,7 +199,7 @@ export default async function Page() {
                   </div>
                 </div>
 
-                {/* Emblema circular flotante igual que en el mockup */}
+                {/* Emblema circular flotante */}
                 <div className="absolute -bottom-5 left-2 rounded-full bg-white p-2 shadow-[0_12px_28px_rgba(27,59,95,0.16)] ring-1 ring-[#D5E6F5] sm:-left-6 sm:bottom-6 sm:p-2.5">
                   <SumaMark className="size-16 sm:size-22" animate="float" />
                 </div>
@@ -281,9 +207,9 @@ export default async function Page() {
             </div>
           </div>
         </section>
-
-        {/* Tarjeta blanca horizontal de los 4 actores */}
-        <section id="beneficios" className="relative z-20 mx-auto -mt-8 max-w-6xl px-4">
+        }
+        beneficios={
+        <section id="beneficios" className="relative z-20 mx-auto -mt-8 max-w-6xl scroll-mt-28 px-4">
           <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -305,9 +231,9 @@ export default async function Page() {
           </div>
           </Reveal>
         </section>
-
-        {/* Sección "¿Cómo funciona?" */}
-        <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
+        }
+        comoFunciona={
+        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:py-16">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Texto introductorio izquierda */}
             <Reveal className="lg:col-span-4">
@@ -369,9 +295,9 @@ export default async function Page() {
             </div>
           </div>
         </section>
-
-        {/* Bloque "Sobre SUMA": conecta la portada con la plataforma real */}
-        <section id="sobre-suma" className="mx-auto max-w-6xl px-4 pb-14">
+        }
+        sobreSuma={
+        <section id="sobre-suma" className="mx-auto max-w-6xl scroll-mt-28 px-4 pb-14">
           <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 md:grid-cols-3">
@@ -403,10 +329,11 @@ export default async function Page() {
           </div>
           </Reveal>
         </section>
-      </main>
+        }
+      />
 
       {/* Pie de página con ola azul */}
-      <footer id="contacto" className="relative overflow-hidden bg-[#257BC0] text-white">
+      <footer className="relative overflow-hidden bg-[#257BC0] text-white">
         <svg
           viewBox="0 0 1440 70"
           preserveAspectRatio="none"
@@ -423,56 +350,65 @@ export default async function Page() {
             fill="#257BC0"
           />
         </svg>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm">
-          <div className="flex items-center gap-2.5">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="size-5 shrink-0 text-[#B4EA6E]"
-              aria-hidden="true"
-            >
-              <path
-                d="M5 19C5 11 11 5 19 5C19 13 13 19 5 19Z"
-                fill="currentColor"
-              />
-              <path
-                d="M5 19L13 11"
-                stroke="#1B3B5F"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-            </svg>
-            <p className="font-medium text-white/95">
-              SUMA es más que reciclaje, es un compromiso con nuestro mar.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-white/90">
-            <Link href="/login" className="hover:underline">
-              Iniciar sesión
-            </Link>
-            <Link href="/registro" className="hover:underline">
-              Registrarse
-            </Link>
-            <Link href="/impacto" className="hover:underline">
-              Impacto
-            </Link>
-            <span className="inline-flex items-center gap-1.5 font-medium">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
+            <div className="flex items-center gap-2.5">
               <svg
-                viewBox="0 0 20 20"
+                viewBox="0 0 24 24"
                 fill="none"
-                className="size-4"
+                className="size-5 shrink-0 text-[#B4EA6E]"
                 aria-hidden="true"
               >
                 <path
-                  d="M10 17.5C10 17.5 15.5 12.6 15.5 8.2C15.5 5.1 13 2.5 10 2.5C7 2.5 4.5 5.1 4.5 8.2C4.5 12.6 10 17.5 10 17.5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
+                  d="M5 19C5 11 11 5 19 5C19 13 13 19 5 19Z"
+                  fill="currentColor"
                 />
-                <circle cx="10" cy="8.2" r="2" fill="currentColor" />
+                <path
+                  d="M5 19L13 11"
+                  stroke="#1B3B5F"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
               </svg>
-              Cartagena, Colombia
-            </span>
+              <p className="font-medium text-white/95">
+                SUMA es más que reciclaje, es un compromiso con nuestro mar.
+              </p>
+            </div>
+            <nav aria-label="Enlaces del pie de página" className="flex flex-wrap items-center gap-4 text-white/90">
+              <Link href="/login" className="hover:underline">
+                Iniciar sesión
+              </Link>
+              <Link
+                href="/registro"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#1B3B5F] shadow-sm transition-all hover:bg-[#EAF6DC] active:scale-[0.98] motion-reduce:active:scale-100"
+              >
+                Crear cuenta <span aria-hidden="true">→</span>
+              </Link>
+              <Link href="/impacto" className="hover:underline">
+                Impacto
+              </Link>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  className="size-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10 17.5C10 17.5 15.5 12.6 15.5 8.2C15.5 5.1 13 2.5 10 2.5C7 2.5 4.5 5.1 4.5 8.2C4.5 12.6 10 17.5 10 17.5Z"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                  />
+                  <circle cx="10" cy="8.2" r="2" fill="currentColor" />
+                </svg>
+                Cartagena, Colombia
+              </span>
+            </nav>
           </div>
+          <p className="mt-6 border-t border-white/20 pt-4 text-xs text-white/70">
+            SUMA · Reciclo y gano — Reto de economía circular del plástico de la Cámara de
+            Comercio de Cartagena.
+          </p>
         </div>
       </footer>
     </div>
