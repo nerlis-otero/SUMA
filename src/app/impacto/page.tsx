@@ -330,7 +330,7 @@ export default async function Page() {
                 ) : null}
 
                 {top.length > 3 ? (
-                  <ol className="divide-y divide-[#E6F0FA]">
+                  <ol className="suma-stagger divide-y divide-[#E6F0FA]">
                     {top.slice(3).map((entry, i) => {
                       const rank = i + 4;
                       const isMe = profile?.id === entry.profile_id;

@@ -576,7 +576,7 @@ export default async function Page() {
               </Link>
             </div>
           ) : (
-            <ul className="mt-3 divide-y divide-[#E6F0FA]">
+            <ul className="suma-stagger mt-3 divide-y divide-[#E6F0FA]">
               {recent.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">

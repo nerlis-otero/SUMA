@@ -116,7 +116,7 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
           />
         ) : (
           <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
-            <ul className="divide-y divide-[#E6F0FA] p-2">
+            <ul className="suma-stagger divide-y divide-[#E6F0FA] p-2">
               {invites.map((inv) => {
                 const isUsed = inv.used_at != null;
                 const isRevoked = inv.revoked_at != null;
