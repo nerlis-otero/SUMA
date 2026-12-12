@@ -32,28 +32,51 @@ const LABEL_TEXT: Record<WasteLabel, string> = {
   other: "otro tipo de residuo",
 };
 
-/** Texto que debe contener la presentación PET del catálogo para cada clase. */
-const PET_PRESENTATION: Partial<Record<WasteLabel, string[]>> = {
-  pet_clear: ["cristal suelto", "cristal"],
-  pet_green: ["verde"],
-  pet_amber: ["ambar"],
-  pet_tray: ["lamina", "bandeja"],
-  pet_oil: ["aceite", "aseo"],
+/**
+ * Material del catálogo para cada clase plástica del modelo: código de resina
+ * (material_types.resin_code, migración 0015) y textos preferidos de la
+ * presentación, en orden. Si ninguno coincide se usa la primera presentación
+ * de esa resina.
+ */
+const CATALOG_TARGET: Partial<Record<WasteLabel, { resin: number; needles: string[] }>> = {
+  pet_clear: { resin: 1, needles: ["cristal suelto", "cristal"] },
+  pet_green: { resin: 1, needles: ["verde"] },
+  pet_amber: { resin: 1, needles: ["ambar"] },
+  pet_tray: { resin: 1, needles: ["lamina", "bandeja"] },
+  pet_oil: { resin: 1, needles: ["aceite", "aseo"] },
+  hdpe: { resin: 2, needles: ["soplado blanco", "soplado"] },
+  pvc: { resin: 3, needles: ["tuberia"] },
+  ldpe: { resin: 4, needles: ["plastico color", "retal limpio"] },
+  pp: { resin: 5, needles: ["monomaterial"] },
+  ps: { resin: 6, needles: ["envases", "icopor"] },
 };
 
-const PLASTIC: ReadonlySet<WasteLabel> = new Set(["hdpe", "pvc", "ldpe", "pp", "ps"]);
+/** Categoría de cada código, por si la base aún no tiene resin_code (antes de 0015). */
+const RESIN_CATEGORY: Record<number, string> = {
+  1: "pet",
+  2: "pead",
+  3: "pvc",
+  4: "pebd",
+  5: "pp",
+  6: "ps",
+};
 
 function normalize(text: string): string {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-function findPet(materials: MaterialType[], needles: string[]): MaterialType | undefined {
-  const pet = materials.filter((m) => normalize(m.category) === "pet");
+function findMaterial(
+  materials: MaterialType[],
+  { resin, needles }: { resin: number; needles: string[] },
+): MaterialType | undefined {
+  const sameResin = materials.filter((m) =>
+    m.resin_code != null ? m.resin_code === resin : normalize(m.category) === RESIN_CATEGORY[resin],
+  );
   for (const needle of needles) {
-    const match = pet.find((m) => normalize(m.presentation).includes(needle));
+    const match = sameResin.find((m) => normalize(m.presentation).includes(needle));
     if (match) return match;
   }
-  return undefined;
+  return sameResin[0];
 }
 
 const percent = (p: number) => `${Math.round(p * 100)}%`;
@@ -72,9 +95,9 @@ export function suggestMaterial(scores: WasteScore[], materials: MaterialType[])
     };
   }
 
-  const needles = PET_PRESENTATION[best.label];
-  if (needles) {
-    const match = findPet(materials, needles);
+  const target = CATALOG_TARGET[best.label];
+  if (target) {
+    const match = findMaterial(materials, target);
     return match
       ? {
           materialId: String(match.id),
@@ -84,19 +107,10 @@ export function suggestMaterial(scores: WasteScore[], materials: MaterialType[])
         }
       : {
           materialId: null,
-          message: `Parece ${what}, ${percent(best.probability)}, pero no hay un material equivalente en el catálogo.`,
+          message: `Parece ${what}, ${percent(best.probability)}, pero ese plástico no está en el catálogo; revisa el material a mano.`,
           probability: best.probability,
           detected: what,
         };
-  }
-
-  if (PLASTIC.has(best.label)) {
-    return {
-      materialId: null,
-      message: `Parece ${what}, ${percent(best.probability)}. Ese plástico no está en el catálogo; revisa el material a mano.`,
-      probability: best.probability,
-      detected: what,
-    };
   }
 
   return {
