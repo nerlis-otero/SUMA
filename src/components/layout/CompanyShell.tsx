@@ -57,7 +57,7 @@ export function CompanyShell({
         <div className="space-y-6 py-6">
           <div className="flex justify-center px-4">
             <Link href={homeForRole(profile.role)} className="inline-flex flex-col items-center gap-1">
-              <SumaLogo markClassName="size-12" />
+              <SumaLogo layout="stacked" markClassName="h-24 w-auto" />
             </Link>
           </div>
           <CompanyNav items={navItems} variant="sidebar" />
