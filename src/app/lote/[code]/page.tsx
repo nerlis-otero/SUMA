@@ -1,12 +1,15 @@
 // Trazabilidad PUBLICA del lote por codigo QR (RPC batch_trace via getBatchTrace). Sin sesion. RPC: ninguna.
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { SumaLogo } from "@/components/brand/SumaLogo";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { getBatchTrace } from "@/features/shipments/queries";
 import {
   MATERIAL_CONDITION_LABELS,
@@ -41,6 +44,49 @@ export default async function Page({
   const { code } = await params;
   const trace = await getBatchTrace(decodeURIComponent(code));
   if (!trace) notFound();
+
+  const hdrs = await headers();
+  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "hackathon-econova.vercel.app";
+  const proto =
+    hdrs.get("x-forwarded-proto") ??
+    (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  const loteUrl = `${proto}://${host}/lote/${encodeURIComponent(trace.code)}`;
+  const bottles = Math.round(trace.total_kg * 40);
+  const bottleText = new Intl.NumberFormat("es-CO").format(bottles);
+  const firstItemAt = trace.items.reduce<string | null>(
+    (min, item) => (min === null || item.created_at < min ? item.created_at : min),
+    null,
+  );
+  const origins = [...new Set(trace.items.map((i) => i.origin).filter((o): o is string => Boolean(o)))];
+  const steps = [
+    {
+      title: "Registrado en campo",
+      date: firstItemAt,
+      desc:
+        trace.items.length === 0
+          ? "Sin entregas registradas todavía."
+          : `${trace.items.length} entrega(s)${origins.length ? ` · ${origins.join(", ")}` : ""}`,
+      done: trace.items.length > 0,
+    },
+    {
+      title: `Consolidado y enviado por ${trace.organization}`,
+      date: trace.shipped_at,
+      desc: `${formatKg(trace.total_kg)} salen hacia ${trace.company}.`,
+      done: true,
+    },
+    {
+      title: "Recibido en planta",
+      date: trace.received_at,
+      desc:
+        trace.received_kg !== null
+          ? `${formatKg(trace.received_kg)} recibidos por ${trace.company}.`
+          : `Pendiente de confirmación de ${trace.company}.`,
+      done: trace.status === "recibido",
+    },
+  ];
+  const waText = encodeURIComponent(
+    `Lote ${trace.code} de SUMA: ${formatKg(trace.total_kg)} de ${trace.material.category} - ${trace.material.presentation} recuperados en Cartagena por ${trace.organization}. Mira su trazabilidad: ${loteUrl}`,
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F5FAFE] to-[#EDF6FD]">
@@ -105,6 +151,76 @@ export default async function Page({
                 value={trace.received_at ? formatDate(trace.received_at) : "Pendiente"}
               />
             </dl>
+
+            <div className="mt-5 border-t border-[#E6F0FA] pt-4">
+              <h3 className="text-sm font-bold text-[#1B3B5F]">Recorrido del lote</h3>
+              <ol className="mt-3 space-y-4">
+                {steps.map((step, i) => (
+                  <li key={step.title} className="relative flex gap-3">
+                    {i < steps.length - 1 ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-10 left-[17px] h-full w-px bg-border"
+                      />
+                    ) : null}
+                    <span
+                      className={cn(
+                        "z-10 grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold",
+                        step.done
+                          ? "bg-success text-white"
+                          : "bg-secondary text-primary ring-1 ring-border",
+                      )}
+                    >
+                      {step.done ? (
+                        <svg viewBox="0 0 20 20" fill="none" className="size-4" aria-hidden="true">
+                          <path d="M4 10.5L8 14.5L16 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      ) : (
+                        i + 1
+                      )}
+                    </span>
+                    <div className="min-w-0 pb-1">
+                      <p className="text-sm font-semibold text-[#1B3B5F]">
+                        {step.title}
+                        {step.date ? (
+                          <span className="font-normal text-muted-foreground">
+                            {" · "}
+                            {formatDate(step.date)}
+                          </span>
+                        ) : null}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{step.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <p className="mt-4 rounded-2xl bg-[#F2FAEC] px-4 py-3 text-sm text-[#1B3B5F] ring-1 ring-[#CBE6B0]">
+                ≈ <strong>{bottleText} botellas PET de 600 ml</strong> que no llegaron al
+                mar Caribe.
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Equivalencia referencial: 1 kg de PET ≈ 40 botellas. No es una
+                  certificación ambiental.
+                </span>
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2 print:hidden">
+                <Link
+                  href={`/lote/${encodeURIComponent(trace.code)}/certificado`}
+                  className={cn(buttonVariants({ variant: "brand" }), "rounded-full")}
+                >
+                  Ver certificado
+                </Link>
+                <a
+                  href={`https://wa.me/?text=${waText}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}
+                >
+                  Compartir por WhatsApp
+                </a>
+              </div>
+            </div>
           </CardContent>
           <CardWaveBottom variant={trace.status === "recibido" ? "green" : "ocean"} />
         </Card>

@@ -8,8 +8,9 @@ import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { StepEarnIcon } from "@/components/brand/SumaIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { requireProfile } from "@/features/auth/queries";
+import { listMyCollections } from "@/features/collections/queries";
 import { JoinOrganizationCard } from "@/features/spots/components/join-organization-card";
-import { formatCOP, formatDate, formatKg } from "@/lib/format";
+import { formatCOP, formatDate, formatKg, todayInBogota } from "@/lib/format";
 import { myProgress } from "@/lib/rpc";
 
 const progressSchema = z.object({
@@ -34,10 +35,43 @@ const progressSchema = z.object({
 });
 
 export default async function Page() {
-  const [profile, raw] = await Promise.all([requireProfile(), myProgress()]);
+  const [profile, raw, collections] = await Promise.all([
+    requireProfile(),
+    myProgress(),
+    listMyCollections(),
+  ]);
   const progress = progressSchema.parse(raw);
   // Calculado en la base (my_progress, 0009) con los kg confirmados por la organizacion.
   const estimatedCOP = progress.value_generated_cop;
+
+  // Tu semana: kg aprobados por ventana de 7 dias, racha e hito (100 kg), desde las entregas.
+  const approved = collections.filter((c) => c.review === "aprobada");
+  const DAY_MS = 86_400_000;
+  const now = Date.parse(todayInBogota());
+  const kgBetween = (from: number, to: number) =>
+    approved
+      .filter((c) => {
+        const t = Date.parse(c.created_at);
+        return t >= from && t < to;
+      })
+      .reduce((sum, c) => sum + Number(c.weight_kg), 0);
+  const kgThisWeek = kgBetween(now - 7 * DAY_MS, now + DAY_MS);
+  const kgPrevWeek = kgBetween(now - 14 * DAY_MS, now - 7 * DAY_MS);
+  const deltaWeek = kgThisWeek - kgPrevWeek;
+  let streak = 0;
+  for (let i = 0; i < 52; i += 1) {
+    const end = now - i * 7 * DAY_MS + (i === 0 ? DAY_MS : 0);
+    if (kgBetween(end - 7 * DAY_MS, end) > 0) streak += 1;
+    else break;
+  }
+  const approvedKgCollections = approved.reduce((sum, c) => sum + Number(c.weight_kg), 0);
+  const avgPrice = approvedKgCollections > 0 ? estimatedCOP / approvedKgCollections : 0;
+  const milestone = (Math.floor(progress.kg_approved / 100) + 1) * 100;
+  const remainingKg = Math.max(0, milestone - progress.kg_approved);
+  const milestonePct = Math.min(
+    100,
+    progress.kg_approved > 0 ? (progress.kg_approved / milestone) * 100 : 0,
+  );
 
   const metrics = [
     {
@@ -148,6 +182,61 @@ export default async function Page() {
         </div>
         <CardWaveBottom variant="green" />
       </article>
+
+      {/* Tu semana: ritmo reciente, racha e hito siguiente */}
+      <section
+        aria-labelledby="tu-semana"
+        className="rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
+      >
+        <h2 id="tu-semana" className="text-lg font-bold text-[#1B3B5F]">
+          Tu semana
+        </h2>
+        <div className="mt-4 grid gap-5 sm:grid-cols-3">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-wide text-[#4C6B8A] uppercase">
+              Kg esta semana
+            </p>
+            <p className="mt-1 text-2xl font-extrabold text-[#1B3B5F]">{formatKg(kgThisWeek)}</p>
+            <p className="mt-1 text-xs text-[#4C6B8A]">
+              {kgPrevWeek === 0 && kgThisWeek > 0
+                ? "Primera semana con entregas aprobadas registrada"
+                : deltaWeek >= 0
+                  ? `+${formatKg(deltaWeek)} frente a la semana pasada (${formatKg(kgPrevWeek)})`
+                  : `${formatKg(Math.abs(deltaWeek))} menos que la semana pasada (${formatKg(kgPrevWeek)})`}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-wide text-[#4C6B8A] uppercase">Racha</p>
+            <p className="mt-1 text-2xl font-extrabold text-[#1B3B5F]">
+              {streak} {streak === 1 ? "semana" : "semanas"}
+            </p>
+            <p className="mt-1 text-xs text-[#4C6B8A]">con entregas aprobadas seguidas</p>
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-wide text-[#4C6B8A] uppercase">
+              Próximo hito
+            </p>
+            <p className="mt-1 text-2xl font-extrabold text-[#1B3B5F]">{formatKg(milestone)}</p>
+            <div
+              role="progressbar"
+              aria-label={`Progreso hacia ${formatKg(milestone)} aprobados`}
+              aria-valuenow={Math.min(progress.kg_approved, milestone)}
+              aria-valuemin={0}
+              aria-valuemax={milestone}
+              className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E6EFF8]"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-success to-success-dark transition-all"
+                style={{ width: `${milestonePct}%` }}
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-[#4C6B8A]">
+              Faltan {formatKg(remainingKg)}
+              {avgPrice > 0 ? ` ≈ ${formatCOP(remainingKg * avgPrice)}` : ""}
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Grilla de indicadores */}
       <section aria-labelledby="indicadores" className="space-y-4">
