@@ -68,3 +68,7 @@ El reciclador usa la app en campo, con el teléfono en una mano. Reglas:
 - `EmptyState` (`src/components/feedback/EmptyState.tsx`): estados vacíos de listas y paneles.
 - Navegación por rol: `CompanyNav` resuelve el icono por último segmento de ruta y marca `aria-current="page"`. En móvil es una **barra inferior fija** (hasta 6 secciones, etiquetas cortas en `SHORT_LABELS`, respeta `safe-area-inset-bottom`); la cabecera móvil queda solo con logo, ayuda, rol y Salir.
 - Fotos en formularios de campo: compresión a 4 MB, **vista previa con botón Quitar** y revocación de object URLs (`collection-form.tsx`, `report-spot-form.tsx`).
+- Formularios con `useActionState`: añadir `onSubmit` de `useSubmitKeepingValues` (`src/lib/use-submit-keeping-values.ts`) junto a `action={formAction}`. Sin él, React 19 vacía los campos no controlados (y el archivo elegido) aunque la acción devuelva un error. Si el formulario debe limpiarse tras un envío correcto, el componente lo hace al ver `ok`.
+- Acciones que no se deshacen (rechazar, cancelar, aceptar oferta, enviar lote, confirmar recepción): `ConfirmSubmit` (`src/components/feedback/ConfirmSubmit.tsx`) abre un diálogo con el resumen y un verbo concreto antes de enviar el formulario.
+- Focos en el mapa: el estado se distingue por color y forma (`spotGlyphSvg` y `SpotGlyph` en `src/features/map`), nunca solo por color.
+- Colores: usar los tokens (`text-foreground`, `text-muted-foreground`, `ring-border`, `text-primary`…). El foco es un anillo sólido `ring-ring` (5:1); no bajar su opacidad.
