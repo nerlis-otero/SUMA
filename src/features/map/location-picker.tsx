@@ -30,7 +30,13 @@ function LocationControl({
   ) : null;
 }
 
-export function LocationPicker({ defaultCenter }: { defaultCenter?: Coordinates }) {
+export function LocationPicker({
+  defaultCenter,
+  onChange,
+}: {
+  defaultCenter?: Coordinates;
+  onChange?: (position: Coordinates) => void;
+}) {
   const [position, setPosition] = useState<Coordinates | null>(null);
   const [error, setError] = useState("");
   const [locating, setLocating] = useState(false);
@@ -42,6 +48,7 @@ export function LocationPicker({ defaultCenter }: { defaultCenter?: Coordinates 
     setPosition(coordinates);
     setError("");
     setLocating(false);
+    onChange?.(coordinates);
   }
 
   function locateUser() {

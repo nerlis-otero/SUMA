@@ -155,6 +155,8 @@ Los numéricos llegan como `number` (los kg pueden traer decimales). Usa `format
 
 ## 7. Reporte de foco: conservar los campos y confirmar el envío
 
+**Hecho (QA-07).** `report-spot-form.tsx` envía la acción a mano y solo reinicia el formulario (y el mapa, con `key`) si se guardó; los avisos van arriba con `aria-live` y desplazamiento; el botón dice "Enviando…". `LocationPicker` acepta `onChange`, que el formulario usa para borrar el aviso de ubicación al marcar un punto. Lo que sigue queda como referencia.
+
 Archivo: `src/features/spots/components/report-spot-form.tsx`.
 
 Hay dos problemas:
@@ -223,7 +225,7 @@ Mejoras opcionales en `src/features/routes/components/organizacion/assign-route-
 
 | Situación | Error de la base | Ajuste sugerido |
 | --- | --- | --- |
-| Enviar un lote con entregas `pendiente` en la oferta | `Revisa las N entregas pendientes antes de enviar el lote` | En `listShippableOffers` (`src/features/shipments/queries.ts`), exigir además que la oferta no tenga entregas pendientes, o mostrar el aviso junto al botón. |
+| Enviar un lote con entregas `pendiente` en la oferta | `Revisa las N entregas pendientes antes de enviar el lote` | **Hecho (QA-06):** `shippable-offers.tsx` muestra "Entregas por revisar" con los kg pendientes y un enlace a `/organizacion/entregas` en lugar del botón. |
 | Asignar ruta, entregar o revisar en una oferta con lote | `Esta oferta ya tiene un lote enviado` | Ocultar la oferta en el formulario de rutas y sus entregas en `/organizacion/entregas` cuando `offer.shipment` existe. |
 | Rutas `asignada` sin entregar al enviar el lote | — | `ship_batch` las borra y devuelve sus focos a `reportado`; desaparecen de `/reciclador/rutas` al revalidar. |
 

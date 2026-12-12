@@ -36,7 +36,7 @@ export async function reportSpotAction(
     revalidatePath("/avistador/mapa");
     revalidatePath("/avistador/mis-reportes");
     revalidatePath("/organizacion/rutas");
-    return { ok: true, message: "Foco reportado" };
+    return { ok: true, message: "Foco reportado. Ya aparece en el mapa." };
   } catch (error) {
     unstable_rethrow(error);
     return toActionError(error);
