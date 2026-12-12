@@ -13,6 +13,7 @@
 | `migrations/0011_ranking_sin_anon.sql` | Quita el `select` de `anon` sobre la vista `leaderboard` (nombres completos sin sesion). No depende de otras. |
 | `migrations/0012_mi_telefono.sql` | `my_phone()`: el dueño lee su teléfono. No cambia nada para el frontend anterior. |
 | `migrations/0013_telefono_privado.sql` | El `select` sobre `profiles` pasa a ser por columna, sin `phone`. Requiere 0012 y el frontend que ya no pide `profiles.*`. |
+| `migrations/0014_bucket_evidencia.sql` | Bucket `evidence`: maximo 4 MB, solo fotos (sin SVG) y solo suben avistador y reciclador. No depende de otras. |
 | `migrations/0009_valor_generado.sql` | `my_progress()` suma el valor generado en COP (kg aprobados × precio por kg de la oferta). Requiere 0004. |
 | `migrations/0005_cierre_con_lote.sql` | El lote cierra la oferta: sin rutas, entregas ni revisiones despues del envio; `ship_batch` exige revisar las pendientes. |
 | `seed.sql` | Catalogo inicial de `material_types` (precios de referencia ACOPLASTICOS, mayo 2025). |
@@ -31,6 +32,7 @@ Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambi
    `migrations/0008_revisor_sin_ambiguedad.sql` y `migrations/0010_material_declarado_sin_fk.sql` van **siempre** junto con 0007 (en el mismo momento): sin ellas las consultas que embeben `profiles` o `material_types` desde `collections` fallan.
    `migrations/0011_ranking_sin_anon.sql` no depende de ninguna otra; solo cambia permisos de la vista `leaderboard`.
    `migrations/0012_mi_telefono.sql` se puede ejecutar en cualquier momento. `migrations/0013_telefono_privado.sql` va despues de 0012 y **despues** de desplegar el frontend que lee el perfil con columnas explicitas (`docs/CAMBIOS-FRONTEND.md`, apartado 8d): con el frontend anterior no carga ninguna pagina con sesion.
+   `migrations/0014_bucket_evidencia.sql` no depende de ninguna otra; solo cambia el bucket `evidence` y su politica de subida.
    `migrations/0009_valor_generado.sql` va despues de 0004 (redefine `my_progress()`); si 0004 no esta, se detiene con un error y no cambia nada.
    `migrations/0005_cierre_con_lote.sql` no cambia firmas de RPC y vale antes o despues de 0004: se puede ejecutar con el frontend actual.
 4. Pega y ejecuta `seed.sql`.

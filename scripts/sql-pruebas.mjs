@@ -654,6 +654,62 @@ if (applied("0012") && !applied("0013")) {
   allowed("select * sobre profiles sigue valiendo (frontend anterior)", await as(owner, "select * from profiles where id = $1", [owner]));
 }
 
+// ---------- Bucket de evidencia (0014) ----------
+// PGlite no tiene Storage: se imita lo minimo (buckets y objects con RLS) en
+// una base aparte para que 0001 cree el bucket y 0014 lo limite.
+section("Bucket de evidencia");
+{
+  const st = new PGlite();
+  await st.exec(SUPABASE_STUBS);
+  await st.exec(`
+    create schema storage;
+    create table storage.buckets (id text primary key, name text, public boolean,
+      file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (id uuid primary key default gen_random_uuid(),
+      bucket_id text, name text);
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to anon, authenticated;
+    grant select, insert on storage.objects to anon, authenticated;`);
+  for (const file of migrations) await applyMigration(st, file);
+  const register = async (meta) => {
+    const id = randomUUID();
+    await st.query("insert into auth.users(id, email, raw_user_meta_data) values ($1, $2, $3)",
+      [id, `${id}@x`, JSON.stringify(meta)]);
+    return id;
+  };
+  const upload = async (who) => {
+    try {
+      await st.transaction(async (tx) => {
+        await tx.query(`set local role ${who ? "authenticated" : "anon"}`);
+        await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [who ?? ""]);
+        await tx.query("insert into storage.objects(bucket_id, name) values ('evidence', 'a/b.jpg')");
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const spotter = await register({ role: "avistador", full_name: "A" });
+  const collectorInd = await register({ role: "reciclador", subrole: "individual", full_name: "R" });
+  const company = await register({ role: "empresa", company_name: "E" });
+  const orgAcc = await register({ role: "organizacion", company_name: "O" });
+  const bucket = (await st.query("select file_size_limit, allowed_mime_types from storage.buckets where id = 'evidence'")).rows[0];
+  check("el avistador sube fotos", await upload(spotter));
+  check("el reciclador sube fotos", await upload(collectorInd));
+  if (applied("0014")) {
+    check("el bucket limita a 4 MB", Number(bucket?.file_size_limit) === 4 * 1024 * 1024, JSON.stringify(bucket));
+    check("el bucket solo acepta fotos, sin SVG",
+      bucket?.allowed_mime_types?.includes("image/jpeg") && !bucket.allowed_mime_types.some((t) => t.includes("svg") || t.includes("html")),
+      JSON.stringify(bucket));
+    check("la empresa no sube archivos", !(await upload(company)));
+    check("la organizacion no sube archivos", !(await upload(orgAcc)));
+  } else {
+    skip("limites del bucket", "sin 0014");
+  }
+  check("anon no sube archivos", !(await upload(null)));
+  await st.close();
+}
+
 // ---------- Progreso (0004) ----------
 if (applied("0004")) {
   section("Progreso (0004)");
