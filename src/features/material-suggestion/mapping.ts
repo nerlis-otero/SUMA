@@ -2,7 +2,8 @@ import type { MaterialType } from "@/features/offers/queries";
 
 import type { WasteLabel, WasteScore } from "./classify";
 
-export const MIN_PROBABILITY = 0.35;
+/** Con esta probabilidad o menos no se sugiere nada. */
+export const MIN_PROBABILITY = 0.4;
 
 export type MaterialSuggestion = {
   /** id de material_types a preseleccionar, o null si no hay equivalente. */
@@ -58,7 +59,7 @@ export function suggestMaterial(scores: WasteScore[], materials: MaterialType[])
   const [best, second] = scores;
   const what = LABEL_TEXT[best.label];
 
-  if (best.probability < MIN_PROBABILITY) {
+  if (best.probability <= MIN_PROBABILITY) {
     const alt = second ? ` o ${LABEL_TEXT[second.label]} (${percent(second.probability)})` : "";
     return {
       materialId: null,

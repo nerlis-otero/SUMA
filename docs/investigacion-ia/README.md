@@ -9,7 +9,7 @@ En la entrega del reciclador y en el reporte de foco, después de elegir la foto
 - Si parece PET, preselecciona la presentación del catálogo: transparente → `Cristal suelto`, verde → `Verde`, ámbar → `Ambar`, bandeja → `Lamina (bandejas)`, envase de aceite o aseo → `Aceite o aseo`.
 - Si parece otro plástico, lo dice con su código de resina sin preseleccionar, porque el catálogo solo tiene PET: HDPE (2), PVC (3), LDPE (4), PP (5) o PS (6).
 - Si parece lata, vidrio, papel, orgánico u otro, avisa que no parece plástico.
-- Debajo del 35 % de probabilidad responde "No estoy seguro" y da las dos opciones más probables.
+- Con 40 % de probabilidad o menos responde "No estoy seguro" y da las dos opciones más probables.
 
 El usuario siempre puede cambiar el material. No se guarda nada nuevo en la base y no hace falta migración.
 
