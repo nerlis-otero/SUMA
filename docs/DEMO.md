@@ -51,3 +51,5 @@ Antes de empezar, abre sesiones separadas con el hotel, la empresa, la organizac
 | 2:25–3:00 | **Empresa** · `/impacto`. Muestra los kg recuperados, las ofertas completadas y los focos limpiados. **Andrés** · `/reciclador/progreso` muestra su progreso: kg aprobados, rutas, entregas y lotes. |
 
 Para repetir el guion con las mismas cuentas después de completar el envío en vivo, muestra la entrega en el historial y usa el QR del lote de 60 kg ya recibido.
+
+**Estado del despliegue al 12 de diciembre de 2026.** Los 35 kg de Lina de `Playa de Marbella` ya se aprobaron una vez, y la oferta de 60 kg tiene 35 kg aprobados. Volvimos a registrar una entrega de Lina de 35 kg con el mismo origen. Está pendiente en `/organizacion/entregas`. `ship_batch` solo exige el mínimo de kg. Si apruebas solo los 25 kg de Andrés, la oferta queda en 60/60 y el lote sale de 60 kg. Si también apruebas la de Lina, el lote sale de 95 kg. En `/organizacion/ofertas` hay además ofertas de prueba disponibles de "QA Empresa Dos SAS", "Empresa QA orgrec SAS" y "Diag SAS". La oferta de 90 kg del guion es "PET - Ámbar", que sigue pendiente. La de "PET - Verde" de 90 kg ya está en proceso.
