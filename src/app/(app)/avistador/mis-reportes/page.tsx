@@ -22,7 +22,7 @@ export default async function Page() {
   const spots = await listMySpots();
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Mis reportes"
         subtitle="Haz seguimiento al estado de cada foco reportado en Cartagena."

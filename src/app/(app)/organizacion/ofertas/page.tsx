@@ -31,7 +31,7 @@ export default async function Page() {
   ]);
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <div className="relative">
         <CompanyPageHeader title="Ofertas" />
         {/* Detalle decorativo costero en escritorio */}

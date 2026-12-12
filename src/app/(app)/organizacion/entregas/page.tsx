@@ -23,7 +23,7 @@ export default async function Page() {
   );
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Entregas"
         subtitle="Confirma peso, material y estado recibido con su foto antes de aprobar cada entrega."

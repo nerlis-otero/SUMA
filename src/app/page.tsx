@@ -14,7 +14,7 @@ import {
   StepRecycleIcon,
   StepRegisterIcon,
 } from "@/components/brand/SumaIcons";
-import { SumaLogo, SumaMark } from "@/components/brand/SumaLogo";
+import { SumaLogo, SumaMark, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
 import { LandingNav } from "@/components/layout/LandingNav";
 import { HeroFade, HeroMedia, HeroTitle } from "@/components/motion/HeroEntrance";
 import { Reveal } from "@/components/motion/Reveal";
@@ -124,7 +124,7 @@ export default async function Page() {
       <header className="sticky top-0 z-30 px-4 pt-4">
         <div className="suma-fade mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
           <Link href="/" className="shrink-0">
-            <SumaLogo markClassName="h-9 w-auto min-[400px]:h-10 sm:h-12" />
+            <SumaLogo markClassName={SUMA_LOGO_HEADER_CLASS} />
           </Link>
 
           <LandingNav links={NAV_LINKS} />
@@ -156,14 +156,14 @@ export default async function Page() {
 
       <main className="flex-1">
         {/* Hero con ola costera y fotografía de Cartagena */}
-        <section id="inicio" className="relative scroll-mt-28 overflow-hidden pt-8 pb-16 sm:pt-12 sm:pb-24">
+        <section id="inicio" className="relative flex min-h-[calc(100svh-6rem)] scroll-mt-28 flex-col justify-center overflow-hidden pt-8 pb-20 sm:pt-12">
           {/* Ondas suaves decorativas de fondo */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#DCEEFF]/70 to-transparent"
           />
 
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-12 lg:gap-6">
+          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 lg:grid-cols-12 lg:gap-6">
             {/* Columna izquierda: mensaje y CTA */}
             <div className="relative z-10 space-y-6 lg:col-span-6">
               <div className="relative inline-block">
@@ -311,7 +311,7 @@ export default async function Page() {
         </section>
 
         {/* Sección "¿Cómo funciona?" */}
-        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 py-14 sm:py-16">
+        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 py-10 sm:py-12">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Texto introductorio izquierda */}
             <Reveal className="lg:col-span-4">
@@ -366,7 +366,7 @@ export default async function Page() {
         </section>
 
         {/* Bloque "Sobre SUMA": conecta la portada con la plataforma real */}
-        <section id="sobre-suma" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 pt-12 pb-14 sm:pt-14">
+        <section id="sobre-suma" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 pt-10 pb-16 sm:pt-12">
           <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 md:grid-cols-3">

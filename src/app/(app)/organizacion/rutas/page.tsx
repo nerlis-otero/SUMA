@@ -21,7 +21,7 @@ export default async function Page() {
   const reportedSpots = spots.filter((spot) => spot.status === "reportado");
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Rutas"
         subtitle="Asigna ofertas en proceso y focos reportados a los recicladores de tu organización."

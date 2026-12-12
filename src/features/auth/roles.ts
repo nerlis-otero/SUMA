@@ -12,13 +12,13 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 const impactLink = { href: "/impacto", label: "Impacto" };
 
 export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = {
+  // Empresa: sin "Perfil" en el lateral (vive en el icono superior del
+  // header) y sin "Impacto" (es su dashboard principal, ver homeForRole).
   empresa: [
     { href: "/empresa/ofertas", label: "Ofertas" },
     { href: "/empresa/lotes", label: "Lotes" },
     { href: "/empresa/mapa", label: "Mapa" },
-    { href: "/empresa/perfil", label: "Perfil" },
     { href: "/empresa/pago", label: "Pago" },
-    impactLink,
   ],
   organizacion: [
     { href: "/organizacion/ofertas", label: "Ofertas" },
@@ -44,6 +44,8 @@ export const NAV_BY_ROLE: Record<UserRole, { href: string; label: string }[]> = 
 };
 
 export function homeForRole(role: UserRole): string {
+  // Para empresas, el dashboard principal es el tablero de impacto.
+  if (role === "empresa") return "/impacto";
   return NAV_BY_ROLE[role][0].href;
 }
 

@@ -14,7 +14,7 @@ export default async function Page() {
   const [offers, shipments] = await Promise.all([listShippableOffers(), listOrgShipments()]);
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Lotes"
         subtitle="Consolida las entregas aprobadas y genera el código QR de trazabilidad."

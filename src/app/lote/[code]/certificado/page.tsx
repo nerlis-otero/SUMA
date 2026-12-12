@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { SumaLogo } from "@/components/brand/SumaLogo";
+import { SumaLogo, SUMA_LOGO_DOCUMENT_CLASS } from "@/components/brand/SumaLogo";
 import { BatchQr } from "@/features/shipments/components/batch-qr";
 import { PrintButton } from "@/features/shipments/components/print-button";
 import { getBatchTrace } from "@/features/shipments/queries";
@@ -59,7 +59,7 @@ export default async function Page({
 
         <article className="suma-rise rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.09)] ring-1 ring-border print:rounded-none print:p-2 print:shadow-none print:ring-0 sm:p-8">
           <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-brand-lime pb-5">
-            <SumaLogo markClassName="h-16 w-auto" />
+            <SumaLogo markClassName={SUMA_LOGO_DOCUMENT_CLASS} />
             <div className="text-right">
               <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
                 Certificado de lote

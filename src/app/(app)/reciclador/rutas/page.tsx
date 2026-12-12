@@ -65,7 +65,7 @@ export default async function Page({
   );
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Mis rutas"
         subtitle="Tu trabajo, tu ganancia: cada kilo aprobado suma al valor que genera tu recolección."

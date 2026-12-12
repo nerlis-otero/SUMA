@@ -34,7 +34,7 @@ export default async function Page() {
   }));
 
   return (
-    <main className="space-y-8">
+    <main className="space-y-6">
       <CompanyPageHeader
         title="Recicladores"
         subtitle="Genera códigos de un solo uso para vincular recicladores y revisa los miembros actuales."

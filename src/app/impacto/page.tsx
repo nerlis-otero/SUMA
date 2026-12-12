@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
-import { SumaLogo } from "@/components/brand/SumaLogo";
+import { SumaLogo, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { CountUp } from "@/components/motion/CountUp";
 import { buttonVariants } from "@/components/ui/button";
@@ -105,7 +105,10 @@ export default async function Page() {
   const myKg = myIndex >= 0 ? (top[myIndex].kg ?? 0) : null;
 
   const headline = profile ? HEADLINES[profile.role] : "Cartagena, más limpia gracias a ustedes";
-  const panelHref = profile ? homeForRole(profile.role) : "/";
+  // Para empresa este tablero ES su dashboard principal: el boton lleva a ofertas.
+  const panelHref =
+    profile?.role === "empresa" ? "/empresa/ofertas" : profile ? homeForRole(profile.role) : "/";
+  const panelLabel = profile?.role === "empresa" ? "Ver ofertas" : profile ? "Mi panel" : "Volver";
   const mapHref =
     profile?.role === "empresa"
       ? "/empresa/mapa"
@@ -178,10 +181,10 @@ export default async function Page() {
       <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <Link href="/">
-            <SumaLogo markClassName="h-12 w-auto" showSubtitle />
+            <SumaLogo markClassName={SUMA_LOGO_HEADER_CLASS} showSubtitle />
           </Link>
           <Link href={panelHref} className={buttonVariants({ variant: "outline", className: "rounded-full px-4" })}>
-            {profile ? "Mi panel" : "Volver"}
+            {panelLabel}
           </Link>
         </div>
       </header>
@@ -290,7 +293,7 @@ export default async function Page() {
                       return (
                         <div key={entry.profile_id ?? rank} className="flex flex-col items-center gap-1.5">
                           {rank === 1 ? (
-                            <svg viewBox="0 0 24 24" fill="currentColor" className="size-7 text-amber-500" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor" className="suma-float size-7 text-amber-500" aria-hidden="true">
                               <path d="M7 4h10v5.5A5 5 0 0 1 7 9.5V4Z" />
                               <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 2.5M17 6h2.5a2.5 2.5 0 0 1-2.6 2.5M12 14.5V18M8.5 21h7" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
                             </svg>
@@ -301,6 +304,7 @@ export default async function Page() {
                               "suma-pop grid place-items-center rounded-full font-extrabold ring-2",
                               rank === 1 ? "size-16 text-xl" : "size-12 text-base",
                               style?.avatar,
+                              rank === 1 && "scale-110 bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-lg ring-amber-300",
                               isMe && "ring-primary",
                             )}
                           >
@@ -311,16 +315,21 @@ export default async function Page() {
                             {isMe ? <span className="text-primary"> (Tú)</span> : null}
                           </p>
                           <p className="text-xs font-semibold text-muted-foreground">
-                            {formatKg(entry.kg ?? 0)}
+                            <CountUp value={entry.kg ?? 0} format="kg" />
                           </p>
                           <div
                             style={{ animationDelay: `${riseDelay}ms` }}
                             className={cn(
-                              "suma-grow-y flex w-full items-start justify-center rounded-t-2xl pt-2 text-xl font-extrabold text-white",
+                              "suma-grow-y relative flex w-full items-start justify-center overflow-hidden rounded-t-2xl pt-2 text-xl font-extrabold text-white",
                               podiumHeight[rank],
                               style?.block,
                             )}
                           >
+                            <span
+                              aria-hidden="true"
+                              style={{ animationDelay: `${(3 - rank) * 400}ms` }}
+                              className="suma-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                            />
                             {rank}
                           </div>
                         </div>
@@ -338,8 +347,9 @@ export default async function Page() {
                       return (
                         <li
                           key={entry.profile_id ?? rank}
+                          style={{ animationDelay: `${i * 60}ms` }}
                           className={cn(
-                            "flex items-center gap-3 rounded-2xl px-2 py-3",
+                            "suma-rise flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-[#F4FAFF]",
                             isMe && "bg-[#EEF7FD] ring-1 ring-primary/40",
                           )}
                         >
