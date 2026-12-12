@@ -87,7 +87,7 @@ export function CompanyShell({
       </aside>
 
       {/* Columna principal */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col max-md:pb-[calc(3.75rem+env(safe-area-inset-bottom))]">
         {/* Cabecera móvil */}
         <header className="sticky top-0 z-30 border-b border-[#D5E6F5] bg-white/95 px-4 backdrop-blur md:hidden">
           <div className="flex items-center justify-between gap-3 py-3">
@@ -96,7 +96,7 @@ export function CompanyShell({
             </Link>
             <div className="flex min-w-0 items-center gap-2">
               <OnboardingTrigger role={profile.role} />
-              <span className={cn("max-w-36 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold sm:max-w-none", roleBadgeClass)}>
+              <span className={cn("max-w-36 truncate rounded-full px-2.5 py-0.5 text-xs font-semibold max-[359px]:hidden sm:max-w-none", roleBadgeClass)}>
                 {ROLE_LABELS[profile.role]}
               </span>
               <form action={signOut}>
@@ -106,10 +106,8 @@ export function CompanyShell({
               </form>
             </div>
           </div>
-          <div className="border-t border-[#E6F0FA]">
-            <CompanyNav items={navItems} variant="mobile" />
-          </div>
         </header>
+        <CompanyNav items={navItems} variant="mobile" />
 
         {/* Cabecera superior en escritorio */}
         <header className="hidden items-center justify-between gap-4 px-8 pt-5 pb-2 md:flex">
@@ -141,7 +139,7 @@ export function CompanyShell({
           </div>
         </header>
 
-        <div id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8">
+        <div id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 outline-none md:px-8 md:py-6">
           <PageTransition>{children}</PageTransition>
         </div>
 

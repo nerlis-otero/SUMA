@@ -3,12 +3,19 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { SPRING_SNAPPY } from "@/components/motion/tokens";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string };
+
+/** Etiquetas cortas para la barra inferior movil (hasta 6 items en 320 px). */
+const SHORT_LABELS: Record<string, string> = {
+  "Mi progreso": "Progreso",
+  "Mis reportes": "Reportes",
+  Recicladores: "Equipo",
+};
 
 function svg(paths: ReactNode) {
   return (
@@ -94,6 +101,13 @@ function iconForHref(href: string): ReactNode {
           <path d="M7.8 3.5V14.8M12.2 5.2V16.5" {...stroke} />
         </>,
       );
+    case "impacto":
+      return svg(
+        <>
+          <path d="M4.5 15.5C4.5 9.5 8.5 4.5 15.5 4.5C15.5 11.5 10.5 15.5 4.5 15.5Z" {...stroke} />
+          <path d="M4.5 15.5L11 9" {...stroke} />
+        </>,
+      );
     case "pago":
       return svg(<path d="M4.5 15.5V10.5M10 15.5V6.5M15.5 15.5V4.5" {...stroke} strokeWidth={2} />);
     default:
@@ -114,54 +128,43 @@ export function CompanyNav({
   variant?: "sidebar" | "mobile";
 }) {
   const pathname = usePathname();
-  const mobileNavRef = useRef<HTMLElement>(null);
-
-  // En movil la pestaña activa puede quedar fuera de la franja desplazable:
-  // se centra al cambiar de ruta para que siempre se vea donde esta la persona.
-  useEffect(() => {
-    if (variant !== "mobile") return;
-    const nav = mobileNavRef.current;
-    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!nav || !active) return;
-    const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    nav.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" });
-  }, [pathname, variant]);
-
   if (variant === "mobile") {
+    // Barra inferior tipo app: al alcance del pulgar y siempre visible.
     return (
       <nav
-        ref={mobileNavRef}
         aria-label="Navegación principal"
-        className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-2.5 [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-28px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#D5E6F5] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(27,59,95,0.08)] backdrop-blur md:hidden"
       >
-        {items.map(({ href, label }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative isolate inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-200 touch-manipulation",
-                active
-                  ? "font-semibold text-primary-foreground"
-                  : "text-foreground/75 hover:bg-secondary hover:text-foreground",
-              )}
-            >
-              {active ? (
-                <motion.span
-                  layoutId="nav-pill-mobile"
-                  transition={SPRING_SNAPPY}
-                  className="absolute inset-0 -z-10 rounded-full bg-primary shadow-[0_4px_14px_rgba(30,108,184,0.28)]"
-                  aria-hidden="true"
-                />
-              ) : null}
-              {iconForHref(href)}
-              {label}
-            </Link>
-          );
-        })}
+        <ul className="mx-auto flex max-w-lg">
+          {items.map(({ href, label }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <li key={href} className="min-w-0 flex-1">
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-15 flex-col items-center justify-center gap-1 px-0.5 pt-2 pb-1.5 text-[11px] leading-none font-medium transition-colors duration-200 touch-manipulation",
+                    active ? "font-semibold text-primary" : "text-[#4C6B8A] active:text-foreground",
+                  )}
+                >
+                  <span className="relative isolate grid h-7 w-12 place-items-center">
+                    {active ? (
+                      <motion.span
+                        layoutId="nav-pill-mobile"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-0 -z-10 rounded-full bg-[#E3F1FC]"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    {iconForHref(href)}
+                  </span>
+                  <span className="max-w-full truncate">{SHORT_LABELS[label] ?? label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
     );
   }
