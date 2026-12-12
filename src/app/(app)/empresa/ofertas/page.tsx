@@ -187,7 +187,7 @@ export default async function Page() {
                             <MetaIcon kind="org" />
                             Organización:
                           </dt>
-                          <dd className="truncate font-medium text-[#1B3B5F]">
+                          <dd className="min-w-0 truncate font-medium text-[#1B3B5F]">
                             {offer.organization?.name ?? "Sin aceptar"}
                           </dd>
                         </div>
@@ -196,7 +196,7 @@ export default async function Page() {
                   </div>
 
                   {/* Fila de avance + acción */}
-                  <div className="flex items-center gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
                     <span className="shrink-0 text-xs font-semibold text-[#1B3B5F]">
                       Avance:
                     </span>
@@ -206,7 +206,7 @@ export default async function Page() {
                       aria-valuenow={Math.min(offer.approved_kg, offer.quantity_kg)}
                       aria-valuemin={0}
                       aria-valuemax={offer.quantity_kg}
-                      className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E6EFF8]"
+                      className="h-2.5 min-w-24 flex-1 overflow-hidden rounded-full bg-[#E6EFF8]"
                     >
                       <div
                         className={cn(

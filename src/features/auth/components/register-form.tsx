@@ -147,7 +147,7 @@ export function RegisterForm() {
               />
               <span
                 className={cn(
-                  "flex min-h-28 flex-col gap-1.5 rounded-2xl border-2 border-border bg-card p-3.5 transition-all",
+                  "flex min-h-28 flex-col gap-1.5 rounded-2xl border-2 border-border bg-card p-3 sm:p-3.5 transition-all",
                   "peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
                   "hover:border-primary/60 peer-checked:border-primary peer-checked:bg-secondary peer-checked:shadow-xs",
                   role === r.value && "border-primary bg-secondary shadow-xs",

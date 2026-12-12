@@ -82,9 +82,9 @@ export default async function Page() {
     <div id="inicio" className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-[#1B3B5F]">
       {/* Barra de navegación flotante */}
       <header className="sticky top-0 z-30 px-4 pt-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/95 px-4 py-2.5 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:px-6">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
           <Link href="/" className="shrink-0">
-            <SumaLogo markClassName="h-11 w-auto sm:h-12" />
+            <SumaLogo markClassName="h-8 w-auto min-[400px]:h-9 sm:h-12" />
           </Link>
 
           <nav aria-label="Navegación principal" className="hidden items-center gap-6 md:flex">
@@ -106,7 +106,7 @@ export default async function Page() {
           <details className="group relative md:hidden">
             <summary
               aria-label="Abrir menú de navegación"
-              className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-[#1B3B5F] ring-1 ring-[#C8DEF1] transition-colors hover:bg-[#E5F2FB] [&::-webkit-details-marker]:hidden"
+              className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-[#1B3B5F] ring-1 ring-[#C8DEF1] transition-colors hover:bg-[#E5F2FB] sm:px-4 [&::-webkit-details-marker]:hidden"
             >
               Menú
               <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
@@ -133,15 +133,15 @@ export default async function Page() {
             </nav>
           </details>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-success to-success-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50 sm:px-5"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-success to-success-dark px-3 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50 sm:px-5"
             >
               <svg
                 viewBox="0 0 20 20"
                 fill="none"
-                className="size-4"
+                className="hidden size-4 min-[400px]:block"
                 aria-hidden="true"
               >
                 <circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.7" />

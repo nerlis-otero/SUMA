@@ -136,6 +136,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Red de seguridad: ningun elemento decorativo puede ensanchar la pagina
+       ni provocar scroll horizontal en movil. clip (no hidden) conserva sticky. */
+    overflow-x: clip;
   }
   html {
     @apply font-sans;

@@ -38,7 +38,7 @@ export default async function Page() {
         className="h-1.5 w-full bg-gradient-to-r from-[#257BC0] via-[#3B9AD9] to-[#82BE37]"
       />
       <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
           <Link href="/">
             <SumaLogo markClassName="h-11 w-auto" showSubtitle />
           </Link>
@@ -76,7 +76,7 @@ export default async function Page() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-extrabold text-[#1B3B5F]">{c.value}</p>
+                <p className="text-xl font-extrabold break-words text-[#1B3B5F] sm:text-3xl">{c.value}</p>
               </CardContent>
             </Card>
           ))}
