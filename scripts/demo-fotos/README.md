@@ -1,6 +1,6 @@
 # Fotos de la demo
 
-`pnpm demo` sube las fotos de esta carpeta al bucket `evidence` y las enlaza a los focos y entregas de demo, para que la trazabilidad de los lotes (`/lote/<codigo>`) muestre evidencia.
+Opcional: la demo se presenta sin fotos precargadas (decisión del equipo, ver `docs/DEMO.md`). Si se agregan, `pnpm demo` sube las fotos de esta carpeta al bucket `evidence` y las enlaza a los focos y entregas de demo, para que la trazabilidad de los lotes (`/lote/<codigo>`) muestre evidencia.
 
 Usa fotos reales: plástico recogido en playas, canales o zonas turísticas de Cartagena, tomadas por el equipo o con permiso de quien las tomó. Si no son propias, revisa la licencia y anota el autor abajo.
 

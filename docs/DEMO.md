@@ -21,7 +21,7 @@ node scripts/demo-datos.mjs
 
 Al terminar, el script imprime los correos, roles y contraseñas, el código de invitación de la organización y los códigos de lote con sus rutas `/lote/<code>`. Los miembros nuevos se registran con ese código (migración 0004). Si falta la URL o la clave pública, muestra la configuración necesaria y sale con código `2`. Puedes volver a ejecutarlo con los mismos correos después de un fallo. El script retoma los pasos pendientes de la carga y conserva el avance que ya hiciste en la app. Ejecuta una sola instancia a la vez para ese conjunto de cuentas.
 
-**Fotos.** Sin fotos, la trazabilidad de los lotes de demo sale sin evidencia. Pon fotos reales en `scripts/demo-fotos/` con los nombres de su `README.md` y vuelve a ejecutar el script: sube las fotos, completa los focos sin foto y, para las entregas que ya existían, imprime al final las sentencias `update ... photo_url` que se pegan en el SQL Editor (la app no permite editar una entrega). Si falta la foto de un foco, el script lo avisa y sigue.
+**Fotos (opcional).** Decisión del equipo: la demo se presenta sin fotos precargadas. La trazabilidad de los lotes de demo muestra kg, material, origen y reciclador sin miniatura, y el aviso "Focos sin foto" del script es esperado. Para mostrar evidencia, registra una entrega en vivo con una foto tomada desde el celular. Si más adelante quieres precargarlas, pon fotos reales en `scripts/demo-fotos/` con los nombres de su `README.md` y vuelve a ejecutar el script: sube las fotos, completa los focos sin foto y, para las entregas que ya existían, imprime al final las sentencias `update ... photo_url` que se pegan en el SQL Editor (la app no permite editar una entrega).
 
 ## Cuentas
 
