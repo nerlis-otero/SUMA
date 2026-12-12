@@ -28,17 +28,17 @@ const ROLES = [
     Icon: CollectorRoleIcon,
   },
   {
-    title: "Comunidad Costera",
+    title: "Comunidad costera",
     description: "Cuida nuestras playas y canales.",
     Icon: CommunityRoleIcon,
   },
   {
-    title: "Hoteles y Comercios",
+    title: "Hoteles y comercios",
     description: "Haz parte del cambio con prácticas sostenibles.",
     Icon: HotelRoleIcon,
   },
   {
-    title: "Empresas Locales",
+    title: "Empresas locales",
     description: "Convierte el plástico recuperado en nuevos productos.",
     Icon: CompanyRoleIcon,
   },
@@ -57,7 +57,7 @@ const STEPS = [
   },
   {
     step: "3. Recicla",
-    description: "El plástico se transforma en insumo industrial.",
+    description: "La organización envía el lote con QR y la empresa lo transforma en insumo.",
     Icon: StepRecycleIcon,
   },
   {
@@ -71,7 +71,7 @@ const STEPS = [
 // "Inicio" sobraba (el logo ya lleva ahi) y "Contacto" no tenia destino.
 const NAV_LINKS = [
   { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#beneficios", label: "Beneficios" },
+  { href: "#para-quien", label: "Para quién" },
   { href: "#sobre-suma", label: "Sobre SUMA" },
 ] as const;
 
@@ -287,14 +287,14 @@ export default async function Page() {
         </section>
 
         {/* Tarjeta blanca horizontal de los 4 actores */}
-        <section id="beneficios" className="relative z-20 mx-auto -mt-8 max-w-6xl scroll-mt-28 px-4">
+        <section id="para-quien" className="relative z-20 mx-auto -mt-8 max-w-6xl scroll-mt-28 px-4">
           <Reveal>
           <div className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {ROLES.map(({ title, description, Icon }) => (
                 <div
                   key={title}
-                  className="flex items-start gap-3.5 rounded-2xl p-2 transition-colors hover:bg-[#F5FAFF]"
+                  className="flex items-start gap-3.5 rounded-2xl p-2"
                 >
                   <Icon className="size-14 shrink-0" />
                   <div className="space-y-1">
@@ -378,7 +378,7 @@ export default async function Page() {
                   Ofertas con precio claro
                 </h3>
                 <p className="text-sm text-[#4C6B8A]">
-                  Las empresas transformadoras publican ofertas por tipo de PET, estado y valor por kg con referencia ACOPLÁSTICOS.
+                  Las empresas transformadoras publican ofertas por tipo de plástico, estado y valor por kg con referencia ACOPLÁSTICOS.
                 </p>
               </div>
               <div className="space-y-1.5">

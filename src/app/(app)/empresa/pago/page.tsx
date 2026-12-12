@@ -54,7 +54,7 @@ export default async function Page() {
                 {offers.map((o) => (
                   <TableRow key={o.id}>
                     <TableCell className="font-medium text-[#1B3B5F]">
-                      {o.material.category} - {o.material.presentation}
+                      {o.material.category} · {o.material.presentation}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{formatKg(o.quantity_kg)}</TableCell>
                     <TableCell className="text-right font-semibold whitespace-nowrap text-[#1B3B5F]">

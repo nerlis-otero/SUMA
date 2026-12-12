@@ -123,7 +123,7 @@ export default async function Page() {
     hdrs.get("x-forwarded-proto") ??
     (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   const waText = encodeURIComponent(
-    `En SUMA ya recuperamos ${formatKg(kgRecovered)} de plástico de playas y canales de Cartagena (${bottleText} botellas PET). Mira el impacto: ${proto}://${host}/impacto`,
+    `En SUMA ya recuperamos ${formatKg(kgRecovered)} de plástico de playas y canales de Cartagena (en peso, ≈ ${bottleText} botellas PET). Mira el impacto: ${proto}://${host}/impacto`,
   );
 
   const tiles = [
@@ -185,7 +185,7 @@ export default async function Page() {
               <CountUp value={kgRecovered} format="kg" />
             </p>
             <p className="max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-              de plástico recuperado de playas y canales — ≈{" "}
+              de plástico recuperado de playas y canales. En peso equivale a ≈{" "}
               <strong className="font-bold">{bottleText} botellas PET de 600 ml</strong> que
               no llegaron al mar Caribe.
             </p>

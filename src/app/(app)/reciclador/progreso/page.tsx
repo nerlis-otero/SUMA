@@ -581,7 +581,7 @@ export default async function Page() {
                 <li key={c.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[#1B3B5F]">
-                      {formatKg(c.weight_kg)} · {c.material.category} - {c.material.presentation}
+                      {formatKg(c.weight_kg)} · {c.material.category} · {c.material.presentation}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {c.origin ?? "Origen no indicado"} · {formatDate(c.created_at)}

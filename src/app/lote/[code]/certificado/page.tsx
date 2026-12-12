@@ -20,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ code: string }>;
 }): Promise<Metadata> {
   const { code } = await params;
-  return { title: `Certificado del lote ${decodeURIComponent(code)} | SUMA` };
+  return { title: `Constancia del lote ${decodeURIComponent(code)} | SUMA` };
 }
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -41,6 +41,8 @@ export default async function Page({
   const trace = await getBatchTrace(decodeURIComponent(code));
   if (!trace) notFound();
 
+  // La equivalencia en botellas solo vale para PET (1 kg ≈ 40 botellas de 600 ml).
+  const isPet = trace.material.category === "PET";
   const bottles = Math.round(trace.total_kg * 40);
   const bottleText = new Intl.NumberFormat("es-CO").format(bottles);
 
@@ -62,9 +64,9 @@ export default async function Page({
             <SumaLogo markClassName={SUMA_LOGO_DOCUMENT_CLASS} />
             <div className="text-right">
               <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-                Certificado de lote
+                Constancia de trazabilidad
               </p>
-              <p className="mt-1 font-mono text-xl font-extrabold text-foreground">{trace.code}</p>
+              <h1 className="mt-1 font-mono text-xl font-extrabold text-foreground">{trace.code}</h1>
               <p className="text-sm text-muted-foreground">{SHIPMENT_STATUS_LABELS[trace.status]}</p>
             </div>
           </header>
@@ -79,7 +81,7 @@ export default async function Page({
             <Field label="Empresa receptora" value={trace.company} />
             <Field
               label="Material"
-              value={`${trace.material.category} - ${trace.material.presentation}`}
+              value={`${trace.material.category} · ${trace.material.presentation}`}
             />
             <Field
               label="Estado pedido"
@@ -99,12 +101,15 @@ export default async function Page({
 
           <div className="mt-6 rounded-2xl bg-[#F2FAEC] px-5 py-4 ring-1 ring-[#CBE6B0]">
             <p className="text-lg font-extrabold text-foreground">
-              ≈ {bottleText} botellas PET de 600 ml que no llegaron al mar Caribe
+              {isPet
+                ? `≈ ${bottleText} botellas PET de 600 ml que no llegaron al mar Caribe`
+                : `${formatKg(trace.total_kg)} de plástico que no llegaron al mar Caribe`}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {formatKg(trace.total_kg)} de plástico recuperado en Cartagena, con origen y
-              entregas verificables en el QR de este certificado. Equivalencia referencial
-              (1 kg ≈ 40 botellas); no es una certificación ambiental.
+              entregas verificables en el QR de esta constancia.
+              {isPet ? " Equivalencia referencial (1 kg ≈ 40 botellas)." : ""} No es una
+              certificación ambiental.
             </p>
           </div>
 
@@ -128,7 +133,7 @@ export default async function Page({
                         <td className="py-2 pr-3 whitespace-nowrap">{formatDate(item.created_at)}</td>
                         <td className="py-2 pr-3 font-semibold whitespace-nowrap">{formatKg(item.weight_kg)}</td>
                         <td className="py-2 pr-3">
-                          {item.category} - {item.presentation}
+                          {item.category} · {item.presentation}
                         </td>
                         <td className="py-2 pr-3">{item.origin ?? "No indicado"}</td>
                         <td className="py-2">{item.collector?.trim().split(/\s+/)[0] ?? "—"}</td>
@@ -144,7 +149,7 @@ export default async function Page({
             <div className="max-w-sm text-xs leading-relaxed text-muted-foreground">
               <p className="font-semibold text-foreground">SUMA · Reciclo y gano</p>
               <p className="mt-1">
-                Economía circular del plástico en Cartagena. Verifica este certificado
+                Economía circular del plástico en Cartagena. Verifica esta constancia
                 escaneando el QR: verás cada entrega, su foto, origen y fechas.
               </p>
               <p className="mt-1">Emitido el {formatDate(new Date().toISOString())}.</p>
