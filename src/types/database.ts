@@ -31,6 +31,7 @@ export type Database = {
           ref_max_cop_kg: number | null;
           ref_min_cop_kg: number | null;
           ref_price_cop_kg: number;
+          resin_code: number | null;
         };
         Insert: {
           category: string;
@@ -40,6 +41,7 @@ export type Database = {
           ref_max_cop_kg?: number | null;
           ref_min_cop_kg?: number | null;
           ref_price_cop_kg: number;
+          resin_code?: never;
         };
         Update: {
           category?: string;
@@ -49,6 +51,7 @@ export type Database = {
           ref_max_cop_kg?: number | null;
           ref_min_cop_kg?: number | null;
           ref_price_cop_kg?: number;
+          resin_code?: never;
         };
         Relationships: [];
       };

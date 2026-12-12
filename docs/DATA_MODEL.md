@@ -54,6 +54,7 @@ erDiagram
         int ref_min_cop_kg
         int ref_max_cop_kg
         int points_per_kg
+        smallint resin_code
     }
     SPOTS {
         uuid id PK
@@ -212,7 +213,7 @@ Propósito: datos de cada usuario (1:1 con `auth.users`). Se crea automáticamen
 
 ### `material_types`
 
-Propósito: catálogo de materiales con precio de referencia y puntos. Ver [Seed](#seed).
+Propósito: catálogo de materiales con precio de referencia y puntos. Ver [Seed](#seed). Desde 0015 incluye todas las familias de plástico de la encuesta Plas-TIC / ACOPLASTICOS de mayo 2025 (PET, PEAD, PVC, PEBD, PP, PS y rígido mixto), 18 filas.
 
 | Columna | Tipo | Null | Default / restricción |
 |---|---|---|---|
@@ -223,6 +224,7 @@ Propósito: catálogo de materiales con precio de referencia y puntos. Ver [Seed
 | `ref_min_cop_kg` | integer | sí | — |
 | `ref_max_cop_kg` | integer | sí | — |
 | `points_per_kg` | integer | no | `10` |
+| `resin_code` | smallint | sí | generada desde `category`: 1 PET, 2 PEAD, 3 PVC, 4 PEBD, 5 PP, 6 PS, 7 Otros; null en `Rigido mixto` (0015) |
 
 - Lectura: cualquier autenticado. Escritura: ninguna desde el cliente.
 

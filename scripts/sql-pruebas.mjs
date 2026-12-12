@@ -753,5 +753,43 @@ if (applied("0004")) {
   }
 }
 
+// ---------- Catalogo de plasticos por resina (0015) ----------
+if (applied("0015")) {
+  section("Catalogo de plasticos (0015)");
+  const resins = await db.query(
+    "select resin_code, count(*)::int n from material_types group by resin_code order by resin_code");
+  const byResin = Object.fromEntries(resins.rows.map(r => [r.resin_code ?? "null", r.n]));
+  check("hay materiales de cada resina 1 a 6",
+    [1, 2, 3, 4, 5, 6].every(code => byResin[code] > 0), JSON.stringify(byResin));
+  check("las 7 presentaciones PET del seed tienen codigo 1", byResin[1] === 7, JSON.stringify(byResin));
+  const mixed = await one("select resin_code from material_types where category = 'Rigido mixto'");
+  check("el rigido mixto no tiene codigo de resina", mixed && mixed.resin_code === null, JSON.stringify(mixed));
+  const badRange = await one(
+    `select count(*)::int n from material_types
+      where ref_min_cop_kg > ref_price_cop_kg or ref_price_cop_kg > ref_max_cop_kg or points_per_kg <= 0`);
+  check("precio de referencia entre minimo y maximo, puntos positivos", badRange.n === 0, JSON.stringify(badRange));
+  const reader = await user({ role: "avistador", full_name: "Lee catalogo" });
+  const visible = await as(reader, "select count(*)::int n from material_types where resin_code = 2");
+  check("un usuario con sesion ve las resinas nuevas", visible.ok && visible.rows[0]?.n === 2, visible.error ?? "");
+  denied("resin_code no se puede escribir (es calculado)",
+    await db.query("update material_types set resin_code = 9 where id = $1", [material]).then(() => ({ ok: true }), e => ({ ok: false, error: e.message })));
+  const before = (await one("select count(*)::int n from material_types")).n;
+  await db.exec(readFileSync("supabase/migrations/0015_catalogo_plasticos.sql", "utf8"));
+  check("0015 se puede volver a ejecutar sin duplicar",
+    (await one("select count(*)::int n from material_types")).n === before, `antes ${before}`);
+
+  // Instalacion nueva (supabase/README.md): todas las migraciones y despues seed.sql.
+  const fresh = new PGlite();
+  await fresh.exec(SUPABASE_STUBS);
+  for (const file of migrations) await fresh.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
+  await fresh.exec(readFileSync("supabase/seed.sql", "utf8"));
+  const pet = (await fresh.query(
+    "select count(*)::int n from material_types where category = 'PET' and resin_code = 1")).rows[0];
+  check("con seed despues de 0015 el PET tambien queda con codigo 1", pet.n === 7, JSON.stringify(pet));
+  await fresh.close();
+} else {
+  skip("catalogo de plasticos", "sin 0015");
+}
+
 console.log(`\n${passed} OK, ${failed} FALLA${skipped ? `, ${skipped} omitidas` : ""}`);
 process.exit(failed ? 1 : 0);
