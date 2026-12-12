@@ -38,7 +38,7 @@ La base de datos se crea siguiendo `supabase/README.md`.
 | `pnpm dev` | Servidor de desarrollo |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Build de produccion |
-| `pnpm sql:test` | Aplica las migraciones sobre Postgres en memoria (PGlite) y prueba RPC, RLS y permisos por rol, sin Supabase. `SQL_OMITIR=0004` omite migraciones |
+| `pnpm sql:test` | Aplica las migraciones sobre Postgres en memoria (PGlite) y prueba RPC, RLS y permisos por rol, sin Supabase. `SQL_OMITIR=0004` omite migraciones; `SQL_ORDEN=...` cambia el orden |
 | `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e` | Recorre el flujo central completo contra Supabase con usuarios nuevos |
 | `pnpm demo` | Carga usuarios, focos, ofertas y lotes de demo (ver `docs/DEMO.md`) |
 | `BASE_URL=<url> pnpm smoke` | Pide cada pagina de cada rol con los usuarios de demo y busca errores |
@@ -60,6 +60,10 @@ MVP funcional y desplegado. Los cuatro roles recorren el flujo central completo:
 
 Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.
 
-Base de produccion: `0001`, `0002`, `0003` y `0005` (cierre con lote, aplicada el 2026-12-11).
+Base de produccion (comprobado el 2026-12-11 con `pnpm e2e`, `pnpm smoke` y llamadas a las RPC con la anon key): `0001`, `0002`, `0003`, `0005` y `0007`. **Faltan `0008`, `0004`, `0006` y `0009`**, y el frontend desplegado (commit `194fce1` de `origin/main`) ya las usa. Ejecutalas en el SQL Editor en este orden:
 
-Pendiente: las migraciones `0004_invitaciones_y_roles.sql` y `0006_invitaciones_un_uso.sql` (invitaciones de un solo uso, reciclador independiente sin gestion, "Mi progreso") se ejecutan juntas con los cambios de frontend de `docs/CAMBIOS-FRONTEND.md`. Hasta entonces `pnpm e2e` falla en produccion (ya prueba el contrato de 0004 y 0006); para reproducir la base actual usa `SQL_OMITIR=0004 pnpm sql:test`.
+1. `0008_revisor_sin_ambiguedad.sql`, ya: la 0007 dejo dos FK de `collections` a `profiles` y PostgREST responde PGRST201. Fallan `/reciclador/rutas` y `/organizacion/entregas`.
+2. `0004_invitaciones_y_roles.sql` y enseguida `0006_invitaciones_un_uso.sql`: sin ellas fallan el registro de miembros, `/organizacion/recicladores` (invitaciones) y `/reciclador/progreso` (`my_progress`).
+3. `0009_valor_generado.sql`: agrega el valor generado a `my_progress()`.
+
+Ese orden esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009 pnpm sql:test`. Despues, `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e` y `BASE_URL=https://hackathon-econova.vercel.app pnpm smoke` deben pasar completos. Hoy `pnpm e2e` falla en `create_invite` y `pnpm smoke` marca las paginas de rutas, entregas, recicladores y progreso.

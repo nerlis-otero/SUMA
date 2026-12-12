@@ -175,6 +175,14 @@ async function main() {
   await step("Aprobar entrega", () => org.db.rpc("review_collection", {
     p_collection: collection, p_approve: true,
   }).throwOnError());
+  // La app embebe profiles desde collections; con dos FK a profiles PostgREST
+  // responde PGRST201 (paso con 0007 hasta aplicar 0008).
+  await step("Listar entregas con el reciclador embebido, como la app", async () => {
+    const { data } = await org.db.from("collections")
+      .select("id, collector:profiles(id,full_name), offer:offers(price_per_kg)")
+      .eq("id", collection).single().throwOnError();
+    assert.equal(data.collector?.id, collector.id);
+  });
   const { data: shipment } = await step("Enviar lote", () => org.db.rpc("ship_batch", { p_offer: offer }).throwOnError());
   const { data: batch } = await step("Leer código del lote", () => org.db.from("shipments")
     .select("code").eq("id", shipment).single().throwOnError());
@@ -195,6 +203,8 @@ async function main() {
       collections_pending: 0, collections_approved: 1, collections_rejected: 0,
       kg_delivered: 10, kg_approved: 10, spots_collected: 1, offers_contributed: 1,
       batches_shipped: 1, batches_received: 1, kg_in_received_batches: 10,
+      // 0009: 10 kg aprobados x 2000 COP/kg
+      value_generated_cop: 20000, value_in_received_batches_cop: 20000,
     };
     for (const [field, value] of Object.entries(expected)) {
       assert.equal(Number(data[field]), value, `${field}: ${data[field]}`);
