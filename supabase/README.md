@@ -9,6 +9,7 @@
 | `migrations/0006_invitaciones_un_uso.sql` | Invitaciones de un solo uso que caducan a los 15 minutos (`create_invite`, `revoke_invite`); quita el codigo fijo de 0004. |
 | `migrations/0007_pesaje_organizacion.sql` | La organizacion confirma kg, material y estado al aprobar; se guarda lo declarado por el reciclador. Vale con el frontend actual. |
 | `migrations/0008_revisor_sin_ambiguedad.sql` | `reviewed_by` referencia `auth.users`: con la FK a `profiles` de 0007, PostgREST no resolvia `collector:profiles(...)` (PGRST201) y fallaban las paginas de entregas. Requiere 0007. |
+| `migrations/0010_material_declarado_sin_fk.sql` | Quita la FK de `declared_material_type_id`: con la de `material_type_id`, PostgREST no resolvia `material:material_types(...)` (PGRST201). Requiere 0007. |
 | `migrations/0009_valor_generado.sql` | `my_progress()` suma el valor generado en COP (kg aprobados × precio por kg de la oferta). Requiere 0004. |
 | `migrations/0005_cierre_con_lote.sql` | El lote cierra la oferta: sin rutas, entregas ni revisiones despues del envio; `ship_batch` exige revisar las pendientes. |
 | `seed.sql` | Catalogo inicial de `material_types` (precios de referencia ACOPLASTICOS, mayo 2025). |
@@ -24,7 +25,7 @@ Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambi
    Despues `migrations/0004_invitaciones_y_roles.sql` (codigos de invitacion y roles). Ejecutala junto con el despliegue del frontend que envia `invite_code` en el registro (ver `docs/CAMBIOS-FRONTEND.md`): antes de eso el registro de miembros falla. Al terminar muestra un aviso con las ofertas de recicladores individuales que volvieron a `pendiente`.
    `migrations/0006_invitaciones_un_uso.sql` va inmediatamente despues de 0004 (la necesita) y en el mismo despliegue del frontend.
    `migrations/0007_pesaje_organizacion.sql` no depende de 0004 ni de 0006; con el frontend actual se aprueba lo declarado, como antes.
-   `migrations/0008_revisor_sin_ambiguedad.sql` va **siempre** junto con 0007 (en el mismo momento): sin ella las consultas que embeben `profiles` desde `collections` fallan.
+   `migrations/0008_revisor_sin_ambiguedad.sql` y `migrations/0010_material_declarado_sin_fk.sql` van **siempre** junto con 0007 (en el mismo momento): sin ellas las consultas que embeben `profiles` o `material_types` desde `collections` fallan.
    `migrations/0009_valor_generado.sql` va despues de 0004 (redefine `my_progress()`); si 0004 no esta, se detiene con un error y no cambia nada.
    `migrations/0005_cierre_con_lote.sql` no cambia firmas de RPC y vale antes o despues de 0004: se puede ejecutar con el frontend actual.
 4. Pega y ejecuta `seed.sql`.

@@ -175,13 +175,15 @@ async function main() {
   await step("Aprobar entrega", () => org.db.rpc("review_collection", {
     p_collection: collection, p_approve: true,
   }).throwOnError());
-  // La app embebe profiles desde collections; con dos FK a profiles PostgREST
-  // responde PGRST201 (paso con 0007 hasta aplicar 0008).
-  await step("Listar entregas con el reciclador embebido, como la app", async () => {
+  // Misma seleccion que src/features/collections/queries.ts. Si collections tiene
+  // dos FK a una tabla embebida, PostgREST responde PGRST201 (paso con 0007
+  // hasta aplicar 0008 y 0010).
+  await step("Listar entregas con reciclador, material y oferta, como la app", async () => {
     const { data } = await org.db.from("collections")
-      .select("id, collector:profiles(id,full_name), offer:offers(price_per_kg)")
+      .select("*, collector:profiles(id,full_name), material:material_types(category,presentation), offer:offers(*)")
       .eq("id", collection).single().throwOnError();
     assert.equal(data.collector?.id, collector.id);
+    assert.ok(data.material?.category, "Falta el material embebido");
   });
   const { data: shipment } = await step("Enviar lote", () => org.db.rpc("ship_batch", { p_offer: offer }).throwOnError());
   const { data: batch } = await step("Leer código del lote", () => org.db.from("shipments")

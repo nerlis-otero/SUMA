@@ -60,10 +60,6 @@ MVP funcional y desplegado. Los cuatro roles recorren el flujo central completo:
 
 Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.
 
-Base de produccion (comprobado el 2026-12-11 con `pnpm e2e`, `pnpm smoke` y llamadas a las RPC con la anon key): `0001`, `0002`, `0003`, `0005` y `0007`. **Faltan `0008`, `0004`, `0006` y `0009`**, y el frontend desplegado (commit `194fce1` de `origin/main`) ya las usa. Ejecutalas en el SQL Editor en este orden:
+Base de produccion (comprobado el 2026-12-11 con `pnpm e2e`, `pnpm smoke` y llamadas a las RPC con la anon key): `0001` a `0009`. **Falta `0010_material_declarado_sin_fk.sql`**: la 0007 dejo dos FK de `collections` a `material_types` y PostgREST responde PGRST201, asi que fallan `/reciclador/rutas` y `/organizacion/entregas`. Ejecutala en el SQL Editor; no necesita redeploy.
 
-1. `0008_revisor_sin_ambiguedad.sql`, ya: la 0007 dejo dos FK de `collections` a `profiles` y PostgREST responde PGRST201. Fallan `/reciclador/rutas` y `/organizacion/entregas`.
-2. `0004_invitaciones_y_roles.sql` y enseguida `0006_invitaciones_un_uso.sql`: sin ellas fallan el registro de miembros, `/organizacion/recicladores` (invitaciones) y `/reciclador/progreso` (`my_progress`).
-3. `0009_valor_generado.sql`: agrega el valor generado a `my_progress()`.
-
-Ese orden esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009 pnpm sql:test`. Despues, `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e` y `BASE_URL=https://hackathon-econova.vercel.app pnpm smoke` deben pasar completos. Hoy `pnpm e2e` falla en `create_invite` y `pnpm smoke` marca las paginas de rutas, entregas, recicladores y progreso.
+El orden en que se aplicaron esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009,0010 pnpm sql:test`. Hoy `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e` falla en el paso que lista entregas como la app, y `BASE_URL=https://hackathon-econova.vercel.app pnpm smoke` marca rutas y entregas; con 0010 los dos deben pasar completos.
