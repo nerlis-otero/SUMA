@@ -47,7 +47,7 @@ En los formularios, `?` indica campo opcional. `photo` admite un archivo de imag
 
 ## Lotes (`shipments`)
 
-`Shipment` incluye la fila de `shipments`, `organization.name` y `offer` con `material`. `listShippableOffers` exige oferta en proceso, sin lote y con kg aprobados suficientes. `getBatchTrace` admite visitas sin sesión, devuelve `null` para un código desconocido y valida el JSON de `0002`. El mensaje de `shipBatchAction` contiene el código del lote.
+`Shipment` incluye la fila de `shipments`, `organization.name` y `offer` con `material`. `listShippableOffers` exige oferta en proceso, sin lote y con kg aprobados suficientes. Puede devolver ofertas con `pending_kg > 0`: `ship_batch` las rechaza hasta revisar esas entregas (0005), y la UI muestra el aviso en vez del botón. `getBatchTrace` admite visitas sin sesión, devuelve `null` para un código desconocido y valida el JSON de `0002`. El mensaje de `shipBatchAction` contiene el código del lote.
 
 - `listShippableOffers(): Promise<OfferWithProgress[]>`
 - `listOrgShipments(): Promise<Shipment[]>`
