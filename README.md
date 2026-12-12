@@ -15,7 +15,7 @@ Los **avistadores** (personas o comercios) reportan focos de residuos con foto y
 
 ## Stack
 
-Next.js 16 (App Router) con TypeScript estricto, Tailwind y shadcn/ui. Supabase (Postgres, Auth, Storage, Realtime y RLS) con `@supabase/ssr`. react-leaflet con capas Esri y OpenStreetMap, zod con react-hook-form, `qrcode.react`. pnpm y despliegue en Vercel.
+Next.js 16 (App Router) con TypeScript estricto, Tailwind y shadcn/ui. Supabase (Postgres, Auth, Storage, Realtime y RLS) con `@supabase/ssr`. react-leaflet con capas Esri y OpenStreetMap, zod con react-hook-form, `qrcode.react`. `onnxruntime-web` con CLIP para sugerir el material desde la foto, en el navegador. pnpm y despliegue en Vercel.
 
 No hay backend aparte: la logica de negocio esta en las funciones SQL de `supabase/migrations/0001_schema.sql`.
 
