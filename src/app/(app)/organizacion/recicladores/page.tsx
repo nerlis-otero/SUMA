@@ -43,24 +43,24 @@ export default async function Page() {
       <InvitesPanel invites={invites} />
 
       <section aria-labelledby="miembros" className="space-y-4">
-        <h2 id="miembros" className="text-lg font-bold text-[#1B3B5F]">
+        <h2 id="miembros" className="text-lg font-bold text-foreground">
           Miembros
         </h2>
         {collectors.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-sm text-[#4C6B8A]">Aún no hay recicladores.</p>
+          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-border">
+            <p className="text-sm text-muted-foreground">Aún no hay recicladores.</p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+          <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
             <ul className="suma-stagger divide-y divide-[#E6F0FA] p-2">
               {collectors.map((collector) => (
                 <li
                   key={collector.id}
-                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[#1B3B5F]"
+                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-foreground"
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E5F2FB] text-xs font-bold text-primary"
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-xs font-bold text-primary"
                   >
                     {(collector.full_name.trim()[0] ?? "R").toUpperCase()}
                   </span>

@@ -44,8 +44,8 @@ export function AssignRouteForm({
         </Alert>
       )}
       {(!offers.length || !collectors.length) && (
-        <Alert className="rounded-2xl border-[#D5E6F5] bg-[#F3F9FE]">
-          <AlertDescription className="space-y-1 text-sm text-[#1B3B5F]">
+        <Alert className="rounded-2xl border-border bg-[#F3F9FE]">
+          <AlertDescription className="space-y-1 text-sm text-foreground">
             {!offers.length ? (
               <p>
                 No hay ofertas en proceso para asignar.{" "}

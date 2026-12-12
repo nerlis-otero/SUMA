@@ -23,15 +23,15 @@ export function JoinOrganizationCard() {
   const { onSubmit } = useSubmitKeepingValues(formAction);
 
   return (
-    <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+    <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
       <div className="space-y-4 p-6 pb-4">
         <div className="flex items-start gap-3.5">
           <CollectorRoleIcon className="size-14 shrink-0" />
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-[#1B3B5F]">
+            <h2 className="text-lg font-bold text-foreground">
               Unirme a una organización
             </h2>
-            <p className="text-sm text-[#4C6B8A]">
+            <p className="text-sm text-muted-foreground">
               Como reciclador individual puedes reportar focos, pero las rutas y las entregas a ofertas
               llegan a través de una organización. Pídele a una organización recicladora un código de
               invitación (vale 15 minutos y sirve una sola vez) e ingrésalo aquí.

@@ -137,13 +137,13 @@ export default async function Page() {
       label: "Valor en ofertas completadas",
       hint: "según precios publicados",
       icon: "coin" as const,
-      tone: "bg-[#EAF6DC] text-success",
+      tone: "bg-accent text-success",
       node: <CountUp value={copValue} format="cop" />,
     },
     {
       label: "Focos limpiados",
       icon: "pin" as const,
-      tone: "bg-[#EAF6DC] text-success",
+      tone: "bg-accent text-success",
       node: <CountUp value={stats.spots_cleaned ?? 0} />,
     },
     {
@@ -172,7 +172,7 @@ export default async function Page() {
   const content = (
     <div className="flex flex-col gap-6">
         {/* Héroe de impacto */}
-      <section className="suma-rise relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#1B3B5F] via-[#1E6CB8] to-[#3B9AD9] p-6 text-white shadow-[0_18px_45px_rgba(27,59,95,0.25)] sm:p-8">
+      <section className="suma-rise relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-foreground via-primary to-[#3B9AD9] p-6 text-white shadow-[0_18px_45px_rgba(27,59,95,0.25)] sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-4 -bottom-20 size-64 rounded-full bg-white/5" />
         <div className="relative flex flex-wrap items-center gap-6">
@@ -199,7 +199,7 @@ export default async function Page() {
                 href={`https://wa.me/?text=${waText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "secondary" }), "rounded-full bg-white font-bold text-[#1B3B5F] hover:bg-[#EAF6DC]")}
+                className={cn(buttonVariants({ variant: "secondary" }), "rounded-full bg-white font-bold text-foreground hover:bg-accent")}
               >
                 Compartir por WhatsApp
               </a>
@@ -225,12 +225,12 @@ export default async function Page() {
           <article
             key={tile.label}
             style={{ animationDelay: `${idx * 70}ms` }}
-            className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]"
+            className="min-w-0 rounded-3xl bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1 ring-border"
           >
             <span className={cn("grid size-11 place-items-center rounded-full", tile.tone)}>
               <StatGlyph kind={tile.icon} />
             </span>
-            <p className="mt-2.5 text-xl font-extrabold break-words text-[#1B3B5F] sm:text-2xl">
+            <p className="mt-2.5 text-xl font-extrabold break-words text-foreground sm:text-2xl">
               {tile.node}
             </p>
             <p className="mt-0.5 text-sm font-medium text-muted-foreground">{tile.label}</p>
@@ -242,7 +242,7 @@ export default async function Page() {
       {/* Ranking con podio */}
       <section aria-labelledby="ranking-heading" className="flex flex-col gap-3">
         <div>
-          <h2 id="ranking-heading" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="ranking-heading" className="text-lg font-bold text-foreground">
             Los que más recogen
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -305,7 +305,7 @@ export default async function Page() {
                         >
                           {initials(entry.full_name)}
                         </span>
-                        <p className="w-full truncate text-center text-sm font-bold text-[#1B3B5F]">
+                        <p className="w-full truncate text-center text-sm font-bold text-foreground">
                           {(entry.full_name ?? "Sin nombre").split(/\s+/)[0]}
                           {isMe ? <span className="text-primary"> (Tú)</span> : null}
                         </p>
@@ -348,7 +348,7 @@ export default async function Page() {
                           isMe && "bg-[#EEF7FD] ring-1 ring-primary/40",
                         )}
                       >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-sm font-bold text-[#1B3B5F]">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-sm font-bold text-foreground">
                           {rank}
                         </span>
                         <span
@@ -361,7 +361,7 @@ export default async function Page() {
                           {initials(entry.full_name)}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#1B3B5F]">
+                          <p className="truncate text-sm font-semibold text-foreground">
                             {entry.full_name ?? "Sin nombre"}
                             {isMe ? <span className="ml-1.5 text-xs font-bold text-primary">(Tú)</span> : null}
                           </p>
@@ -372,7 +372,7 @@ export default async function Page() {
                             />
                           </div>
                         </div>
-                        <span className="shrink-0 text-sm font-extrabold text-[#1B3B5F]">
+                        <span className="shrink-0 text-sm font-extrabold text-foreground">
                           {formatKg(entry.kg ?? 0)}
                         </span>
                       </li>

@@ -20,13 +20,13 @@ export function BecomeCollectorCard() {
   const [kind, setKind] = useState<"individual" | "miembro">("individual");
 
   return (
-    <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+    <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
       <div className="space-y-5 p-6 pb-4">
         <div className="flex items-start gap-3.5">
           <CollectorRoleIcon className="size-14 shrink-0" />
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-[#1B3B5F]">Quiero ser reciclador</h2>
-            <p className="text-sm text-[#4C6B8A]">
+            <h2 className="text-lg font-bold text-foreground">Quiero ser reciclador</h2>
+            <p className="text-sm text-muted-foreground">
               Al cambiar de rol se cambia tu panel: dejarás de ver el de avistador y pasarás al de reciclador.
             </p>
           </div>
@@ -38,13 +38,13 @@ export function BecomeCollectorCard() {
               className={cn(
                 "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
                 kind === "individual"
-                  ? "border-[#257BC0] bg-[#EEF7FE] text-[#1B3B5F]"
-                  : "border-[#D5E6F5] bg-white text-[#4C6B8A] hover:bg-[#F7FBFF]",
+                  ? "border-[#257BC0] bg-[#EEF7FE] text-foreground"
+                  : "border-border bg-white text-muted-foreground hover:bg-[#F7FBFF]",
               )}
             >
               <input
                 type="radio"
-                className="size-5 shrink-0 accent-[#1E6CB8]"
+                className="size-5 shrink-0 accent-primary"
                 name="kind"
                 value="individual"
                 checked={kind === "individual"}
@@ -56,13 +56,13 @@ export function BecomeCollectorCard() {
               className={cn(
                 "flex min-h-12 cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
                 kind === "miembro"
-                  ? "border-[#257BC0] bg-[#EEF7FE] text-[#1B3B5F]"
-                  : "border-[#D5E6F5] bg-white text-[#4C6B8A] hover:bg-[#F7FBFF]",
+                  ? "border-[#257BC0] bg-[#EEF7FE] text-foreground"
+                  : "border-border bg-white text-muted-foreground hover:bg-[#F7FBFF]",
               )}
             >
               <input
                 type="radio"
-                className="size-5 shrink-0 accent-[#1E6CB8]"
+                className="size-5 shrink-0 accent-primary"
                 name="kind"
                 value="miembro"
                 checked={kind === "miembro"}

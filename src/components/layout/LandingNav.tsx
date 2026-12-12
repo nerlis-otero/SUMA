@@ -68,7 +68,7 @@ export function LandingNav({ links }: { links: readonly LandingLink[] }) {
               className={cn(
                 "group relative py-1 text-sm transition-colors",
                 isActive
-                  ? "font-semibold text-[#1B3B5F]"
+                  ? "font-semibold text-foreground"
                   : "font-medium text-[#3C5C7D] hover:text-primary",
               )}
             >
@@ -93,14 +93,14 @@ export function LandingNav({ links }: { links: readonly LandingLink[] }) {
       >
         <summary
           aria-label="Abrir menú de navegación"
-          className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-[#1B3B5F] ring-1 ring-[#C8DEF1] transition-colors hover:bg-[#E5F2FB] sm:px-4 [&::-webkit-details-marker]:hidden"
+          className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-foreground ring-1 ring-input transition-colors hover:bg-secondary sm:px-4 [&::-webkit-details-marker]:hidden"
         >
           Menú
           <span aria-hidden="true" className={cn("transition-transform", open && "rotate-180")}>▾</span>
         </summary>
         <nav
           aria-label="Navegación móvil"
-          className="absolute top-full right-4 z-40 mt-2 flex w-56 max-w-[calc(100vw-2rem)] flex-col rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(27,59,95,0.18)] ring-1 ring-[#D5E6F5]"
+          className="absolute top-full right-4 z-40 mt-2 flex w-56 max-w-[calc(100vw-2rem)] flex-col rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(27,59,95,0.18)] ring-1 ring-border"
         >
           {links.map((item) => {
             const isActive = active === item.href.slice(1);
@@ -114,8 +114,8 @@ export function LandingNav({ links }: { links: readonly LandingLink[] }) {
                   setOpen(false);
                 }}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-xl px-3 text-sm hover:bg-[#E5F2FB] hover:text-[#1B3B5F]",
-                  isActive ? "bg-[#E5F2FB] font-bold text-[#1B3B5F]" : "font-medium text-[#385778]",
+                  "inline-flex min-h-11 items-center rounded-xl px-3 text-sm hover:bg-secondary hover:text-foreground",
+                  isActive ? "bg-secondary font-bold text-foreground" : "font-medium text-[#385778]",
                 )}
               >
                 {item.label}
@@ -125,7 +125,7 @@ export function LandingNav({ links }: { links: readonly LandingLink[] }) {
           <a
             href="/impacto"
             onClick={() => setOpen(false)}
-            className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-[#385778] hover:bg-[#E5F2FB] hover:text-[#1B3B5F]"
+            className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-[#385778] hover:bg-secondary hover:text-foreground"
           >
             Impacto
           </a>

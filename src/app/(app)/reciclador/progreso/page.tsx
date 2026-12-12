@@ -331,7 +331,7 @@ export default async function Page() {
   const recent = collections.slice(0, 5);
   const reviewBadge: Record<string, string> = {
     pendiente: "bg-[#FFF6DF] text-[#8E5B00]",
-    aprobada: "bg-[#EAF6DC] text-[#2A5B10]",
+    aprobada: "bg-accent text-[#2A5B10]",
     rechazada: "bg-[#FEECEC] text-[#B42318]",
   };
 
@@ -343,20 +343,20 @@ export default async function Page() {
       />
 
       {/* Héroe de nivel */}
-      <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <article className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
         <div className="flex flex-wrap items-center gap-5 p-6 pb-4">
           <LevelRing pct={levelPct}>
-            <span className="text-xl font-extrabold text-[#1B3B5F]">{initials}</span>
+            <span className="text-xl font-extrabold text-foreground">{initials}</span>
             <span className="text-[11px] font-bold tracking-wide text-success uppercase">
               Nivel {levelIndex + 1}
             </span>
           </LevelRing>
 
           <div className="min-w-64 flex-1">
-            <p className="text-xs font-semibold tracking-wide text-[#4C6B8A] uppercase">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {level.name}
             </p>
-            <p className="mt-0.5 text-3xl font-extrabold text-[#1B3B5F]">
+            <p className="mt-0.5 text-3xl font-extrabold text-foreground">
               <CountUp value={kgApproved} format="kg" />
               <span className="text-base font-semibold text-muted-foreground"> aprobados</span>
             </p>
@@ -398,11 +398,11 @@ export default async function Page() {
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#E6F0FA] px-6 py-3 text-sm text-[#4C6B8A]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[#E6F0FA] px-6 py-3 text-sm text-muted-foreground">
           <span className="rounded-full bg-[#FFF6DF] px-3 py-1 text-xs font-semibold text-[#8E5B00]">
             Pendientes: {progress.collections_pending}
           </span>
-          <span className="rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
+          <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-[#2A5B10]">
             Aprobadas: {progress.collections_approved}
           </span>
           <span className="rounded-full bg-[#FEECEC] px-3 py-1 text-xs font-semibold text-[#B42318]">
@@ -410,12 +410,12 @@ export default async function Page() {
           </span>
           <span className="text-xs">
             Última entrega:{" "}
-            <strong className="font-semibold text-[#1B3B5F]">
+            <strong className="font-semibold text-foreground">
               {progress.last_delivery_at ? formatDate(progress.last_delivery_at) : "Sin entregas"}
             </strong>
           </span>
         </div>
-        <p className="px-6 pb-3 text-xs text-[#4C6B8A]">
+        <p className="px-6 pb-3 text-xs text-muted-foreground">
           *Estimado según el precio por kg de cada oferta y tus kg aprobados. El pago lo gestiona tu organización.
         </p>
         <CardWaveBottom variant="green" />
@@ -424,10 +424,10 @@ export default async function Page() {
       {/* Misión semanal + racha */}
       <section
         aria-labelledby="tu-semana"
-        className="rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
+        className="rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="tu-semana" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="tu-semana" className="text-lg font-bold text-foreground">
             Misión de esta semana
           </h2>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3E0] px-3 py-1 text-xs font-bold text-[#9A5B00]">
@@ -438,10 +438,10 @@ export default async function Page() {
 
         <div className="mt-4 grid gap-5 sm:grid-cols-3">
           <div className="min-w-0 sm:col-span-2">
-            <p className="text-xs font-semibold tracking-wide text-[#4C6B8A] uppercase">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Kg aprobados esta semana
             </p>
-            <p className="mt-1 text-2xl font-extrabold text-[#1B3B5F]">
+            <p className="mt-1 text-2xl font-extrabold text-foreground">
               <CountUp value={kgThisWeek} format="kg" />
               <span className="text-base font-semibold text-muted-foreground">
                 {" "}
@@ -461,7 +461,7 @@ export default async function Page() {
                 style={{ width: `${weeklyPct}%` }}
               />
             </div>
-            <p className="mt-1.5 text-xs text-[#4C6B8A]">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               {kgPrevWeek === 0 && kgThisWeek > 0
                 ? "Primera semana con entregas aprobadas registrada"
                 : deltaWeek >= 0
@@ -469,14 +469,14 @@ export default async function Page() {
                   : `${formatKg(Math.abs(deltaWeek))} menos que la semana pasada (${formatKg(kgPrevWeek)})`}
             </p>
           </div>
-          <div className="min-w-0 rounded-2xl bg-[#F4FAFF] p-4 ring-1 ring-[#D5E6F5]">
-            <p className="text-xs font-semibold tracking-wide text-[#4C6B8A] uppercase">
+          <div className="min-w-0 rounded-2xl bg-[#F4FAFF] p-4 ring-1 ring-border">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Próximo hito
             </p>
-            <p className="mt-1 text-xl font-extrabold text-[#1B3B5F]">
+            <p className="mt-1 text-xl font-extrabold text-foreground">
               {nextLevel ? formatKg(nextLevel.min) : formatKg(kgApproved)}
             </p>
-            <p className="mt-1 text-xs text-[#4C6B8A]">
+            <p className="mt-1 text-xs text-muted-foreground">
               Faltan {formatKg(remainingToNext)}
               {avgPrice > 0 ? ` ≈ ${formatCOP(remainingToNext * avgPrice)}` : ""} para subir
               de nivel
@@ -488,7 +488,7 @@ export default async function Page() {
       {/* Logros */}
       <section aria-labelledby="logros" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="logros" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="logros" className="text-lg font-bold text-foreground">
             Logros
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -502,7 +502,7 @@ export default async function Page() {
               style={{ animationDelay: `${idx * 55}ms` }}
               className={cn(
                 "suma-rise flex flex-col items-start gap-2.5 rounded-3xl sm:flex-row sm:gap-3 bg-white p-4 shadow-[0_10px_28px_rgba(27,59,95,0.06)] ring-1",
-                badge.unlocked ? "ring-success/40" : "opacity-70 ring-[#D5E6F5]",
+                badge.unlocked ? "ring-success/40" : "opacity-70 ring-border",
               )}
             >
               <span
@@ -518,7 +518,7 @@ export default async function Page() {
                 <BadgeGlyph kind={badge.icon} />
               </span>
               <div className="min-w-0">
-                <h3 className="text-sm leading-snug font-bold text-[#1B3B5F]">{badge.label}</h3>
+                <h3 className="text-sm leading-snug font-bold text-foreground">{badge.label}</h3>
                 <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{badge.desc}</p>
                 <p
                   className={cn(
@@ -538,17 +538,17 @@ export default async function Page() {
       <div className="grid gap-6 lg:grid-cols-5">
         <section
           aria-labelledby="tu-impacto"
-          className="min-w-0 rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5] lg:col-span-2"
+          className="min-w-0 rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border lg:col-span-2"
         >
-          <h2 id="tu-impacto" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="tu-impacto" className="text-lg font-bold text-foreground">
             Tu impacto
           </h2>
           <dl className="mt-3 divide-y divide-[#E6F0FA]">
             {impactRows.map((row) => (
               <div key={row.label} className="flex items-baseline justify-between gap-3 py-2.5">
-                <dt className="min-w-0 flex-1 text-sm text-[#4C6B8A]">{row.label}</dt>
+                <dt className="min-w-0 flex-1 text-sm text-muted-foreground">{row.label}</dt>
                 <dd className="min-w-0 text-right break-words">
-                  <span className="block text-sm font-bold text-[#1B3B5F]">{row.value}</span>
+                  <span className="block text-sm font-bold text-foreground">{row.value}</span>
                   {row.hint ? <span className="block text-xs text-muted-foreground">{row.hint}</span> : null}
                 </dd>
               </div>
@@ -558,9 +558,9 @@ export default async function Page() {
 
         <section
           aria-labelledby="actividad-reciente"
-          className="min-w-0 rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5] lg:col-span-3"
+          className="min-w-0 rounded-3xl bg-white p-6 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border lg:col-span-3"
         >
-          <h2 id="actividad-reciente" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="actividad-reciente" className="text-lg font-bold text-foreground">
             Actividad reciente
           </h2>
           {recent.length === 0 ? (
@@ -580,7 +580,7 @@ export default async function Page() {
               {recent.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[#1B3B5F]">
+                    <p className="truncate text-sm font-semibold text-foreground">
                       {formatKg(c.weight_kg)} · {c.material.category} · {c.material.presentation}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">

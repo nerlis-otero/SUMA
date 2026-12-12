@@ -9,7 +9,7 @@ import type { Enums } from "@/types/database";
 
 const REVIEW_STYLES: Record<Enums<"review_status">, string> = {
   pendiente: "bg-[#FFF6DF] text-[#8E5B00]",
-  aprobada: "bg-[#EAF6DC] text-[#2A5B10]",
+  aprobada: "bg-accent text-[#2A5B10]",
   rechazada: "bg-[#FEECEC] text-[#B42318]",
 };
 
@@ -37,10 +37,10 @@ export function CollectionCard({
     : undefined;
 
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+    <article className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
       <div className="space-y-4 p-5 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="break-words text-base font-bold text-[#1B3B5F]">
+          <h3 className="break-words text-base font-bold text-foreground">
             {collection.collector.full_name}
           </h3>
           <span
@@ -59,7 +59,7 @@ export function CollectionCard({
               href={collection.photo_url}
               target="_blank"
               rel="noreferrer"
-              className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-[#D5E6F5]"
+              className="shrink-0 overflow-hidden rounded-2xl ring-1 ring-border"
             >
               {/* La URL de evidencia proviene del bucket público de Supabase. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,30 +76,30 @@ export function CollectionCard({
 
           <dl className="min-w-0 flex-1 space-y-1.5 text-sm">
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#4C6B8A]">Material:</dt>
-              <dd className="text-right font-semibold text-[#1B3B5F]">
+              <dt className="text-muted-foreground">Material:</dt>
+              <dd className="text-right font-semibold text-foreground">
                 {collection.material.category} · {collection.material.presentation}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#4C6B8A]">Estado:</dt>
+              <dt className="text-muted-foreground">Estado:</dt>
               <dd>
-                <span className="inline-block rounded-full bg-[#E5F2FB] px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <span className="inline-block rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-primary">
                   {MATERIAL_CONDITION_LABELS[collection.material_condition]}
                 </span>
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#4C6B8A]">Peso:</dt>
-              <dd className="text-right font-semibold text-[#1B3B5F]">
+              <dt className="text-muted-foreground">Peso:</dt>
+              <dd className="text-right font-semibold text-foreground">
                 {weightAdjusted
                   ? `Declarado ${formatKg(collection.declared_weight_kg)} · Recibido ${formatKg(collection.weight_kg)}`
                   : formatKg(collection.weight_kg)}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#4C6B8A]">Origen:</dt>
-              <dd className="break-words text-right font-medium text-[#1B3B5F]">
+              <dt className="text-muted-foreground">Origen:</dt>
+              <dd className="break-words text-right font-medium text-foreground">
                 {collection.origin ?? "Sin origen indicado"}
               </dd>
             </div>
@@ -107,7 +107,7 @@ export function CollectionCard({
         </div>
 
         {(materialAdjusted || conditionAdjusted) && (
-          <p className="rounded-xl bg-[#F3F9FE] px-3 py-1.5 text-xs text-[#4C6B8A]">
+          <p className="rounded-xl bg-[#F3F9FE] px-3 py-1.5 text-xs text-muted-foreground">
             Declarado inicialmente:{" "}
             {declaredMaterial
               ? `${declaredMaterial.category} · ${declaredMaterial.presentation}`

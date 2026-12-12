@@ -70,7 +70,7 @@ export function PendingCollections({
             >
               <input type="hidden" name="collection_id" value={collection.id} />
               <input type="hidden" name="approve" value="true" />
-              <div className="grid gap-2.5 rounded-2xl bg-[#F4FAFF] p-3 ring-1 ring-[#D5E6F5] sm:grid-cols-[7.5rem_minmax(0,1.6fr)_minmax(0,1fr)]">
+              <div className="grid gap-2.5 rounded-2xl bg-[#F4FAFF] p-3 ring-1 ring-border sm:grid-cols-[7.5rem_minmax(0,1.6fr)_minmax(0,1fr)]">
                 <div className="space-y-1">
                   <Label htmlFor={`weight_${collection.id}`} className="text-xs">
                     Peso recibido (kg)

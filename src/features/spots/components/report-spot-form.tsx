@@ -106,7 +106,7 @@ export function ReportSpotForm({
           </Alert>
         ) : state.ok ? (
           <Alert className="rounded-2xl border-[#CBE6B0] bg-[#F2FAEC]">
-            <AlertDescription className="text-[#1B3B5F]">
+            <AlertDescription className="text-foreground">
               <span className="font-semibold">
                 {state.message ?? "Foco reportado. Ya aparece en el mapa"}{" "}
               </span>

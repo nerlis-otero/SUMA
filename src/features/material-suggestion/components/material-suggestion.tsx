@@ -115,7 +115,7 @@ export function MaterialSuggestion({
             : "¡Hola! Soy SUMI, tu asistente de IA. Sube la foto del foco o de tu entrega y te ayudo a identificar el material en segundos.";
 
   return (
-    <div className="suma-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#F2F9FE] to-[#EAF6DC] p-4 shadow-[0_10px_28px_rgba(27,59,95,0.08)] ring-2 ring-primary/25 sm:p-5">
+    <div className="suma-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#F2F9FE] to-accent p-4 shadow-[0_10px_28px_rgba(27,59,95,0.08)] ring-2 ring-primary/25 sm:p-5">
       <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:gap-4 sm:text-left">
         <div className="flex shrink-0 flex-col items-center gap-1.5">
           <AiMascot mood={mood} className="suma-float size-24 sm:size-28" />

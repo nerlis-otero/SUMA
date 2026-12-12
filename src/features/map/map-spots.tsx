@@ -24,7 +24,7 @@ export function SpotCounts({ spots }: { spots: MapSpot[] }) {
       {items.map((item) => (
         <li
           key={item.label}
-          className="inline-flex items-center gap-2 rounded-full bg-[#F3F9FE] px-3.5 py-1 font-medium text-[#1B3B5F] ring-1 ring-[#D5E6F5]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#F3F9FE] px-3.5 py-1 font-medium text-foreground ring-1 ring-border"
         >
           <SpotGlyph status={item.status} size={16} />
           <span>

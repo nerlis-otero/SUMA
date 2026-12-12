@@ -48,7 +48,7 @@ export function InviteShare({
   return (
     <div className="space-y-3 rounded-2xl bg-[#F2FAEC] p-4 ring-1 ring-[#CBE6B0]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <code className="font-mono text-xl font-extrabold tracking-wider text-[#1B3B5F] select-all">
+        <code className="font-mono text-xl font-extrabold tracking-wider text-foreground select-all">
           {code}
         </code>
         {minutesLeft !== null ? (

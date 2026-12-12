@@ -118,7 +118,7 @@ export default async function Page({
           />
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center gap-2">
-              <h1 className="font-mono text-lg font-bold text-[#1B3B5F]">
+              <h1 className="font-mono text-lg font-bold text-foreground">
                 <span className="sr-only">Lote </span>
                 {trace.code}
               </h1>
@@ -156,7 +156,7 @@ export default async function Page({
             </dl>
 
             <div className="mt-5 border-t border-[#E6F0FA] pt-4">
-              <h2 className="text-sm font-bold text-[#1B3B5F]">Recorrido del lote</h2>
+              <h2 className="text-sm font-bold text-foreground">Recorrido del lote</h2>
               <ol className="mt-3 space-y-4">
                 {steps.map((step, i) => (
                   <li
@@ -188,7 +188,7 @@ export default async function Page({
                       )}
                     </span>
                     <div className="min-w-0 pb-1">
-                      <p className="text-sm font-semibold text-[#1B3B5F]">
+                      <p className="text-sm font-semibold text-foreground">
                         {step.title}
                         {step.date ? (
                           <span className="font-normal text-muted-foreground">
@@ -203,7 +203,7 @@ export default async function Page({
                 ))}
               </ol>
 
-              <p className="mt-4 rounded-2xl bg-[#F2FAEC] px-4 py-3 text-sm text-[#1B3B5F] ring-1 ring-[#CBE6B0]">
+              <p className="mt-4 rounded-2xl bg-[#F2FAEC] px-4 py-3 text-sm text-foreground ring-1 ring-[#CBE6B0]">
                 {isPet ? (
                   <>
                     ≈ <strong>{bottleText} botellas PET de 600 ml</strong> que no llegaron al
@@ -243,7 +243,7 @@ export default async function Page({
         </Card>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-base font-bold text-[#1B3B5F]">
+          <h2 className="text-base font-bold text-foreground">
             Entregas que componen el lote
           </h2>
           {trace.items.length === 0 ? (
@@ -263,7 +263,7 @@ export default async function Page({
                         />
                       ) : null}
                       <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-                        <span className="font-semibold text-[#1B3B5F]">
+                        <span className="font-semibold text-foreground">
                           {formatKg(item.weight_kg)} · {item.category} ·{" "}
                           {item.presentation}
                         </span>

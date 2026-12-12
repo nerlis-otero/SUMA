@@ -46,13 +46,13 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
             return (
             <article
               key={offer.id}
-              className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
+              className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border"
             >
               <div className="flex items-start gap-3 p-5 pb-3">
                 <PetBottleIllustration presentation={offer.material.presentation} />
                 <div className="min-w-0 flex-1 space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="text-base font-bold text-[#1B3B5F]">
+                    <h3 className="text-base font-bold text-foreground">
                       {offer.material.category} · {offer.material.presentation}
                     </h3>
                     {blocked ? (
@@ -60,7 +60,7 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
                         Entregas por revisar
                       </span>
                     ) : (
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-accent px-3 py-1 text-xs font-semibold text-[#2A5B10]">
                         Lista para envío
                       </span>
                     )}
@@ -68,14 +68,14 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
                   <p className="break-words text-sm font-medium text-[#385778]">
                     {offer.company.company_name ?? offer.company.full_name}
                   </p>
-                  <p className="text-sm text-[#4C6B8A]">
-                    <strong className="font-semibold text-[#1B3B5F]">
+                  <p className="text-sm text-muted-foreground">
+                    <strong className="font-semibold text-foreground">
                       {formatKg(offer.approved_kg)}
                     </strong>{" "}
                     aprobados de {formatKg(offer.quantity_kg)} pedidos
                   </p>
                   {blocked ? (
-                    <p className="text-sm text-[#4C6B8A]">
+                    <p className="text-sm text-muted-foreground">
                       Quedan {formatKg(offer.pending_kg)} en entregas pendientes. Revísalas antes de enviar
                       el lote.{" "}
                       <Link href="/organizacion/entregas" className="font-semibold text-primary underline">

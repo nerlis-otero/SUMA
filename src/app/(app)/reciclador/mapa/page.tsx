@@ -30,20 +30,20 @@ export default async function Page() {
 
       <section
         aria-labelledby="mi-ruta-heading"
-        className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
+        className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border"
       >
         <div>
-          <h2 id="mi-ruta-heading" className="text-lg font-bold text-[#1B3B5F]">
+          <h2 id="mi-ruta-heading" className="text-lg font-bold text-foreground">
             Mi ruta de hoy
           </h2>
-          <p className="mt-1 text-sm text-[#4C6B8A]">
+          <p className="mt-1 text-sm text-muted-foreground">
             Tus recogidas asignadas, ordenadas desde tu ubicación actual.
           </p>
         </div>
         <RecyclerRouteMapLazy assigned={assigned} />
       </section>
 
-      <div className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="space-y-4 rounded-3xl bg-white p-5 shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
         <SpotCounts spots={spots} />
         <SpotsMapLazy spots={toMapSpots(spots)} />
       </div>

@@ -92,10 +92,10 @@ function CollectionFormFields({
   // La revalidación puede quitar la última ruta asignada después del envío.
   if (state.ok || routes.length === 0) {
     return (
-      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
         <div className="space-y-4 p-6">
           <Alert className="rounded-2xl border-[#CBE6B0] bg-[#F4FAEC]">
-            <AlertDescription className="space-y-2 text-[#1B3B5F]">
+            <AlertDescription className="space-y-2 text-foreground">
               <p className="font-semibold">
                 {state.ok ? "Entrega enviada para revisión" : "No tienes rutas asignadas."}
               </p>
@@ -121,7 +121,7 @@ function CollectionFormFields({
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+    <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
       <div className="p-6 pb-4">
         <form
           action={formAction}

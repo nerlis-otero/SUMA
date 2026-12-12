@@ -14,7 +14,7 @@ import { OnboardingTrigger } from "@/features/onboarding/OnboardingTrigger";
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
   empresa: "bg-[#EEF0F4] text-foreground",
-  organizacion: "bg-[#EAF6DC] text-[#2A5B10]",
+  organizacion: "bg-accent text-[#2A5B10]",
   reciclador: "bg-[#E3F1FC] text-primary",
   avistador: "bg-[#E2F5F1] text-[#146C5F]",
 };
@@ -37,7 +37,7 @@ export function CompanyShell({
   const roleBadgeClass = ROLE_BADGE_STYLES[profile.role];
 
   return (
-    <div className="relative flex min-h-screen bg-gradient-to-b from-[#EAF4FD] via-[#F4FAFF] to-[#E2F0FB] text-[#1B3B5F]">
+    <div className="relative flex min-h-screen bg-gradient-to-b from-[#EAF4FD] via-[#F4FAFF] to-[#E2F0FB] text-foreground">
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
@@ -59,7 +59,7 @@ export function CompanyShell({
       </svg>
 
       {/* Sidebar izquierdo en escritorio */}
-      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-[#D5E6F5] bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex">
+      <aside className="relative z-20 hidden w-60 shrink-0 flex-col justify-between border-r border-border bg-white/95 shadow-[4px_0_24px_rgba(27,59,95,0.04)] backdrop-blur md:flex">
         <div className="space-y-6 py-6">
           <div className="flex justify-center px-4">
             <Link href={homeForRole(profile.role)} className="inline-flex flex-col items-center gap-1">
@@ -94,7 +94,7 @@ export function CompanyShell({
       {/* Columna principal */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col max-md:pb-[calc(3.75rem+env(safe-area-inset-bottom))]">
         {/* Cabecera móvil */}
-        <header className="sticky top-0 z-30 border-b border-[#D5E6F5] bg-white/95 px-4 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-30 border-b border-border bg-white/95 px-4 backdrop-blur md:hidden">
           <div className="flex items-center justify-between gap-3 py-3">
             <Link href={homeForRole(profile.role)} className="shrink-0">
               <SumaLogo markClassName={SUMA_LOGO_HEADER_CLASS} />
@@ -128,9 +128,9 @@ export function CompanyShell({
         {/* Cabecera superior en escritorio */}
         <header className="hidden items-center justify-between gap-4 px-8 pt-5 pb-2 md:flex">
           <div className="w-24" aria-hidden="true" />
-          <div className="flex items-center gap-2.5 rounded-full bg-white/95 py-1.5 pr-2 pl-4 shadow-[0_6px_22px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]">
+          <div className="flex items-center gap-2.5 rounded-full bg-white/95 py-1.5 pr-2 pl-4 shadow-[0_6px_22px_rgba(27,59,95,0.08)] ring-1 ring-border">
             <div className="text-right leading-tight">
-              <div className="max-w-44 truncate text-sm font-semibold text-[#1B3B5F]">
+              <div className="max-w-44 truncate text-sm font-semibold text-foreground">
                 {displayName}
               </div>
               <span className={cn("inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold", roleBadgeClass)}>
@@ -148,7 +148,7 @@ export function CompanyShell({
               </Link>
             ) : (
               <span
-                className="grid size-8 place-items-center rounded-full bg-[#F1F7FD] text-primary ring-1 ring-[#D5E6F5]"
+                className="grid size-8 place-items-center rounded-full bg-[#F1F7FD] text-primary ring-1 ring-border"
                 aria-hidden="true"
               >
                 <svg viewBox="0 0 20 20" fill="none" className="size-4">

@@ -31,7 +31,7 @@ function formatDeadline(iso: string) {
 function OfferRowIcon({ kind }: { kind: "condition" | "weight" | "price" | "total" | "date" | "company" }) {
   if (kind === "condition") {
     return (
-      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true">
         <path d="M5 5.5C5 3.8 6.3 2.5 8 2.5C9.7 2.5 11 3.8 11 5.5" stroke="currentColor" strokeWidth="1.4" />
         <path d="M3.2 5.5H12.8L13.8 13.5H2.2L3.2 5.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
       </svg>
@@ -39,7 +39,7 @@ function OfferRowIcon({ kind }: { kind: "condition" | "weight" | "price" | "tota
   }
   if (kind === "weight") {
     return (
-      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true">
         <path d="M3 5.2L8 2.5L13 5.2V10.8L8 13.5L3 10.8V5.2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
         <path d="M3 5.2L8 8L13 5.2M8 8V13.5" stroke="currentColor" strokeWidth="1.3" />
       </svg>
@@ -47,7 +47,7 @@ function OfferRowIcon({ kind }: { kind: "condition" | "weight" | "price" | "tota
   }
   if (kind === "price") {
     return (
-      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true">
         <path
           d="M2.8 8.3V3.8C2.8 3.2 3.2 2.8 3.8 2.8H8.3L13.2 7.7L8.7 12.2L2.8 8.3Z"
           stroke="currentColor"
@@ -60,7 +60,7 @@ function OfferRowIcon({ kind }: { kind: "condition" | "weight" | "price" | "tota
   }
   if (kind === "total") {
     return (
-      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true">
         <rect x="2" y="3.8" width="12" height="8.4" rx="1.6" stroke="currentColor" strokeWidth="1.4" />
         <circle cx="8" cy="8" r="1.7" stroke="currentColor" strokeWidth="1.3" />
       </svg>
@@ -68,14 +68,14 @@ function OfferRowIcon({ kind }: { kind: "condition" | "weight" | "price" | "tota
   }
   if (kind === "date") {
     return (
-      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true">
         <rect x="2.5" y="3.5" width="11" height="10" rx="1.6" stroke="currentColor" strokeWidth="1.4" />
         <path d="M2.5 6.8H13.5M5.5 2V4.2M10.5 2V4.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-[#4C6B8A]" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true">
       <rect x="3" y="2.5" width="10" height="11" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
       <path d="M5.5 5.5H7.2M8.8 5.5H10.5M5.5 8H7.2M8.8 8H10.5M6.8 13.5V10.8H9.2V13.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
@@ -112,75 +112,75 @@ export function AvailableOffers({ offers }: { offers: Offer[] }) {
         {offers.map((offer) => (
           <article
             key={offer.id}
-            className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]"
+            className="flex flex-col justify-between overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border"
           >
             <div className="space-y-4 p-5 pb-3">
               <div className="flex items-start gap-3">
                 <PetBottleIllustration presentation={offer.material.presentation} />
                 <div className="min-w-0 flex-1 space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="text-base font-bold leading-snug text-[#1B3B5F]">
+                    <h3 className="text-base font-bold leading-snug text-foreground">
                       {offer.material.category} · {offer.material.presentation}
                     </h3>
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-accent px-3 py-1 text-xs font-semibold text-[#2A5B10]">
                       Disponible
                     </span>
                   </div>
 
                   <dl className="space-y-1.5 text-sm">
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
                         <OfferRowIcon kind="condition" />
                         Estado:
                       </dt>
                       <dd>
-                        <span className="inline-block rounded-full bg-[#E5F2FB] px-2.5 py-0.5 text-xs font-semibold text-primary">
+                        <span className="inline-block rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-primary">
                           {MATERIAL_CONDITION_LABELS[offer.material_condition]}
                         </span>
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
                         <OfferRowIcon kind="weight" />
                         Cantidad:
                       </dt>
-                      <dd className="font-semibold text-[#1B3B5F]">
+                      <dd className="font-semibold text-foreground">
                         {formatKg(offer.quantity_kg)}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
                         <OfferRowIcon kind="price" />
                         Precio por kg:
                       </dt>
-                      <dd className="font-semibold text-[#1B3B5F]">
+                      <dd className="font-semibold text-foreground">
                         {formatCOP(offer.price_per_kg)}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
                         <OfferRowIcon kind="total" />
                         Valor total:
                       </dt>
-                      <dd className="font-semibold text-[#1B3B5F]">
+                      <dd className="font-semibold text-foreground">
                         {formatCOP(offer.total_value)}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
                         <OfferRowIcon kind="date" />
                         Plazo:
                       </dt>
-                      <dd className="font-medium text-[#1B3B5F]">
+                      <dd className="font-medium text-foreground">
                         {offer.expires_at ? formatDeadline(offer.expires_at) : "Sin plazo"}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 text-[#4C6B8A]">
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
                         <OfferRowIcon kind="company" />
                         Empresa:
                       </dt>
-                      <dd className="truncate font-medium text-[#1B3B5F]">
+                      <dd className="truncate font-medium text-foreground">
                         {offer.company.company_name ?? offer.company.full_name}
                       </dd>
                     </div>

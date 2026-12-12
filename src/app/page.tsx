@@ -119,10 +119,10 @@ export default async function Page() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-[#1B3B5F]">
+    <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-foreground">
       {/* Barra de navegación flotante */}
       <header className="sticky top-0 z-30 px-4 pt-4">
-        <div className="suma-fade mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
+        <div className="suma-fade mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full bg-white/95 px-3 py-2 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-border backdrop-blur sm:gap-4 sm:px-6 sm:py-2.5">
           <Link href="/" className="shrink-0">
             <SumaLogo markClassName={SUMA_LOGO_HEADER_CLASS} />
           </Link>
@@ -168,7 +168,7 @@ export default async function Page() {
             <div className="relative z-10 space-y-6 lg:col-span-6">
               <div className="relative inline-block">
                 <HeroTitle
-                  className="text-4xl font-extrabold tracking-tight text-[#1B3B5F] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
+                  className="text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
                   words={[
                     { text: "Juntos" },
                     { text: "por" },
@@ -230,7 +230,7 @@ export default async function Page() {
                 </Link>
                 <a
                   href="#como-funciona"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-[#1B3B5F] ring-1 ring-[#C8DEF1] transition-colors hover:bg-[#E5F2FB]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-5 py-3 text-sm font-semibold text-foreground ring-1 ring-input transition-colors hover:bg-secondary"
                 >
                   Ver cómo funciona
                   <span aria-hidden="true">↓</span>
@@ -278,7 +278,7 @@ export default async function Page() {
                 </div>
 
                 {/* Emblema circular flotante */}
-                <div className="absolute -bottom-5 left-2 rounded-full bg-white p-2 shadow-[0_12px_28px_rgba(27,59,95,0.16)] ring-1 ring-[#D5E6F5] sm:-left-6 sm:bottom-6 sm:p-2.5">
+                <div className="absolute -bottom-5 left-2 rounded-full bg-white p-2 shadow-[0_12px_28px_rgba(27,59,95,0.16)] ring-1 ring-border sm:-left-6 sm:bottom-6 sm:p-2.5">
                   <SumaMark className="size-16 sm:size-22" animate="float" />
                 </div>
               </div>
@@ -289,7 +289,7 @@ export default async function Page() {
         {/* Tarjeta blanca horizontal de los 4 actores */}
         <section id="para-quien" className="relative z-20 mx-auto -mt-8 max-w-6xl scroll-mt-28 px-4">
           <Reveal>
-          <div className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] sm:p-8">
+          <div className="rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(27,59,95,0.08)] ring-1 ring-border sm:p-8">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {ROLES.map(({ title, description, Icon }) => (
                 <div
@@ -298,8 +298,8 @@ export default async function Page() {
                 >
                   <Icon className="size-14 shrink-0" />
                   <div className="space-y-1">
-                    <h2 className="text-base font-bold text-[#1B3B5F]">{title}</h2>
-                    <p className="text-sm leading-snug text-[#4C6B8A]">
+                    <h2 className="text-base font-bold text-foreground">{title}</h2>
+                    <p className="text-sm leading-snug text-muted-foreground">
                       {description}
                     </p>
                   </div>
@@ -311,13 +311,13 @@ export default async function Page() {
         </section>
 
         {/* Sección "¿Cómo funciona?" */}
-        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 py-10 sm:py-12">
+        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-28 border-t border-border/70 px-4 py-10 sm:py-12">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Texto introductorio izquierda */}
             <Reveal className="lg:col-span-4">
             <div className="space-y-4">
               <div className="inline-block">
-                <h2 className="text-3xl font-extrabold tracking-tight text-[#1B3B5F]">
+                <h2 className="text-3xl font-extrabold tracking-tight text-foreground">
                   ¿Cómo funciona?
                 </h2>
                 <svg
@@ -351,11 +351,11 @@ export default async function Page() {
                       →
                     </span>
                   ) : null}
-                  <div className="mb-3 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-[#D5E6F5]">
+                  <div className="mb-3 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-border">
                     <Icon className="size-16" />
                   </div>
-                  <h3 className="text-base font-bold text-[#1B3B5F]">{step}</h3>
-                  <p className="mt-1 text-sm leading-snug text-[#4C6B8A]">
+                  <h3 className="text-base font-bold text-foreground">{step}</h3>
+                  <p className="mt-1 text-sm leading-snug text-muted-foreground">
                     {description}
                   </p>
                 </div>
@@ -366,40 +366,40 @@ export default async function Page() {
         </section>
 
         {/* Bloque "Sobre SUMA": conecta la portada con la plataforma real */}
-        <section id="sobre-suma" className="mx-auto max-w-6xl scroll-mt-28 border-t border-[#D5E6F5]/70 px-4 pt-10 pb-16 sm:pt-12">
+        <section id="sobre-suma" className="mx-auto max-w-6xl scroll-mt-28 border-t border-border/70 px-4 pt-10 pb-16 sm:pt-12">
           <Reveal>
-          <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5] sm:p-8">
+          <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-border sm:p-8">
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-1.5">
-                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-[#D5E6F5]">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-border">
                   <SobreIcon kind="tag" />
                 </div>
-                <h3 className="text-base font-bold text-[#1B3B5F]">
+                <h3 className="text-base font-bold text-foreground">
                   Ofertas con precio claro
                 </h3>
-                <p className="text-sm text-[#4C6B8A]">
+                <p className="text-sm text-muted-foreground">
                   Las empresas transformadoras publican ofertas por tipo de plástico, estado y valor por kg con referencia ACOPLÁSTICOS.
                 </p>
               </div>
               <div className="space-y-1.5">
-                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-[#D5E6F5]">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-border">
                   <SobreIcon kind="pin" />
                 </div>
-                <h3 className="text-base font-bold text-[#1B3B5F]">
+                <h3 className="text-base font-bold text-foreground">
                   Focos en playas y canales
                 </h3>
-                <p className="text-sm text-[#4C6B8A]">
+                <p className="text-sm text-muted-foreground">
                   Comunidad, hoteles y comercios reportan puntos con foto y ubicación para asignar rutas de recolección efectivas.
                 </p>
               </div>
               <div className="space-y-1.5">
-                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-[#D5E6F5]">
+                <div className="mb-3 grid size-14 place-items-center rounded-full bg-[#EEF7FD] text-primary shadow-sm ring-1 ring-border">
                   <SobreIcon kind="qr" />
                 </div>
-                <h3 className="text-base font-bold text-[#1B3B5F]">
+                <h3 className="text-base font-bold text-foreground">
                   Del foco a la industria
                 </h3>
-                <p className="text-sm text-[#4C6B8A]">
+                <p className="text-sm text-muted-foreground">
                   Cada lote consolidado genera un código QR verificable con entregas, pesos, fotos y origen en Cartagena.
                 </p>
               </div>
@@ -457,7 +457,7 @@ export default async function Page() {
               </Link>
               <Link
                 href="/registro"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#1B3B5F] shadow-sm transition-all hover:bg-[#EAF6DC] active:scale-[0.98] motion-reduce:active:scale-100"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-foreground shadow-sm transition-all hover:bg-accent active:scale-[0.98] motion-reduce:active:scale-100"
               >
                 Crear cuenta <span aria-hidden="true">→</span>
               </Link>

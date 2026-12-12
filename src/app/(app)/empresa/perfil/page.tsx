@@ -15,7 +15,7 @@ export default async function Page() {
         title="Perfil de la empresa"
         subtitle="Información de tu cuenta visible en ofertas y certificados de trazabilidad."
       />
-      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
+      <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-border">
         <div className="p-6">
           <ProfileForm
             fullName={profile.full_name}
