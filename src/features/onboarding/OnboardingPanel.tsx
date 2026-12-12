@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { DURATION, EASE_MOVE, SPRING_SNAPPY } from "@/components/motion/tokens";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ export function OnboardingPanel({
   onFinish: () => void;
 }) {
   const [[stepIndex, direction], setStep] = useState<[number, number]>([0, 1]);
+  const nextRef = useRef<HTMLButtonElement>(null);
   const total = content.steps.length;
   const step = content.steps[stepIndex];
   const isFirst = stepIndex === 0;
@@ -38,7 +39,9 @@ export function OnboardingPanel({
   };
 
   return (
-    <DialogContent className="gap-0 overflow-hidden rounded-3xl bg-white p-0 shadow-[0_24px_60px_rgba(27,59,95,0.22)] ring-1 ring-[#D5E6F5] sm:max-w-md">
+    <DialogContent
+      initialFocus={nextRef}
+      className="gap-0 overflow-hidden rounded-3xl bg-white p-0 shadow-[0_24px_60px_rgba(27,59,95,0.22)] ring-1 ring-[#D5E6F5] sm:max-w-md">
       <div className="space-y-1.5 px-6 pt-6 pr-14">
         <p className="text-xs font-semibold text-primary" aria-live="polite">
           Paso {stepIndex + 1} de {total}
@@ -119,6 +122,7 @@ export function OnboardingPanel({
             </Button>
           ) : null}
           <Button
+            ref={nextRef}
             onClick={() => (isLast ? onFinish() : goTo(stepIndex + 1))}
             className="min-w-28 rounded-full font-semibold"
           >
