@@ -148,6 +148,12 @@ Archivos: `src/features/auth/roles.ts`, `src/app/(app)/reciclador/puntos/page.ts
 | `batches_shipped`, `batches_received` | Lotes enviados y recibidos con tus entregas |
 | `kg_in_received_batches` | Kg tuyos que ya recibió una empresa |
 | `last_delivery_at` | Última entrega (`formatDate`, o "Sin entregas" si es `null`) |
+| `value_generated_cop` (0009) | Valor generado (`formatCOP`): kg aprobados × precio por kg de cada oferta |
+| `value_in_received_batches_cop` (0009) | Valor de tus kg que ya recibió una empresa (`formatCOP`) |
+
+**Valor generado (0009).** La portada promete "Recibe recompensas" y "Mi progreso" solo mostraba kg y conteos. `0009_valor_generado.sql` agrega a `my_progress()` las dos claves de arriba (requiere 0004). Muestra `value_generated_cop` como tarjeta destacada junto a "Material aprobado", con el texto "Valor generado", y una nota: "Valor del material aprobado al precio de cada oferta. No es un pago: la plataforma aún no define cuánto le corresponde a la organización." No lo llames "ganancia" ni "pago". En `progressSchema` agrega `value_generated_cop: z.coerce.number().default(0)` y `value_in_received_batches_cop: z.coerce.number().default(0)` (el `default` evita romper la página si 0009 aún no está aplicada).
+
+En `/reciclador/rutas` (sin migración): `listMyRoutes()` ya trae `offer.price_per_kg`; muéstralo en cada tarjeta de ruta ("Precio de la oferta: $2.100/kg"). `listMyCollections()` trae `offer`: en "Mis entregas" agrega una columna "Valor" con `weight_kg × offer.price_per_kg` solo para las `aprobada` ("—" en las demás).
 
 Los numéricos llegan como `number` (los kg pueden traer decimales). Usa `formatKg`. El tipo de retorno es `Json`: valida la forma con un `z.object` antes de usarla.
 

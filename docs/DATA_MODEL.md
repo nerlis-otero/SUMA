@@ -426,7 +426,7 @@ Un `role` fuera del enum hace fallar el cast y por tanto el registro.
 | `create_invite()` → jsonb | Organización: nueva invitación de un solo uso, `{ code, expires_at }`, vigente 15 minutos (0006) |
 | `revoke_invite(p_code)` | Organización: anula una invitación propia sin usar; si no, `'Codigo no encontrado, ya usado o ya anulado'` (0006) |
 | `invite_code_is_valid(p_code)` → boolean | Público (`anon` incluido): si el código está vigente; no lo consume (0004, 0006) |
-| `my_progress()` → jsonb | Reciclador: rutas, entregas, kg, focos, ofertas y lotes propios (0004) |
+| `my_progress()` → jsonb | Reciclador: rutas, entregas, kg, focos, ofertas y lotes propios (0004). Desde 0009 también `value_generated_cop` (kg aprobados × `price_per_kg` de la oferta) y `value_in_received_batches_cop` (lo mismo en lotes `recibido`); es valor generado, no un pago |
 | `accept_offer(p_offer)` | Oferta `pendiente` y no vencida → `en_proceso` |
 | `assign_route(p_offer, p_collector, p_spot, p_notes)` → uuid | Crea la ruta; desde 0004 el foco debe estar `reportado` |
 | `submit_collection(p_route, p_weight, p_material, p_condition, p_origin, p_photo)` → uuid | Crea la entrega y completa la ruta |

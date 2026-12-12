@@ -4,6 +4,9 @@
 //
 // Uso: pnpm sql:test
 //      SQL_OMITIR=0004 pnpm sql:test   # sin esas migraciones (prefijos separados por coma)
+//      SQL_ORDEN=0001,0002,0003,0005,0007,0004 pnpm sql:test
+//          # aplica primero esas, en ese orden, y luego las demas por nombre
+//          # (sirve para reproducir el orden real de produccion)
 //
 // Supabase se imita con lo minimo: roles anon/authenticated/service_role,
 // auth.users con raw_user_meta_data y auth.uid() leyendo request.jwt.claim.sub.
@@ -26,13 +29,16 @@ grant execute on function auth.uid() to anon, authenticated;
 `;
 
 // Migraciones que no se pueden aplicar sin otra: al omitir la base se omiten tambien.
-const REQUIRES = { "0006": "0004", "0008": "0007" };
+const REQUIRES = { "0006": "0004", "0008": "0007", "0009": "0004" };
 const omit = (process.env.SQL_OMITIR ?? "").split(",").map(s => s.trim()).filter(Boolean);
 for (const [migration, base] of Object.entries(REQUIRES)) {
   if (omit.includes(base) && !omit.includes(migration)) omit.push(migration);
 }
+const order = (process.env.SQL_ORDEN ?? "").split(",").map(s => s.trim()).filter(Boolean);
+const rank = f => { const i = order.findIndex(prefix => f.startsWith(prefix)); return i < 0 ? order.length : i; };
 const migrations = readdirSync("supabase/migrations").filter(f => f.endsWith(".sql")).sort()
-  .filter(f => !omit.some(prefix => f.startsWith(prefix)));
+  .filter(f => !omit.some(prefix => f.startsWith(prefix)))
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 const applied = name => migrations.some(f => f.startsWith(name));
 
 let passed = 0;
@@ -587,6 +593,36 @@ if (applied("0004")) {
   check("my_progress cuenta las rechazadas", progress?.collections_rejected === counts.r, JSON.stringify(progress));
   check("my_progress cuenta los lotes recibidos", progress?.batches_received === 1, JSON.stringify(progress));
   denied("my_progress sin sesion", await as(null, "select my_progress()"));
+
+  if (applied("0009")) {
+    section("Valor generado (0009)");
+    const value = await one(
+      `select coalesce(sum(c.weight_kg * o.price_per_kg), 0)::float8 v
+         from collections c join offers o on o.id = c.offer_id
+        where c.collector_id = $1 and c.review = 'aprobada'`, [rec]);
+    check("my_progress suma kg aprobados por precio de la oferta",
+      value.v > 0 && Number(progress?.value_generated_cop) === value.v, JSON.stringify({ progress, value }));
+    const received = await one(
+      `select coalesce(sum(c.weight_kg * o.price_per_kg), 0)::float8 v
+         from shipment_items si join collections c on c.id = si.collection_id
+         join shipments sh on sh.id = si.shipment_id join offers o on o.id = c.offer_id
+        where c.collector_id = $1 and sh.status = 'recibido'`, [rec]);
+    check("my_progress suma el valor de los lotes recibidos",
+      received.v > 0 && Number(progress?.value_in_received_batches_cop) === received.v,
+      JSON.stringify({ progress, received }));
+    const all = await one(
+      `select coalesce(sum(c.weight_kg * o.price_per_kg), 0)::float8 v
+         from collections c join offers o on o.id = c.offer_id where c.collector_id = $1`, [rec]);
+    check("las pendientes y rechazadas no suman valor",
+      progress?.collections_rejected > 0 && Number(progress?.value_generated_cop) < all.v,
+      JSON.stringify({ progress, all }));
+    const spotter = await user({ role: "avistador", full_name: "Sin entregas" });
+    const empty = (await as(spotter, "select my_progress() as p")).rows[0]?.p;
+    check("sin entregas el valor es 0", Number(empty?.value_generated_cop) === 0
+      && Number(empty?.value_in_received_batches_cop) === 0, JSON.stringify(empty));
+    denied("my_progress sigue cerrado para anon",
+      await as(null, "select my_progress()"), /permission denied|Debes iniciar/);
+  }
 }
 
 console.log(`\n${passed} OK, ${failed} FALLA${skipped ? `, ${skipped} omitidas` : ""}`);
