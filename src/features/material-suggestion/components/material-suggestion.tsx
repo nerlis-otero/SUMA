@@ -117,17 +117,15 @@ export function MaterialSuggestion({
   return (
     <div className="suma-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#F2F9FE] to-[#EAF6DC] p-4 shadow-[0_10px_28px_rgba(27,59,95,0.08)] ring-2 ring-primary/25 sm:p-5">
       <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:gap-4 sm:text-left">
-        <div className="shrink-0">
+        <div className="flex shrink-0 flex-col items-center gap-1.5">
           <AiMascot mood={mood} className="suma-float size-24 sm:size-28" />
+          <p className="text-[11px] font-bold tracking-widest text-success uppercase">SUMI</p>
         </div>
 
         <div className="min-w-0 w-full flex-1 space-y-2.5">
-          <div>
-            <p className="text-[11px] font-bold tracking-widest text-success uppercase">SUMI</p>
-            <h3 className="mt-1 text-lg leading-snug font-extrabold text-foreground">
-              Te digo qué plástico es, desde la foto
-            </h3>
-          </div>
+          <h3 className="text-lg leading-snug font-extrabold text-foreground">
+            Te digo qué plástico es, desde la foto
+          </h3>
 
           <div
             key={status.kind + (hasPhoto ? "-foto" : "-sin-foto")}
@@ -136,7 +134,7 @@ export function MaterialSuggestion({
           >
             <span
               aria-hidden="true"
-              className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-t border-l border-border bg-white sm:top-5 sm:-left-1.5 sm:left-auto sm:translate-x-0"
+              className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-t border-l border-border bg-white sm:top-5 sm:left-[-7px] sm:translate-x-0"
             />
             <p className={cn(status.kind === "done" && status.applied && "font-medium text-foreground")}>
               {bubbleText}
