@@ -9,7 +9,8 @@
     "lint": "eslint",
     "e2e": "node scripts/e2e-flujo.mjs",
     "demo": "node scripts/demo-datos.mjs",
-    "smoke": "node scripts/smoke-paginas.mjs"
+    "smoke": "node scripts/smoke-paginas.mjs",
+    "sql:test": "node scripts/sql-pruebas.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -30,6 +31,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "4.3.3",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^20",

@@ -38,6 +38,7 @@ La base de datos se crea siguiendo `supabase/README.md`.
 | `pnpm dev` | Servidor de desarrollo |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Build de produccion |
+| `pnpm sql:test` | Aplica las migraciones sobre Postgres en memoria (PGlite) y prueba RPC, RLS y permisos por rol, sin Supabase. `SQL_OMITIR=0004` omite migraciones |
 | `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e` | Recorre el flujo central completo contra Supabase con usuarios nuevos |
 | `pnpm demo` | Carga usuarios, focos, ofertas y lotes de demo (ver `docs/DEMO.md`) |
 | `BASE_URL=<url> pnpm smoke` | Pide cada pagina de cada rol con los usuarios de demo y busca errores |

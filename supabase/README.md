@@ -51,6 +51,10 @@ pnpm dlx supabase db push          # aplica migrations/
 psql "$DATABASE_URL" -f supabase/seed.sql
 ```
 
+## Probar las migraciones sin Supabase
+
+`pnpm sql:test` aplica `migrations/` y `seed.sql` sobre PGlite (Postgres en memoria, sin red) con una imitacion minima de Supabase (`auth.users`, `auth.uid()`, roles `anon` y `authenticated`) y recorre el flujo, la RLS y los permisos de cada rol. Ejecutalo antes de pegar una migracion en el SQL Editor. Con `SQL_OMITIR=0004` (prefijos separados por coma) prueba la base sin esas migraciones, por ejemplo para reproducir produccion. No prueba Storage, Realtime ni concurrencia (PGlite usa una sola conexion).
+
 ## Generar los tipos de TypeScript
 
 Despues de aplicar el esquema, regenera `src/types/database.ts`:
