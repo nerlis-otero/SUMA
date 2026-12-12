@@ -16,6 +16,8 @@ import {
   type CreateInviteResult,
 } from "@/features/routes/invite-actions";
 
+import { InviteShare } from "./invite-share";
+
 export type OrgInviteItem = {
   code: string;
   created_at: string;
@@ -65,7 +67,7 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
             </div>
             <form action={createAction}>
               <Button type="submit" variant="brand" disabled={creating} className="rounded-full">
-                {creating ? "Generando…" : "Generar invitación →"}
+                {creating ? "Generando…" : "Generar invitación"}
               </Button>
             </form>
           </div>
@@ -77,21 +79,12 @@ export function InvitesPanel({ invites }: { invites: OrgInviteItem[] }) {
           ) : null}
 
           {createState.ok && createState.code ? (
-            <div className="space-y-2 rounded-2xl bg-[#F2FAEC] p-4 ring-1 ring-[#CBE6B0]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <code className="select-all font-mono text-xl font-extrabold tracking-wider text-[#1B3B5F]">
-                  {createState.code}
-                </code>
-                {createState.expiresAt ? (
-                  <span className="rounded-full bg-white px-3 py-0.5 text-xs font-semibold text-[#2A5B10] ring-1 ring-[#CBE6B0]">
-                    Vence: {formatBogotaTimestamp(createState.expiresAt)}
-                  </span>
-                ) : null}
-              </div>
-              <p className="text-xs font-medium text-[#2A5B10]">
-                Compártelo con una sola persona. Sirve para un registro y vence en 15 minutos.
-              </p>
-            </div>
+            <InviteShare
+              key={createState.code}
+              code={createState.code}
+              expiresAt={createState.expiresAt ?? null}
+              expiresLabel={createState.expiresAt ? formatBogotaTimestamp(createState.expiresAt) : null}
+            />
           ) : null}
         </div>
         <CardWaveBottom variant="green" />
