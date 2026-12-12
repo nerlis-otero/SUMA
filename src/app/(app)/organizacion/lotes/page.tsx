@@ -46,7 +46,7 @@ export default async function Page() {
                 <div className="space-y-3">
                   <Link
                     href={`/lote/${encodeURIComponent(shipment.code)}`}
-                    className="font-mono text-base font-bold text-[#1B3B5F] underline decoration-[#257BC0]/50 underline-offset-4 hover:text-[#257BC0]"
+                    className="inline-flex min-h-10 items-center font-mono text-base font-bold text-[#1B3B5F] underline decoration-[#257BC0]/50 underline-offset-4 hover:text-[#257BC0]"
                   >
                     {shipment.code}
                   </Link>
@@ -66,7 +66,7 @@ export default async function Page() {
                   <div>
                     <Link
                       href={`/lote/${encodeURIComponent(shipment.code)}`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF6FD] px-3.5 py-1 text-xs font-semibold text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#EEF6FD] px-4 py-1 text-sm font-semibold text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
                     >
                       Ver trazabilidad →
                     </Link>

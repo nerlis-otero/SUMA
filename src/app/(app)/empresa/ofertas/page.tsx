@@ -228,7 +228,7 @@ export default async function Page() {
                         href="/empresa/lotes"
                         title="Ver lotes"
                         aria-label="Ver lotes de la empresa"
-                        className="grid size-8 shrink-0 place-items-center rounded-full bg-[#EEF6FD] text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
+                        className="grid size-11 shrink-0 place-items-center rounded-full bg-[#EEF6FD] text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
                       >
                         →
                       </Link>

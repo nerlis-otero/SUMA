@@ -183,7 +183,7 @@ export default async function Page({
                         <div className="rounded-2xl bg-[#F4FAFF] p-3 text-sm ring-1 ring-[#D5E6F5]">
                           <p className="text-xs font-semibold text-[#4C6B8A]">Foco de recolección</p>
                           {spot ? (
-                            <div className="mt-1 space-y-1">
+                            <div className="mt-1 space-y-2">
                               <p className="break-words font-semibold text-[#1B3B5F]">
                                 {spot.title}
                               </p>
@@ -191,10 +191,18 @@ export default async function Page({
                                 href={`https://www.google.com/maps?q=${spot.lat},${spot.lng}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#257BC0] underline underline-offset-4"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-primary ring-1 ring-[#C8DEF1] transition-colors touch-manipulation hover:bg-[#E5F2FB] active:scale-[0.98] motion-reduce:active:scale-100"
                               >
-                                Ver en Google Maps ({spot.lat.toFixed(4)}, {spot.lng.toFixed(4)}) ↗
+                                <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true">
+                                  <path d="M10 17.5C10 17.5 15.5 12.6 15.5 8.2C15.5 5.1 13 2.5 10 2.5C7 2.5 4.5 5.1 4.5 8.2C4.5 12.6 10 17.5 10 17.5Z" stroke="currentColor" strokeWidth="1.6" />
+                                  <circle cx="10" cy="8.2" r="2" fill="currentColor" />
+                                </svg>
+                                Cómo llegar
+                                <span className="sr-only">(abre Google Maps)</span>
                               </a>
+                              <p className="text-[11px] text-muted-foreground tabular-nums">
+                                {spot.lat.toFixed(4)}, {spot.lng.toFixed(4)}
+                              </p>
                             </div>
                           ) : (
                             <p className="mt-1 text-sm text-[#4C6B8A]">Sin foco asignado</p>
