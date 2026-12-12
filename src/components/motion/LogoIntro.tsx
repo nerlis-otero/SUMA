@@ -1,0 +1,343 @@
+"use client";
+
+import {
+  motion,
+  useAnimate,
+  type AnimationPlaybackControls,
+  type AnimationSequence,
+} from "motion/react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from "react";
+
+import { SumaMark } from "@/components/brand/SumaLogo";
+import {
+  SUMA_MARK_PARTS,
+  SUMA_MARK_VIEWBOX,
+  type SumaMarkPart,
+} from "@/components/brand/suma-mark-parts";
+import { EASE_EXPO } from "@/components/motion/tokens";
+import { cn } from "@/lib/utils";
+
+/*
+ * Intro de la portada: el icono SUMA se arma pieza por pieza en el centro de la
+ * pantalla y vuela a su sitio (el emblema sobre la foto de Cartagena).
+ *
+ * Ritmo tomado por ingenieria inversa de saggioesg.com (Elementor): entradas de
+ * recorrido completo (translate 100% + fundido), escalonadas con retrasos largos,
+ * y una entrada con rebote (curva 0.215, 0.61, 0.355, 1 con sobrepaso -25/10/-5).
+ * Aqui: la ola sube desde abajo meciendose, la botella cae desde arriba con
+ * rebote, la ciudad entra con fadeInUp y la flecha gira hasta cerrar el ciclo.
+ */
+
+/** Segundo en que el logo armado vuela a su sitio; el resto del hero entra desde aqui. */
+export const LOGO_INTRO_FLY_AT = 2.35;
+
+type Phase = "assemble" | "fly" | "done";
+
+type LogoIntroState = {
+  phase: Phase;
+  /** Retraso extra (s) para las entradas del hero mientras corre la intro. */
+  delay: number;
+  targetRef: RefObject<HTMLSpanElement | null>;
+};
+
+const LogoIntroContext = createContext<LogoIntroState>({
+  phase: "done",
+  delay: 0,
+  targetRef: { current: null },
+});
+
+export function useLogoIntroDelay() {
+  return useContext(LogoIntroContext).delay;
+}
+
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** En el servidor (y al hidratar) se asume movimiento, para que el HTML coincida. */
+function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_QUERY).matches,
+    () => false,
+  );
+}
+
+export function LogoIntroProvider({ children }: { children: ReactNode }) {
+  const reduce = usePrefersReducedMotion();
+  const [phase, setPhase] = useState<Phase>("assemble");
+  const targetRef = useRef<HTMLSpanElement>(null);
+  const effectivePhase: Phase = reduce ? "done" : phase;
+
+  return (
+    <LogoIntroContext.Provider
+      value={{ phase: effectivePhase, delay: reduce ? 0 : LOGO_INTRO_FLY_AT, targetRef }}
+    >
+      {children}
+      {effectivePhase === "done" ? null : (
+        <LogoIntroOverlay targetRef={targetRef} onPhase={setPhase} />
+      )}
+    </LogoIntroContext.Provider>
+  );
+}
+
+/** Orden de pintado de las capas (de atras hacia adelante). */
+const LAYERS: readonly SumaMarkPart[] = [
+  "arrow",
+  "skyline",
+  "bottleBase",
+  "bottleBody",
+  "bottleCap",
+  "waveLow",
+  "waveCrest",
+];
+
+/** Punto de giro de cada capa, en % de la caja del icono. */
+const ORIGINS: Record<SumaMarkPart, string> = {
+  arrow: "51% 48%",
+  skyline: "62% 62%",
+  waveLow: "35% 78%",
+  waveCrest: "18% 68%",
+  bottleBase: "44% 46%",
+  bottleBody: "44% 46%",
+  bottleCap: "44% 46%",
+};
+
+// Curva del rebote de Elementor (bounceIn*) que usa la referencia.
+const EASE_BOUNCE = [0.215, 0.61, 0.355, 1] as const;
+
+function LogoIntroOverlay({
+  targetRef,
+  onPhase,
+}: {
+  targetRef: RefObject<HTMLSpanElement | null>;
+  onPhase: (phase: Phase) => void;
+}) {
+  const [scope, animate] = useAnimate<HTMLDivElement>();
+  const assembly = useRef<AnimationPlaybackControls | null>(null);
+
+  useEffect(() => {
+    const root = scope.current;
+    const part = (name: string) => {
+      const node = root.querySelector<HTMLElement>(`[data-intro="${name}"]`);
+      if (!node) throw new Error(`Falta la capa ${name} de la intro`);
+      return node;
+    };
+
+    // La ola sube desde abajo meciendose (vaiven en x, giro e inclinacion que se amortiguan).
+    const wave = (name: SumaMarkPart, at: number): AnimationSequence[number] => [
+      part(name),
+      {
+        y: ["70%", "-5%", "2%", "0%"],
+        x: ["-14%", "4%", "-1.5%", "0%"],
+        rotate: [-9, 3, -1, 0],
+        skewX: [12, -5, 1.5, 0],
+        opacity: [0, 1, 1, 1],
+      },
+      { duration: 1.25, at, times: [0, 0.55, 0.8, 1], ease: "easeOut" },
+    ];
+
+    // La botella cae desde arriba y rebota (bounceInDown de la referencia).
+    const drop = (name: SumaMarkPart, at: number): AnimationSequence[number] => [
+      part(name),
+      {
+        y: ["-150%", "5%", "-2%", "0%"],
+        rotate: [-22, 5, -2, 0],
+        opacity: [0, 1, 1, 1],
+      },
+      { duration: 0.95, at, times: [0, 0.58, 0.8, 1], ease: EASE_BOUNCE },
+    ];
+
+    const sequence: AnimationSequence = [
+      [part("ocean"), { y: ["105%", "0%"] }, { duration: 1.1, at: 0, ease: EASE_EXPO }],
+      wave("waveLow", 0.3),
+      wave("waveCrest", 0.42),
+      drop("bottleBase", 0.95),
+      drop("bottleBody", 1.03),
+      drop("bottleCap", 1.11),
+      [
+        part("skyline"),
+        { y: ["28%", "0%"], opacity: [0, 1] },
+        { duration: 0.8, at: 1.3, ease: EASE_EXPO },
+      ],
+      [
+        part("arrow"),
+        { rotate: [-160, 0], scale: [0.86, 1], opacity: [0, 1] },
+        { duration: 1, at: 1.35, ease: EASE_EXPO },
+      ],
+    ];
+
+    let cancelled = false;
+    const controls = animate(sequence);
+    assembly.current = controls;
+
+    controls.then(async () => {
+      if (cancelled) return;
+      onPhase("fly");
+
+      const logo = part("logo");
+      const from = logo.getBoundingClientRect();
+      const target = targetRef.current?.querySelector("img") ?? targetRef.current;
+      const to = target?.getBoundingClientRect();
+      const visible =
+        to !== undefined && to.width > 0 && to.bottom > 0 && to.top < window.innerHeight;
+
+      await Promise.all([
+        visible
+          ? animate(
+              logo,
+              {
+                x: to.left - from.left,
+                y: to.top - from.top,
+                scale: to.width / from.width,
+              },
+              { duration: 0.95, ease: EASE_EXPO },
+            )
+          : // El emblema queda fuera de pantalla (movil): el logo se despide en su sitio.
+            animate(logo, { opacity: 0, scale: 0.7 }, { duration: 0.5, ease: "easeIn" }),
+        animate(part("backdrop"), { opacity: 0 }, { duration: 0.7, delay: 0.1, ease: "easeOut" }),
+        animate(part("ocean"), { y: "105%" }, { duration: 0.8, ease: [0.7, 0, 0.84, 0] }),
+      ]);
+
+      if (!cancelled) onPhase("done");
+    });
+
+    return () => {
+      cancelled = true;
+      controls.stop();
+    };
+  }, [animate, scope, onPhase, targetRef]);
+
+  // Un toque o Escape adelanta el armado y pasa directo al vuelo.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") assembly.current?.complete();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <div
+      ref={scope}
+      data-suma-intro=""
+      aria-hidden="true"
+      className="fixed inset-0 z-50 overflow-hidden"
+      onPointerDown={() => assembly.current?.complete()}
+    >
+      <div
+        data-intro="backdrop"
+        className="absolute inset-0 bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD]"
+      />
+
+      {/* Mar que sube desde el borde inferior y del que emerge la ola del logo */}
+      <div
+        data-intro="ocean"
+        className="absolute inset-x-0 bottom-0 h-[30vh]"
+        style={{ transform: "translateY(105%)" }}
+      >
+        <SwellStrip className="suma-swell-slow top-0" fill="#86C23B" opacity={0.3} />
+        <SwellStrip className="suma-swell top-[6%]" fill="#3B9AD9" opacity={0.24} />
+      </div>
+
+      <div className="absolute inset-0 grid place-items-center pb-[10vh]">
+        <div
+          data-intro="logo"
+          className="relative size-[min(62vw,300px)]"
+          style={{ transformOrigin: "0 0" }}
+        >
+          {LAYERS.map((name) => (
+            <div
+              key={name}
+              data-intro={name}
+              className="absolute inset-0"
+              style={{ opacity: 0, transformOrigin: ORIGINS[name] }}
+            >
+              <svg viewBox={SUMA_MARK_VIEWBOX} className="size-full">
+                {SUMA_MARK_PARTS[name].map((path, index) => (
+                  <path
+                    key={`${name}-${index}`}
+                    d={path.d}
+                    fill={path.fill}
+                    transform={path.transform}
+                    fillRule="evenodd"
+                  />
+                ))}
+              </svg>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Tira de oleaje de 200% de ancho con dos crestas identicas (bucle sin costura). */
+function SwellStrip({
+  className,
+  fill,
+  opacity,
+}: {
+  className: string;
+  fill: string;
+  opacity: number;
+}) {
+  const wave = (
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none" className="h-full w-1/2">
+      <path
+        d="M0 60C240 10 480 10 720 60C960 110 1200 110 1440 60V200H0Z"
+        fill={fill}
+        fillOpacity={opacity}
+      />
+    </svg>
+  );
+  return (
+    <div className={cn("absolute bottom-0 left-0 flex w-[200%]", className)}>
+      {wave}
+      {wave}
+    </div>
+  );
+}
+
+/**
+ * Emblema circular sobre la foto: es el destino del vuelo. Su fondo blanco
+ * aparece mientras el logo viaja y el icono real se muestra al aterrizar.
+ */
+export function HeroEmblem({
+  className,
+  markClassName,
+}: {
+  className?: string;
+  markClassName?: string;
+}) {
+  const { phase, targetRef } = useContext(LogoIntroContext);
+
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: phase === "assemble" ? 0 : 1 }}
+      transition={{ duration: 0.45, ease: EASE_EXPO }}
+    >
+      <span ref={targetRef} className={cn("block", phase !== "done" && "opacity-0")}>
+        <SumaMark
+          className={cn("block", markClassName)}
+          animate={phase === "done" ? "float" : "none"}
+        />
+      </span>
+    </motion.div>
+  );
+}

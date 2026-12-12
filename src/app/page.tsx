@@ -14,9 +14,10 @@ import {
   StepRecycleIcon,
   StepRegisterIcon,
 } from "@/components/brand/SumaIcons";
-import { SumaLogo, SumaMark, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
+import { SumaLogo, SUMA_LOGO_HEADER_CLASS } from "@/components/brand/SumaLogo";
 import { LandingNav } from "@/components/layout/LandingNav";
 import { HeroFade, HeroMedia, HeroTitle } from "@/components/motion/HeroEntrance";
+import { HeroEmblem, LogoIntroProvider } from "@/components/motion/LogoIntro";
 import { Reveal } from "@/components/motion/Reveal";
 import { getCurrentProfile } from "@/features/auth/queries";
 import { homeForRole } from "@/features/auth/roles";
@@ -119,6 +120,7 @@ export default async function Page() {
   }
 
   return (
+    <LogoIntroProvider>
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-[#EDF6FD] via-[#F7FBFF] to-[#EDF6FD] text-foreground">
       {/* Barra de navegación flotante */}
       <header className="sticky top-0 z-30 px-4 pt-4">
@@ -277,10 +279,11 @@ export default async function Page() {
                   </HeroMedia>
                 </div>
 
-                {/* Emblema circular flotante */}
-                <div className="absolute -bottom-5 left-2 rounded-full bg-white p-2 shadow-[0_12px_28px_rgba(27,59,95,0.16)] ring-1 ring-border sm:-left-6 sm:bottom-6 sm:p-2.5">
-                  <SumaMark className="size-16 sm:size-22" animate="float" />
-                </div>
+                {/* Emblema circular flotante: destino del logo que se arma al cargar */}
+                <HeroEmblem
+                  className="absolute -bottom-5 left-2 rounded-full bg-white p-2 shadow-[0_12px_28px_rgba(27,59,95,0.16)] ring-1 ring-border sm:-left-6 sm:bottom-6 sm:p-2.5"
+                  markClassName="size-16 sm:size-22"
+                />
               </div>
             </div>
           </div>
@@ -489,5 +492,6 @@ export default async function Page() {
         </div>
       </footer>
     </div>
+    </LogoIntroProvider>
   );
 }
