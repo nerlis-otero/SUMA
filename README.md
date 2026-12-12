@@ -4,7 +4,7 @@ SUMA conecta a quienes recogen plástico en las playas, canales y barrios de Car
 
 Proyecto para el reto "Reciclo y gano" de la Cámara de Comercio de Cartagena.
 
-**Pruébalo:** https://hackathon-econova.vercel.app · cuentas de prueba por rol en [`docs/DEMO.md`](docs/DEMO.md#cuentas)
+**Pruébalo:** https://suma-cartagena.vercel.app · cuentas de prueba por rol en [`docs/DEMO.md`](docs/DEMO.md#cuentas)
 
 ![Portada de SUMA](docs/img/portada.png)
 

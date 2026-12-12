@@ -16,7 +16,7 @@ const brandFont = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://hackathon-econova.vercel.app",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://suma-cartagena.vercel.app",
   ),
   title: "SUMA · Reciclo y gano",
   description:

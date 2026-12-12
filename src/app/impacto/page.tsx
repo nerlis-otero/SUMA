@@ -118,7 +118,7 @@ export default async function Page() {
             : null;
 
   const hdrs = await headers();
-  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "hackathon-econova.vercel.app";
+  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "suma-cartagena.vercel.app";
   const proto =
     hdrs.get("x-forwarded-proto") ??
     (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
