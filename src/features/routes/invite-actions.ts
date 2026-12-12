@@ -19,7 +19,10 @@ const createdInviteSchema = z.object({
 });
 
 const revokeInviteSchema = z.object({
-  code: z.string().trim().min(1),
+  code: z
+    .string({ error: "No se encontró el código de invitación" })
+    .trim()
+    .min(1, "No se encontró el código de invitación"),
 });
 
 export async function createInviteAction(
