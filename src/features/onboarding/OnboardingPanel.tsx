@@ -41,8 +41,16 @@ export function OnboardingPanel({
   return (
     <DialogContent
       initialFocus={nextRef}
-      className="gap-0 overflow-hidden rounded-3xl bg-white p-0 shadow-[0_24px_60px_rgba(27,59,95,0.22)] ring-1 ring-[#D5E6F5] sm:max-w-md">
-      <div className="space-y-1.5 px-6 pt-6 pr-14">
+      className={
+        // En movil es una hoja inferior a todo el ancho (alcance del pulgar);
+        // desde sm vuelve a ser un dialogo centrado.
+        "grid max-h-[calc(100dvh-1rem)] grid-rows-[minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-3xl bg-white p-0 shadow-[0_24px_60px_rgba(27,59,95,0.22)] ring-1 ring-[#D5E6F5] sm:max-w-md " +
+        "max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-open:slide-in-from-bottom-8 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-8 max-sm:data-closed:zoom-out-100"
+      }
+    >
+      <div className="min-h-0 overflow-y-auto overscroll-contain pb-1">
+      <span aria-hidden="true" className="mx-auto mt-2.5 block h-1.5 w-10 rounded-full bg-[#D5E6F5] sm:hidden" />
+      <div className="space-y-1.5 px-5 pt-4 pr-14 sm:px-6 sm:pt-6">
         <p className="text-xs font-semibold text-primary" aria-live="polite">
           Paso {stepIndex + 1} de {total}
         </p>
@@ -54,7 +62,7 @@ export function OnboardingPanel({
         </DialogDescription>
       </div>
 
-      <div className="relative mx-6 mt-5 min-h-48 overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF7FD] to-[#E3F1FC] ring-1 ring-[#D5E6F5]">
+      <div className="relative mx-5 mt-4 min-h-44 overflow-hidden rounded-2xl sm:mx-6 sm:mt-5 sm:min-h-48 bg-gradient-to-br from-[#EEF7FD] to-[#E3F1FC] ring-1 ring-[#D5E6F5]">
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.div
             key={stepIndex}
@@ -68,7 +76,7 @@ export function OnboardingPanel({
             animate="center"
             exit="exit"
             transition={{ duration: DURATION.base, ease: EASE_MOVE }}
-            className="flex flex-col items-center px-5 py-6 text-center"
+            className="flex flex-col items-center px-4 py-5 text-center sm:px-5 sm:py-6"
           >
             <span
               className="mb-3 grid size-14 place-items-center rounded-full bg-white text-2xl shadow-[0_6px_18px_rgba(27,59,95,0.1)] ring-1 ring-[#D5E6F5]"
@@ -84,7 +92,7 @@ export function OnboardingPanel({
         </AnimatePresence>
       </div>
 
-      <div className="flex justify-center gap-1 px-6 pt-4" role="group" aria-label="Pasos de la guía">
+      <div className="flex justify-center gap-1 px-6 pt-3 pb-3 sm:pt-4 sm:pb-5" role="group" aria-label="Pasos de la guía">
         {content.steps.map((s, index) => (
           <button
             key={s.title}
@@ -111,20 +119,26 @@ export function OnboardingPanel({
         ))}
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#E6F0FA] bg-[#F7FBFF] px-6 py-4">
+      </div>
+
+      <div className="flex flex-col-reverse gap-2 border-t border-[#E6F0FA] bg-[#F7FBFF] px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
         <Button variant="ghost" onClick={onDismiss} className="rounded-full text-[#4C6B8A]">
           {dismissLabel}
         </Button>
         <div className="flex gap-2">
           {!isFirst ? (
-            <Button variant="outline" onClick={() => goTo(stepIndex - 1)} className="rounded-full">
+            <Button
+              variant="outline"
+              onClick={() => goTo(stepIndex - 1)}
+              className="flex-1 rounded-full sm:flex-none"
+            >
               Anterior
             </Button>
           ) : null}
           <Button
             ref={nextRef}
             onClick={() => (isLast ? onFinish() : goTo(stepIndex + 1))}
-            className="min-w-28 rounded-full font-semibold"
+            className="flex-1 rounded-full font-semibold sm:min-w-28 sm:flex-none"
           >
             {isLast ? finishLabel : "Siguiente"}
           </Button>
