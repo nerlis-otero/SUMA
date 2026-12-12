@@ -17,6 +17,7 @@ import { initialActionResult } from "@/lib/action-result";
 import { compressImage, formatFileSize } from "@/lib/compress-image";
 import { formatCOP, MATERIAL_CONDITION_LABELS } from "@/lib/format";
 import { Spinner } from "@/components/feedback/Spinner";
+import { PhotoPickerLabel } from "@/components/ui/photo-picker-label";
 
 type RouteOption = { id: string; label: string; materialTypeId: number; pricePerKg: number };
 
@@ -191,6 +192,7 @@ export function CollectionForm({
             <Label htmlFor="photo">Foto (opcional)</Label>
             <Input
               id="photo"
+              className="peer sr-only"
               ref={photoInputRef}
               name="photo"
               type="file"
@@ -226,6 +228,7 @@ export function CollectionForm({
                 setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
               }}
             />
+            <PhotoPickerLabel htmlFor="photo" hasPhoto={photoPreview != null} busy={compressing} />
             {photoInfo && <p className="text-sm text-muted-foreground">{photoInfo}</p>}
             {photoError && <p className="text-sm text-destructive">{photoError}</p>}
             {photoPreview ? (
