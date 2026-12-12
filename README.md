@@ -60,6 +60,4 @@ MVP funcional y desplegado. Los cuatro roles recorren el flujo central completo:
 
 Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.
 
-Base de produccion (comprobado el 2026-12-11 con `pnpm e2e`, `pnpm smoke` y llamadas a las RPC con la anon key): `0001` a `0009`. **Falta `0010_material_declarado_sin_fk.sql`**: la 0007 dejo dos FK de `collections` a `material_types` y PostgREST responde PGRST201, asi que fallan `/reciclador/rutas` y `/organizacion/entregas`. Ejecutala en el SQL Editor; no necesita redeploy.
-
-El orden en que se aplicaron esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009,0010 pnpm sql:test`. Hoy `E2E_EMAIL_DOMAIN=reciclo.demo pnpm e2e` falla en el paso que lista entregas como la app, y `BASE_URL=https://hackathon-econova.vercel.app pnpm smoke` marca rutas y entregas; con 0010 los dos deben pasar completos.
+Base de produccion: `0001` a `0010`, todas aplicadas (comprobado el 2026-12-11: `pnpm e2e` y `pnpm smoke` pasan completos contra produccion). El orden en que se aplicaron esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009,0010 pnpm sql:test`.
