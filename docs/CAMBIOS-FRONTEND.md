@@ -242,6 +242,16 @@ Mejoras opcionales en `src/features/routes/components/organizacion/assign-route-
 - Donde se muestre una entrega revisada, si `weight_kg` difiere de `declared_weight_kg`, mostrar ambos ("Declarado 15 kg · Recibido 12 kg").
 - La foto sigue siendo opcional.
 
+## 8d. Teléfono privado (0012 y 0013). Hecho
+
+Cualquier usuario con sesión podía leer el teléfono de todos los perfiles. Desde 0013 el permiso de leer `profiles` es por columna y no incluye `phone`.
+
+- `getCurrentProfile` pide columnas explícitas (`id,role,subrole,full_name,company_name,org_id,created_at`) y el tipo `Profile` ya no tiene `phone`.
+- `/empresa/perfil` lee el teléfono propio con `myPhone()` (RPC `my_phone`, 0012). `updateProfileAction` lo sigue guardando con `update`.
+- **Regla para código nuevo:** nunca `select("*")` sobre `profiles` ni embebidos `profiles(*)`: fallan con `permission denied`. Pide las columnas que muestras.
+
+Orden de despliegue: 0012 → desplegar este frontend → 0013. Con 0013 y el frontend anterior no carga ninguna página con sesión.
+
 ## 9. Cómo verificar
 
 1. `pnpm lint` y `pnpm build` en verde.

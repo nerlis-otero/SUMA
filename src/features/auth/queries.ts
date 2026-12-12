@@ -5,7 +5,12 @@ import { homeForRole, type UserRole } from "@/features/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
-export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+/**
+ * Perfil sin el telefono: desde 0012 solo su dueno lo lee, con myPhone().
+ * Se piden columnas explicitas porque select("*") sobre profiles falla.
+ */
+export type Profile = Omit<Database["public"]["Tables"]["profiles"]["Row"], "phone">;
+const PROFILE_COLUMNS = "id,role,subrole,full_name,company_name,org_id,created_at";
 
 export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   if (
@@ -23,7 +28,7 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*")
+    .select(PROFILE_COLUMNS)
     .eq("id", user.id)
     .maybeSingle();
 

@@ -35,7 +35,8 @@ type RpcName =
   | "revoke_invite"
   | "invite_code_is_valid"
   | "join_organization"
-  | "my_progress";
+  | "my_progress"
+  | "my_phone";
 
 function makeRpc<N extends RpcName>(name: N) {
   return async (
@@ -93,3 +94,6 @@ export const joinOrganization = makeRpc("join_organization");
 
 /** Reciclador: cifras de su progreso. */
 export const myProgress = makeRpc("my_progress");
+
+/** Cualquier rol: el telefono propio (0012); el de los demas no es legible. */
+export const myPhone = makeRpc("my_phone");

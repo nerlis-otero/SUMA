@@ -670,6 +670,10 @@ export type Database = {
         Args: never;
         Returns: string;
       };
+      my_phone: {
+        Args: never;
+        Returns: string;
+      };
       my_progress: {
         Args: never;
         Returns: Json;

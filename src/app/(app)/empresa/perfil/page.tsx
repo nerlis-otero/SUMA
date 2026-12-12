@@ -1,12 +1,13 @@
-// Edicion del perfil propio mediante updateProfileAction. RPC: ninguna.
+// Edicion del perfil propio mediante updateProfileAction. RPC: my_phone (el telefono es privado, 0012).
 
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { ProfileForm } from "@/features/auth/components/empresa/profile-form";
 import { requireProfile } from "@/features/auth/queries";
+import { myPhone } from "@/lib/rpc";
 
 export default async function Page() {
-  const profile = await requireProfile();
+  const [profile, phone] = await Promise.all([requireProfile(), myPhone()]);
 
   return (
     <main className="mx-auto max-w-xl space-y-6">
@@ -19,7 +20,7 @@ export default async function Page() {
           <ProfileForm
             fullName={profile.full_name}
             companyName={profile.company_name ?? ""}
-            phone={profile.phone ?? ""}
+            phone={phone ?? ""}
           />
         </div>
         <CardWaveBottom variant="ocean" />
