@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { selectClass } from "@/components/ui/select-class";
 import { submitCollectionAction } from "@/features/collections/actions";
+import { MaterialSuggestion } from "@/features/material-suggestion/components/material-suggestion";
 import type { MaterialType } from "@/features/offers/queries";
 import { initialActionResult } from "@/lib/action-result";
 import { compressImage, formatFileSize } from "@/lib/compress-image";
@@ -252,6 +253,14 @@ export function CollectionForm({
                   Quitar
                 </Button>
               </div>
+            ) : null}
+            {photoPreview ? (
+              <MaterialSuggestion
+                key={photoPreview}
+                getPhoto={() => photoInputRef.current?.files?.[0]}
+                materials={materialTypes}
+                onSuggest={setMaterialOverride}
+              />
             ) : null}
           </div>
 
