@@ -6,14 +6,14 @@ import { useActionState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { selectClass } from "@/components/ui/select-class";
 import { Textarea } from "@/components/ui/textarea";
 import { assignRouteAction } from "@/features/routes/actions";
 import type { Collector } from "@/features/routes/queries";
 import type { MapSpot } from "@/features/spots/queries";
 import { initialActionResult } from "@/lib/action-result";
 
-const selectClassName =
-  "h-9 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm";
+const selectClassName = selectClass;
 
 export function AssignRouteForm({
   offers,
@@ -93,8 +93,9 @@ export function AssignRouteForm({
       </fieldset>
       <Button
         type="submit"
+        variant="brand"
         disabled={pending || !canAssign}
-        className="rounded-full bg-[#257BC0] px-6 font-semibold text-white hover:bg-[#1E69A8]"
+        className="w-full rounded-full sm:w-auto"
       >
         Asignar ruta →
       </Button>

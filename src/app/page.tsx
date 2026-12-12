@@ -84,7 +84,7 @@ export default async function Page() {
       <header className="sticky top-0 z-30 px-4 pt-4">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full bg-white/95 px-4 py-2.5 shadow-[0_8px_30px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5] backdrop-blur sm:px-6">
           <Link href="/" className="shrink-0">
-            <SumaLogo markClassName="size-9" />
+            <SumaLogo markClassName="h-11 w-auto sm:h-12" />
           </Link>
 
           <nav aria-label="Navegación principal" className="hidden items-center gap-6 md:flex">
@@ -103,10 +103,40 @@ export default async function Page() {
             ))}
           </nav>
 
+          <details className="group relative md:hidden">
+            <summary
+              aria-label="Abrir menú de navegación"
+              className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-4 text-sm font-semibold text-[#1B3B5F] ring-1 ring-[#C8DEF1] transition-colors hover:bg-[#E5F2FB] [&::-webkit-details-marker]:hidden"
+            >
+              Menú
+              <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
+            </summary>
+            <nav
+              aria-label="Navegación móvil"
+              className="absolute right-0 top-full z-40 mt-2 flex w-56 flex-col rounded-2xl bg-white p-2 shadow-[0_16px_40px_rgba(27,59,95,0.18)] ring-1 ring-[#D5E6F5]"
+            >
+              {NAV_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-[#385778] hover:bg-[#E5F2FB] hover:text-[#1B3B5F]"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a
+                href="/impacto"
+                className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-[#385778] hover:bg-[#E5F2FB] hover:text-[#1B3B5F]"
+              >
+                Impacto
+              </a>
+            </nav>
+          </details>
+
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50 sm:px-5"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-success to-success-dark px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50 sm:px-5"
             >
               <svg
                 viewBox="0 0 20 20"
@@ -140,11 +170,6 @@ export default async function Page() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-12 lg:gap-6">
             {/* Columna izquierda: mensaje y CTA */}
             <div className="relative z-10 space-y-6 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1 text-xs font-semibold text-[#257BC0] shadow-xs ring-1 ring-[#D5E6F5]">
-                <span className="size-2 rounded-full bg-[#7EC034]" aria-hidden="true" />
-                Reto Reciclo y gano · Cartagena de Indias
-              </div>
-
               <div className="relative inline-block">
                 <h1 className="text-4xl font-extrabold tracking-tight text-[#1B3B5F] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
                   Juntos por una{" "}
@@ -180,7 +205,7 @@ export default async function Page() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/registro"
-                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-6 py-3 text-base font-semibold text-white shadow-[0_8px_22px_rgba(110,169,36,0.3)] transition-all hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-success to-success-dark px-6 py-3 text-base font-semibold text-white shadow-[0_8px_22px_rgba(110,169,36,0.3)] transition-all hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#82BE37]/50"
                 >
                   <svg
                     viewBox="0 0 20 20"
@@ -343,9 +368,6 @@ export default async function Page() {
           <div className="rounded-3xl bg-white p-6 shadow-[0_10px_32px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5] sm:p-8">
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-1.5">
-                <span className="inline-block rounded-full bg-[#E5F2FB] px-3 py-1 text-xs font-semibold text-[#257BC0]">
-                  Demanda asegurada
-                </span>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
                   Ofertas con precio claro
                 </h3>
@@ -354,9 +376,6 @@ export default async function Page() {
                 </p>
               </div>
               <div className="space-y-1.5">
-                <span className="inline-block rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2D6210]">
-                  Mapa satelital
-                </span>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
                   Focos en playas y canales
                 </h3>
@@ -365,9 +384,6 @@ export default async function Page() {
                 </p>
               </div>
               <div className="space-y-1.5">
-                <span className="inline-block rounded-full bg-[#E5F2FB] px-3 py-1 text-xs font-semibold text-[#257BC0]">
-                  Trazabilidad con QR
-                </span>
                 <h3 className="text-base font-bold text-[#1B3B5F]">
                   Del foco a la industria
                 </h3>
@@ -427,6 +443,9 @@ export default async function Page() {
             </Link>
             <Link href="/registro" className="hover:underline">
               Registrarse
+            </Link>
+            <Link href="/impacto" className="hover:underline">
+              Impacto
             </Link>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <svg

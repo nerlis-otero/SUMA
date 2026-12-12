@@ -1,5 +1,6 @@
 // Revisión de entregas pendientes e historial de entregas revisadas.
 
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { CollectionCard } from "@/features/collections/components/organizacion/collection-card";
 import { PendingCollections } from "@/features/collections/components/organizacion/pending-collections";
@@ -40,9 +41,10 @@ export default async function Page() {
           Historial
         </h2>
         {history.length === 0 ? (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-sm text-[#4C6B8A]">Aún no hay entregas revisadas.</p>
-          </div>
+          <EmptyState
+            title="Aún no hay entregas revisadas"
+            description="Las entregas que apruebes o rechaces quedarán en este historial con su peso confirmado."
+          />
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {history.map((collection) => (

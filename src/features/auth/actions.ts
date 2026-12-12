@@ -22,7 +22,7 @@ function translateAuthError(message: string): string {
     return "Ya existe una cuenta con este correo";
   }
   if (m.includes("password") && (m.includes("weak") || m.includes("least"))) {
-    return "La contraseña es muy debil";
+    return "La contraseña es muy débil";
   }
   if (m.includes("email not confirmed")) {
     return "Debes confirmar tu correo antes de entrar";
@@ -30,7 +30,7 @@ function translateAuthError(message: string): string {
   if (m.includes("rate limit")) {
     return "Demasiados intentos, espera un momento";
   }
-  return "No se pudo completar la operacion. Intenta de nuevo";
+  return "No se pudo completar la operación. Intenta de nuevo";
 }
 
 export async function signIn(
@@ -57,7 +57,7 @@ export async function signIn(
     .eq("id", data.user.id)
     .single();
   if (!profile) {
-    return { ok: false, error: "No se encontro el perfil de la cuenta" };
+    return { ok: false, error: "No se encontró el perfil de la cuenta" };
   }
 
   const next = text(formData, "next");

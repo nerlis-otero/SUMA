@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 
 import { CardWaveBottom, PetBottleIllustration } from "@/components/brand/BottleIcons";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { OfferWithProgress } from "@/features/offers/queries";
@@ -22,9 +23,10 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
           </Alert>
         )}
         {offers.length === 0 && (
-          <div className="rounded-3xl bg-white p-8 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-            <p className="text-sm text-[#4C6B8A]">Aún no hay ofertas listas para enviar.</p>
-          </div>
+          <EmptyState
+            title="Aún no hay ofertas listas para enviar"
+            description="Cuando los kg aprobados completen una oferta, podrás enviar el lote con código QR desde aquí."
+          />
         )}
         <div className="grid gap-5 md:grid-cols-2">
           {offers.map((offer) => {
@@ -73,11 +75,7 @@ export function ShippableOffers({ offers }: { offers: OfferWithProgress[] }) {
                     <div className="pt-1">
                       <form action={formAction}>
                         <input type="hidden" name="offer_id" value={offer.id} />
-                        <Button
-                          type="submit"
-                          disabled={pending}
-                          className="rounded-full bg-[#257BC0] px-5 font-semibold text-white hover:bg-[#1E69A8]"
-                        >
+                        <Button type="submit" variant="brand" disabled={pending} className="rounded-full">
                           Enviar lote →
                         </Button>
                       </form>

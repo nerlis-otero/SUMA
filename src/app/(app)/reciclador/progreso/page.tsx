@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 
+
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { StepEarnIcon } from "@/components/brand/SumaIcons";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
@@ -34,8 +36,15 @@ const progressSchema = z.object({
 export default async function Page() {
   const [profile, raw] = await Promise.all([requireProfile(), myProgress()]);
   const progress = progressSchema.parse(raw);
+  // Calculado en la base (my_progress, 0009) con los kg confirmados por la organizacion.
+  const estimatedCOP = progress.value_generated_cop;
 
   const metrics = [
+    {
+      label: "Valor generado por tu material aprobado*",
+      value: formatCOP(estimatedCOP),
+      tone: "green" as const,
+    },
     {
       label: "Kg aprobados",
       value: formatKg(progress.kg_approved),
@@ -107,13 +116,8 @@ export default async function Page() {
               <p className="text-3xl font-extrabold text-[#1B3B5F]">
                 {formatKg(progress.kg_approved)}
               </p>
-            </div>
-            <div className="border-l border-[#E6F0FA] pl-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#4C6B8A]">
-                Valor generado
-              </p>
-              <p className="text-3xl font-extrabold text-[#2A5B10]">
-                {formatCOP(progress.value_generated_cop)}
+              <p className="mt-1 text-sm font-semibold text-success">
+                ≈ {formatCOP(estimatedCOP)} generados*
               </p>
             </div>
           </div>
@@ -131,11 +135,10 @@ export default async function Page() {
           </div>
         </div>
 
-        <p className="border-t border-[#E6F0FA] px-6 py-3 text-xs text-[#4C6B8A]">
-          Valor generado: kg aprobados por el precio por kg de cada oferta. No es un pago: la
-          plataforma aún no define cuánto le corresponde a la organización.
-        </p>
         <div className="border-t border-[#E6F0FA] px-6 py-3 text-sm text-[#4C6B8A]">
+          <p className="mb-1 text-xs">
+            *Estimado según el precio por kg de cada oferta y tus kg aprobados. El pago lo gestiona tu organización.
+          </p>
           Última entrega:{" "}
           <strong className="font-semibold text-[#1B3B5F]">
             {progress.last_delivery_at

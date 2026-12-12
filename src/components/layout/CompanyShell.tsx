@@ -38,6 +38,12 @@ export function CompanyShell({
 
   return (
     <div className="relative flex min-h-screen bg-gradient-to-b from-[#EAF4FD] via-[#F4FAFF] to-[#E2F0FB] text-[#1B3B5F]">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        Saltar al contenido
+      </a>
       {/* Onda decorativa de fondo superior */}
       <svg
         viewBox="0 0 1440 220"
@@ -57,7 +63,7 @@ export function CompanyShell({
         <div className="space-y-6 py-6">
           <div className="flex justify-center px-4">
             <Link href={homeForRole(profile.role)} className="inline-flex flex-col items-center gap-1">
-              <SumaLogo layout="stacked" markClassName="h-24 w-auto" />
+              <SumaLogo layout="stacked" markClassName="h-28 w-auto" />
             </Link>
           </div>
           <CompanyNav items={navItems} variant="sidebar" />
@@ -91,7 +97,7 @@ export function CompanyShell({
         <header className="sticky top-0 z-30 border-b border-[#D5E6F5] bg-white/95 px-4 backdrop-blur md:hidden">
           <div className="flex items-center justify-between gap-3 py-3">
             <Link href={homeForRole(profile.role)}>
-              <SumaLogo markClassName="size-8" />
+              <SumaLogo markClassName="h-11 w-auto" />
             </Link>
             <div className="flex items-center gap-2">
               <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", roleBadgeClass)}>
@@ -144,7 +150,7 @@ export function CompanyShell({
           </div>
         </header>
 
-        <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8">
+        <div id="contenido" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8">
           {children}
         </div>
 

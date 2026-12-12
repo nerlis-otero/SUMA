@@ -38,8 +38,8 @@ export function ConfirmReceiptForm({ shipmentId }: { shipmentId: string }) {
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       ) : null}
-      <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Confirmando..." : "Confirmar recepcion"}
+      <Button type="submit" variant="brand" className="rounded-full" disabled={pending}>
+        {pending ? "Confirmando…" : "Confirmar recepción →"}
       </Button>
     </form>
   );

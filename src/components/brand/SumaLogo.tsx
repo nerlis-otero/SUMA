@@ -1,45 +1,78 @@
-import Image from "next/image";
-
 import { cn } from "@/lib/utils";
 
-/** Emblema circular oficial de SUMA. */
-export function SumaMark({ className }: { className?: string }) {
+type SumaTone = "color" | "white";
+
+const MARK_SRC: Record<SumaTone, string> = {
+  color: "/marca/suma-icono.svg",
+  white: "/marca/suma-icono-blanco.svg",
+};
+
+const LOGO_SRC: Record<SumaTone, { horizontal: string; stacked: string }> = {
+  color: {
+    horizontal: "/marca/suma-logo-horizontal.svg",
+    stacked: "/marca/suma-logo-principal.svg",
+  },
+  white: {
+    horizontal: "/marca/suma-logo-horizontal-blanco.svg",
+    stacked: "/marca/suma-logo-principal-blanco.svg",
+  },
+};
+
+/** Icono SUMA (solo el símbolo), maestro vectorial del kit de marca. */
+export function SumaMark({
+  className,
+  tone = "color",
+}: {
+  className?: string;
+  tone?: SumaTone;
+}) {
   return (
-    <Image
-      src="/images/suma-mark.png"
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={MARK_SRC[tone]}
       alt=""
-      width={372}
-      height={372}
+      width={660}
+      height={648}
       className={cn("size-10 shrink-0 object-contain", className)}
     />
   );
 }
 
-/** Logo completo de SUMA (horizontal para cabeceras o vertical apilado para sidebar). */
+/**
+ * Logo completo de SUMA desde los SVG maestros del kit de marca
+ * (public/marca/). `horizontal` para cabeceras, `stacked` para sidebar.
+ */
 export function SumaLogo({
   className,
   markClassName,
   showSubtitle = false,
   layout = "horizontal",
+  tone = "color",
 }: {
   className?: string;
   markClassName?: string;
   showSubtitle?: boolean;
   layout?: "horizontal" | "stacked";
+  tone?: SumaTone;
 }) {
   if (layout === "stacked") {
     return (
-      <span className={cn("inline-flex flex-col items-center gap-1", className)}>
-        <Image
-          src="/images/suma-logo.png"
+      <span className={cn("inline-flex flex-col items-center gap-1.5", className)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={LOGO_SRC[tone].stacked}
           alt="SUMA"
-          width={608}
-          height={535}
-          priority
-          className={cn("h-20 w-auto object-contain", markClassName)}
+          width={998}
+          height={939}
+          className={cn("h-24 w-auto object-contain", markClassName)}
         />
         {showSubtitle ? (
-          <span className="text-[11px] font-medium text-[#4C6B8A]">
+          <span
+            className={cn(
+              "text-[11px] font-medium",
+              tone === "white" ? "text-white/85" : "text-muted-foreground",
+            )}
+          >
             Reciclo y gano · Cartagena
           </span>
         ) : null}
@@ -48,18 +81,25 @@ export function SumaLogo({
   }
 
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <SumaMark className={markClassName} />
-      <span className="flex flex-col leading-none">
-        <span className="text-xl font-extrabold tracking-tight text-[#4D92CE]">
-          SUMA
+    <span className={cn("inline-flex flex-col items-start gap-0.5", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={LOGO_SRC[tone].horizontal}
+        alt="SUMA"
+        width={1285}
+        height={648}
+        className={cn("h-10 w-auto object-contain", markClassName)}
+      />
+      {showSubtitle ? (
+        <span
+          className={cn(
+            "text-[11px] font-medium",
+            tone === "white" ? "text-white/85" : "text-muted-foreground",
+          )}
+        >
+          Reciclo y gano · Cartagena
         </span>
-        {showSubtitle ? (
-          <span className="text-[11px] font-medium text-[#4C6B8A]">
-            Reciclo y gano · Cartagena
-          </span>
-        ) : null}
-      </span>
+      ) : null}
     </span>
   );
 }

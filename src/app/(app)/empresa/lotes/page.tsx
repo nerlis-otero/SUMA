@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { CompanyPageHeader } from "@/components/layout/CompanyPageHeader";
 import { Badge } from "@/components/ui/badge";
 import { BatchQr } from "@/features/shipments/components/batch-qr";
@@ -21,14 +23,10 @@ export default async function Page() {
       />
 
       {shipments.length === 0 ? (
-        <div className="rounded-3xl bg-white p-10 text-center shadow-[0_10px_30px_rgba(27,59,95,0.06)] ring-1 ring-[#D5E6F5]">
-          <p className="text-base font-medium text-[#1B3B5F]">
-            Aún no hay lotes enviados.
-          </p>
-          <p className="mt-1 text-sm text-[#4C6B8A]">
-            Cuando una organización despache un lote de una de tus ofertas, aparecerá aquí con su QR.
-          </p>
-        </div>
+        <EmptyState
+          title="Aún no hay lotes enviados"
+          description="Cuando una organización despache un lote de una de tus ofertas, aparecerá aquí con su QR para verificar la trazabilidad y confirmar la recepción."
+        />
       ) : (
         <div className="grid gap-5 md:grid-cols-2">
           {shipments.map((s) => (
@@ -95,13 +93,12 @@ export default async function Page() {
                 <div className="flex justify-end">
                   <Link
                     href={`/lote/${s.code}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF6FD] px-4 py-1.5 text-xs font-semibold text-[#257BC0] ring-1 ring-[#D5E6F5] transition-colors hover:bg-[#257BC0] hover:text-white"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#EEF6FD] px-4 text-sm font-semibold text-primary ring-1 ring-[#D5E6F5] transition-colors hover:bg-primary hover:text-white"
                   >
                     Ver trazabilidad →
                   </Link>
                 </div>
               </div>
-
               <CardWaveBottom variant={s.status === "recibido" ? "green" : "ocean"} />
             </article>
           ))}

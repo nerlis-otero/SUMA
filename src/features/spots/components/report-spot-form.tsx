@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -35,13 +35,30 @@ export function ReportSpotForm({
   const [photoInfo, setPhotoInfo] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [compressing, setCompressing] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const photoPreviewRef = useRef<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const photoSeq = useRef(0);
+
+  function replacePhotoPreview(url: string | null) {
+    if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+    photoPreviewRef.current = url;
+    setPhotoPreview(url);
+  }
+
+  useEffect(
+    () => () => {
+      if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current);
+    },
+    [],
+  );
 
   const [state, formAction, pending] = useActionState(
     async (prev: ActionResult, data: FormData) => {
       const result = await reportSpotAction(prev, data);
       if (result.ok) {
         formRef.current?.reset();
+        replacePhotoPreview(null);
         setPhotoInfo(null);
         setSentCount((n) => n + 1);
       }
@@ -132,6 +149,7 @@ export function ReportSpotForm({
         <Label htmlFor="photo">Foto</Label>
         <Input
           id="photo"
+          ref={photoInputRef}
           name="photo"
           type="file"
           accept="image/*"
@@ -143,6 +161,7 @@ export function ReportSpotForm({
             setPhotoError(null);
             if (!file) {
               setCompressing(false);
+              replacePhotoPreview(null);
               return setPhotoInfo(null);
             }
             setCompressing(true);
@@ -157,19 +176,50 @@ export function ReportSpotForm({
             }
             if (result.size > MAX_PHOTO_BYTES) {
               setPhotoInfo(null);
+              replacePhotoPreview(null);
               setPhotoError("La foto pesa más de 4 MB. Elige una más liviana.");
               return;
             }
+            replacePhotoPreview(URL.createObjectURL(result));
             setPhotoInfo(`Foto lista: ${formatFileSize(result.size)}`);
           }}
         />
         {photoInfo ? <p className="text-sm text-muted-foreground">{photoInfo}</p> : null}
+        {photoPreview ? (
+          <div className="flex items-center gap-3 rounded-2xl bg-secondary p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photoPreview}
+              alt="Vista previa de la foto del foco reportado"
+              className="size-16 shrink-0 rounded-xl object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-foreground">Foto del foco</p>
+              <p className="text-xs text-muted-foreground">Revísala antes de enviar el reporte.</p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (photoInputRef.current) photoInputRef.current.value = "";
+                replacePhotoPreview(null);
+                setPhotoInfo(null);
+                setPhotoError(null);
+              }}
+            >
+              Quitar
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <Button
         type="submit"
+        variant="cta"
+        size="lg"
         disabled={busy || compressing || photoError != null}
-        className="rounded-full bg-gradient-to-r from-[#86C23B] to-[#6DA924] px-6 font-semibold text-white shadow-[0_6px_16px_rgba(109,169,36,0.28)] hover:brightness-105"
+        className="w-full rounded-full sm:w-auto"
       >
         {busy ? "Enviando…" : "Reportar foco →"}
       </Button>

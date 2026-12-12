@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { CollectorRoleIcon } from "@/components/brand/SumaIcons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -48,11 +49,7 @@ export function JoinOrganizationCard() {
               <AlertDescription>{state.error}</AlertDescription>
             </Alert>
           ) : null}
-          <Button
-            type="submit"
-            disabled={pending}
-            className="rounded-full bg-[#257BC0] px-6 font-semibold text-white hover:bg-[#1E69A8]"
-          >
+          <Button type="submit" variant="brand" disabled={pending} className="rounded-full">
             {pending ? "Uniéndome…" : "Unirme a organización →"}
           </Button>
         </form>

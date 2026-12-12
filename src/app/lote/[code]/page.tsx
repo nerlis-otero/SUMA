@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+
 import { CardWaveBottom } from "@/components/brand/BottleIcons";
 import { SumaLogo } from "@/components/brand/SumaLogo";
 import { Badge } from "@/components/ui/badge";
@@ -50,9 +51,12 @@ export default async function Page({
       <header className="border-b border-border/80 bg-white/95 shadow-[0_4px_20px_rgba(27,59,95,0.05)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <Link href="/">
-            <SumaLogo markClassName="size-8" showSubtitle />
+            <SumaLogo markClassName="h-11 w-auto" showSubtitle />
           </Link>
-          <span className="rounded-full bg-[#EAF6DC] px-3 py-1 text-xs font-semibold text-[#2A5B10]">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success">
+            <svg viewBox="0 0 20 20" fill="none" className="size-4 shrink-0" aria-hidden="true">
+              <path d="M4 10.5L8 14.5L16 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
             Trazabilidad verificada
           </span>
         </div>

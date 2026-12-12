@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             href="/"
             className="rounded-full bg-white px-5 py-2.5 shadow-[0_8px_24px_rgba(27,59,95,0.08)] ring-1 ring-[#D5E6F5]"
           >
-            <SumaLogo markClassName="size-9" showSubtitle />
+            <SumaLogo markClassName="h-12 w-auto" showSubtitle />
           </Link>
         </div>
         {children}
