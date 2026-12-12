@@ -9,6 +9,9 @@ export type MaterialSuggestion = {
   /** id de material_types a preseleccionar, o null si no hay equivalente. */
   materialId: string | null;
   message: string;
+  /** Confianza de la mejor clase (0..1) y su texto visible. */
+  probability: number;
+  detected: string;
 };
 
 const LABEL_TEXT: Record<WasteLabel, string> = {
@@ -64,6 +67,8 @@ export function suggestMaterial(scores: WasteScore[], materials: MaterialType[])
     return {
       materialId: null,
       message: `No estoy seguro: puede ser ${what} (${percent(best.probability)})${alt}. Elige el material a mano.`,
+      probability: best.probability,
+      detected: what,
     };
   }
 
@@ -74,10 +79,14 @@ export function suggestMaterial(scores: WasteScore[], materials: MaterialType[])
       ? {
           materialId: String(match.id),
           message: `Parece ${what}, ${percent(best.probability)}. Seleccionamos ${match.category} · ${match.presentation}; cámbialo si no coincide.`,
+          probability: best.probability,
+          detected: what,
         }
       : {
           materialId: null,
           message: `Parece ${what}, ${percent(best.probability)}, pero no hay un material equivalente en el catálogo.`,
+          probability: best.probability,
+          detected: what,
         };
   }
 
@@ -85,11 +94,15 @@ export function suggestMaterial(scores: WasteScore[], materials: MaterialType[])
     return {
       materialId: null,
       message: `Parece ${what}, ${percent(best.probability)}. Ese plástico no está en el catálogo; revisa el material a mano.`,
+      probability: best.probability,
+      detected: what,
     };
   }
 
   return {
     materialId: null,
     message: `No parece plástico: parece ${what}, ${percent(best.probability)}.`,
+    probability: best.probability,
+    detected: what,
   };
 }

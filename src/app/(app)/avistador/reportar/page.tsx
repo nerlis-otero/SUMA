@@ -12,7 +12,7 @@ export default async function Page() {
     <main className="mx-auto max-w-3xl space-y-6">
       <CompanyPageHeader
         title="Reportar foco"
-        subtitle="Marca en el mapa dónde hay residuos aprovechables en playas, caños o comercios y agrega una foto."
+        subtitle="Tómale la foto al foco: SUMI, la IA de SUMA, te ayuda a identificar el material. Luego márcalo en el mapa."
       />
       <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
         <div className="p-6 pb-4">

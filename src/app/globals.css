@@ -158,6 +158,16 @@
 .suma-grow-x { animation: suma-grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: left; }
 .suma-fade { animation: suma-fade 0.35s ease-out both; }
 .suma-float { animation: suma-float 3.2s ease-in-out infinite; }
+@keyframes suma-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes suma-wave {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(12deg); }
+}
+.suma-blink { transform-box: fill-box; transform-origin: center; animation: suma-blink 4.2s ease-in-out infinite; }
+.suma-wave-arm { transform-box: fill-box; transform-origin: 15% 85%; animation: suma-wave 2.1s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

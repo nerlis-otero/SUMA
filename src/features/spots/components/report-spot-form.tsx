@@ -124,38 +124,7 @@ export function ReportSpotForm({
         <Input id="title" name="title" required placeholder="Botellas en la playa de Bocagrande" />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="description">Descripción</Label>
-        <Textarea id="description" name="description" rows={3} />
-      </div>
-      <div className="space-y-2">
-        <Label>Ubicación</Label>
-        <LocationPickerLazy key={sentCount} onChange={() => setClientError(null)} />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="material_type_id">Material probable (opcional)</Label>
-          <select
-            id="material_type_id"
-            name="material_type_id"
-            className={selectClass}
-            value={materialId}
-            onChange={(event) => setMaterialId(event.target.value)}
-          >
-            <option value="">Sin especificar</option>
-            {materials.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.category} · {m.presentation}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="est_kg">Kg estimados (opcional)</Label>
-          <Input id="est_kg" name="est_kg" type="number" min="0" step="any" inputMode="decimal" />
-        </div>
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="photo">Foto</Label>
+        <Label htmlFor="photo">Foto del foco</Label>
         <Input
           id="photo"
           ref={photoInputRef}
@@ -221,16 +190,46 @@ export function ReportSpotForm({
             </Button>
           </div>
         ) : null}
-        {photoPreview ? (
-          <MaterialSuggestion
-            key={photoPreview}
-            getPhoto={() => photoInputRef.current?.files?.[0]}
-            materials={materials}
-            onSuggest={setMaterialId}
-          />
-        ) : null}
+        <MaterialSuggestion
+          key={photoPreview ?? "sin-foto"}
+          hasPhoto={photoPreview != null}
+          getPhoto={() => photoInputRef.current?.files?.[0]}
+          materials={materials}
+          onSuggest={setMaterialId}
+        />
       </div>
 
+      <div className="space-y-2">
+        <Label htmlFor="description">Descripción</Label>
+        <Textarea id="description" name="description" rows={3} />
+      </div>
+      <div className="space-y-2">
+        <Label>Ubicación</Label>
+        <LocationPickerLazy key={sentCount} onChange={() => setClientError(null)} />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="material_type_id">Material probable (opcional)</Label>
+          <select
+            id="material_type_id"
+            name="material_type_id"
+            className={selectClass}
+            value={materialId}
+            onChange={(event) => setMaterialId(event.target.value)}
+          >
+            <option value="">Sin especificar</option>
+            {materials.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.category} · {m.presentation}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="est_kg">Kg estimados (opcional)</Label>
+          <Input id="est_kg" name="est_kg" type="number" min="0" step="any" inputMode="decimal" />
+        </div>
+      </div>
       <Button
         type="submit"
         variant="cta"

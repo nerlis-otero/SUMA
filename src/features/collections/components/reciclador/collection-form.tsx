@@ -254,14 +254,13 @@ export function CollectionForm({
                 </Button>
               </div>
             ) : null}
-            {photoPreview ? (
-              <MaterialSuggestion
-                key={photoPreview}
-                getPhoto={() => photoInputRef.current?.files?.[0]}
-                materials={materialTypes}
-                onSuggest={setMaterialOverride}
-              />
-            ) : null}
+            <MaterialSuggestion
+              key={photoPreview ?? "sin-foto"}
+              hasPhoto={photoPreview != null}
+              getPhoto={() => photoInputRef.current?.files?.[0]}
+              materials={materialTypes}
+              onSuggest={setMaterialOverride}
+            />
           </div>
 
           {state.error && (

@@ -12,7 +12,7 @@ export default async function Page() {
     <main className="mx-auto max-w-3xl space-y-6">
       <CompanyPageHeader
         title="Reportar foco"
-        subtitle="Marca en el mapa dónde encontraste plástico recuperable en playas, canales o zonas turísticas."
+        subtitle="Tómale la foto a lo que encontraste: SUMI te sugiere el material y marcas la ubicación en el mapa."
       />
       <div className="overflow-hidden rounded-3xl bg-white shadow-[0_10px_30px_rgba(27,59,95,0.07)] ring-1 ring-[#D5E6F5]">
         <div className="p-6 pb-4">
