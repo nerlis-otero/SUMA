@@ -8,9 +8,9 @@ import { requireProfile } from "@/features/auth/queries";
 import { createClient } from "@/lib/supabase/server";
 
 const profileSchema = z.object({
-  full_name: z.string().min(1),
-  company_name: z.string().optional(),
-  phone: z.string().optional(),
+  full_name: z.string({ error: "El nombre es obligatorio" }).min(1, "El nombre es obligatorio"),
+  company_name: z.string({ error: "Escribe el nombre como texto" }).optional(),
+  phone: z.string({ error: "Escribe el teléfono como texto" }).optional(),
 });
 
 export async function updateProfileAction(

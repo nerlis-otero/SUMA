@@ -3,8 +3,13 @@ import { condition } from "@/features/offers/schemas";
 import { Constants } from "@/types/database";
 
 export const confirmReceiptSchema = z.object({
-  shipment_id: z.uuid(),
-  received_kg: z.coerce.number().nonnegative().max(99999999.99).multipleOf(0.01).optional(),
+  shipment_id: z.uuid({ error: "No se encontró el lote" }),
+  received_kg: z.coerce
+    .number({ error: "Ingresa un peso válido en kg" })
+    .nonnegative("El peso no puede ser negativo")
+    .max(99999999.99, "El peso es demasiado alto")
+    .multipleOf(0.01, "Usa máximo dos decimales")
+    .optional(),
 });
 
 const material = z.object({

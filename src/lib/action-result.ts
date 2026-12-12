@@ -15,8 +15,7 @@ export function parseForm<T>(schema: z.ZodType<T>, form: FormData): T {
   }
   const parsed = schema.safeParse(fields, { error: z.locales.es().localeError });
   if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    throw new Error(`${issue.path.join(".")}: ${issue.message}`);
+    throw new Error(parsed.error.issues[0].message);
   }
   return parsed.data;
 }
