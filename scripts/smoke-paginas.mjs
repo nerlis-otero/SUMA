@@ -48,7 +48,12 @@ let warnings = 0;
 async function check(label, path, cookie, expect = 200, pending = false) {
   const res = await fetch(base + path, { headers: cookie ? { cookie } : {}, redirect: "manual" });
   const body = res.status === 200 ? await res.text() : "";
-  const marker = ERROR_MARKERS.find((m) => body.includes(m));
+  // Un error de un Server Component despues del primer byte no cambia el status:
+  // llega en el payload RSC como E{"digest":"<numero>"} y error.tsx lo pinta en el
+  // navegador. Los digest NEXT_REDIRECT/NEXT_HTTP_ERROR_FALLBACK no son errores.
+  const streamedError = body.match(/:E\{\\?"digest\\?":\\?"(\d+)\\?"/);
+  const marker = ERROR_MARKERS.find((m) => body.includes(m))
+    ?? (streamedError ? `error del servidor en streaming, digest ${streamedError[1]}` : undefined);
   // Con loading.tsx la pagina se transmite en streaming y un redirect() de un layout
   // anidado llega como meta refresh dentro del HTML (status 200), no como 307.
   const streamed = body.match(/id="__next-page-redirect"[^>]*url=([^"]+)"/);
