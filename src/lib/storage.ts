@@ -4,6 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 
 export const MAX_EVIDENCE_BYTES = 4 * 1024 * 1024;
 
+/** Los mismos tipos que acepta el bucket (0014). Sin SVG: puede llevar scripts. */
+const EVIDENCE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "image/gif",
+]);
+
 const BUCKET = "evidence";
 
 function extensionOf(file: File): string {
@@ -20,8 +30,8 @@ export async function uploadEvidence(
   _userId?: string,
 ): Promise<string> {
   void _userId;
-  if (!file.type.startsWith("image/")) {
-    throw new Error("El archivo debe ser una imagen");
+  if (!EVIDENCE_TYPES.has(file.type)) {
+    throw new Error("La foto debe ser JPG, PNG, WebP, HEIC o GIF");
   }
   if (file.size > MAX_EVIDENCE_BYTES) {
     throw new Error("La imagen debe pesar menos de 4 MB");
