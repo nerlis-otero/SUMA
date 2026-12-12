@@ -155,6 +155,11 @@
 }
 .suma-rise { animation: suma-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .suma-pop { animation: suma-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes suma-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.suma-grow-y { animation: suma-grow-y 0.7s cubic-bezier(0.19, 1, 0.22, 1) both; transform-origin: bottom; }
 .suma-grow-x { animation: suma-grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: left; }
 .suma-fade { animation: suma-fade 0.35s ease-out both; }
 .suma-float { animation: suma-float 3.2s ease-in-out infinite; }

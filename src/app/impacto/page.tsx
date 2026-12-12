@@ -285,6 +285,8 @@ export default async function Page() {
                       const rank = top.indexOf(entry) + 1;
                       const style = PODIUM_STYLE[rank];
                       const isMe = profile?.id === entry.profile_id;
+                      // El podio sube de tercero a primero para cerrar en el ganador.
+                      const riseDelay = { 1: 360, 2: 180, 3: 0 }[rank] ?? 0;
                       return (
                         <div key={entry.profile_id ?? rank} className="flex flex-col items-center gap-1.5">
                           {rank === 1 ? (
@@ -294,8 +296,9 @@ export default async function Page() {
                             </svg>
                           ) : null}
                           <span
+                            style={{ animationDelay: `${riseDelay + 380}ms` }}
                             className={cn(
-                              "grid place-items-center rounded-full font-extrabold ring-2",
+                              "suma-pop grid place-items-center rounded-full font-extrabold ring-2",
                               rank === 1 ? "size-16 text-xl" : "size-12 text-base",
                               style?.avatar,
                               isMe && "ring-primary",
@@ -311,8 +314,9 @@ export default async function Page() {
                             {formatKg(entry.kg ?? 0)}
                           </p>
                           <div
+                            style={{ animationDelay: `${riseDelay}ms` }}
                             className={cn(
-                              "flex w-full items-start justify-center rounded-t-2xl pt-2 text-xl font-extrabold text-white",
+                              "suma-grow-y flex w-full items-start justify-center rounded-t-2xl pt-2 text-xl font-extrabold text-white",
                               podiumHeight[rank],
                               style?.block,
                             )}
