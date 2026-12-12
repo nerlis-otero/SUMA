@@ -13,7 +13,7 @@ import { OnboardingDialog } from "@/features/onboarding/OnboardingDialog";
 import { OnboardingTrigger } from "@/features/onboarding/OnboardingTrigger";
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
-  empresa: "bg-[#EAF6DC] text-[#2A5B10]",
+  empresa: "bg-[#EEF0F4] text-foreground",
   organizacion: "bg-[#EAF6DC] text-[#2A5B10]",
   reciclador: "bg-[#E3F1FC] text-primary",
   avistador: "bg-[#E2F5F1] text-[#146C5F]",
@@ -186,7 +186,7 @@ export function CompanyShell({
           </svg>
         </div>
 
-        <OnboardingDialog role={profile.role} />
+        <OnboardingDialog role={profile.role} userId={profile.id} />
       </div>
     </div>
   );

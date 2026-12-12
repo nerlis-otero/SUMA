@@ -156,7 +156,7 @@ export function RegisterForm() {
                   role === r.value && "border-primary bg-secondary shadow-xs",
                 )}
               >
-                <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary peer-checked:bg-primary">
+                <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary">
                   <RoleGlyph role={r.value} />
                 </span>
                 <span className="text-sm font-bold text-foreground">{r.label}</span>

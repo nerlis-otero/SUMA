@@ -12,7 +12,7 @@ Feature para mostrar una guía interactiva de bienvenida a usuarios nuevos de ca
 ## Funcionalidad
 
 1. **Primera visita**: Automáticamente aparece el diálogo de bienvenida
-2. **localStorage**: Guarda que ya fue vista en `onboarding_completed = "true"`
+2. **localStorage**: Guarda que ya fue vista en `onboarding_completed:<id del usuario> = "true"` (una marca por persona)
 3. **Botón de ayuda**: Presionando "?" en el header se abre la guía nuevamente
 4. **Navegación**: 
    - Anterior/Siguiente para moverse entre pasos
@@ -32,7 +32,7 @@ Feature para mostrar una guía interactiva de bienvenida a usuarios nuevos de ca
 Los componentes se integran automáticamente en `CompanyShell.tsx`:
 
 ```tsx
-<OnboardingDialog role={profile.role} />  // Automático en primera visita
+<OnboardingDialog role={profile.role} userId={profile.id} />  // Automático en la primera visita de cada usuario
 <OnboardingTrigger role={profile.role} /> // Botón manual en header
 ```
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -34,6 +34,26 @@ export function LandingNav({ links }: { links: readonly LandingLink[] }) {
     return () => io.disconnect();
   }, [links]);
 
+  // El menu movil (<details>) se cierra con Escape o al tocar fuera de el.
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      detailsRef.current?.querySelector("summary")?.focus();
+    }
+    function onPointer(event: PointerEvent) {
+      if (!detailsRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
   return (
     <>
       <nav aria-label="Navegación principal" className="hidden items-center gap-6 md:flex">
@@ -66,6 +86,7 @@ export function LandingNav({ links }: { links: readonly LandingLink[] }) {
       </nav>
 
       <details
+        ref={detailsRef}
         className="group md:hidden"
         open={open}
         onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
