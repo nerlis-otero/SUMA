@@ -1,4 +1,4 @@
-# Modelo de datos — "Reciclo y gano"
+# Modelo de datos — SUMA
 
 Fuente de verdad: `supabase/migrations/0001_schema.sql` (esquema, RLS, funciones, vistas, storage y realtime) y `supabase/seed.sql` (catálogo de materiales). Postgres 15+ / Supabase.
 

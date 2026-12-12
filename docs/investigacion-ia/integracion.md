@@ -9,7 +9,7 @@ Todo dato marcado **no verificado** no se confirmó en la fuente. No se midieron
 - **Runtime:** `onnxruntime-web` (MIT según búsqueda). El modelo no está en `onnx/`, así que `@huggingface/transformers` no lo carga como pipeline sin configuración extra.
 - **Alcance real:** el repo solo tiene tipos **PET** en la semilla. Solo `plastic_bottle` puede preseleccionar un material. Las resinas 2 a 7 **no** se sugieren (no hay modelo verificado).
 - **Migración:** ninguna. La sugerencia no se guarda; el usuario confirma y el flujo sigue igual.
-- **Bloqueos antes de empezar:** (a) `docs/ARCHITECTURE.md:47` y `AGENTS.md` dicen "IA fuera del MVP hasta que el plan lo indique"; hay que confirmar que este plan lo indica. (b) `onnxruntime-web` no está en la lista de dependencias de `AGENTS.md`; requiere aprobación humana.
+- **Bloqueos antes de empezar:** (a) `docs/ARCHITECTURE.md:47` dicen "IA fuera del MVP hasta que el plan lo indique"; hay que confirmar que este plan lo indica. (b) `onnxruntime-web` no está en la lista de dependencias de `AGENTS.md`; requiere aprobación humana.
 
 ## 2. Puntos de integración en el repo
 
@@ -128,7 +128,7 @@ Sin el formulario de reportes de foco, el total baja a ~5 h. El caché propio (C
 
 ## 8. Decisiones que necesita el humano
 
-1. Confirmar que la IA entra en el MVP (`docs/ARCHITECTURE.md:47` y `AGENTS.md`).
+1. Confirmar que la IA entra en el MVP (`docs/ARCHITECTURE.md:47`).
 2. Aprobar `onnxruntime-web`.
 3. Aprobar el mapeo `plastic_bottle` → `PET · Cristal suelto` o indicar otro material.
 4. Confirmar si el botón (y no el automático al elegir foto) es aceptable.

@@ -22,16 +22,19 @@ En los formularios, `?` indica campo opcional. `photo` admite un archivo de imag
 
 ## Rutas (`routes`)
 
-`Route` incluye la fila de `routes`, `collector`, `offer` con `material`, `shipment` (lote o null) y `spot` completo o null. `Collector` contiene `id`, `full_name` y `subrole`. El helper puro `canManageOrg` comprueba `org_id` y el rol organización o reciclador individual.
+`Route` incluye la fila de `routes`, `collector`, `offer` con `material`, `shipment` (lote o null) y `spot` completo o null. `Collector` contiene `id`, `full_name` y `subrole`. El helper puro `canManageOrg` comprueba `org_id` y el rol organización (desde 0004 el reciclador individual no gestiona).
 
 - `listOrgRoutes(): Promise<Route[]>`
 - `listMyRoutes(): Promise<Route[]>`
 - `listOrgCollectors(): Promise<Collector[]>`
+- `listDeliverableRoutes(): Promise<Route[]>`
 - `canManageOrg(profile: Profile): boolean`
 
 | Acción | Campos de FormData | Rol | Páginas revalidadas |
 |---|---|---|---|
 | `assignRouteAction` | `offer_id`, `collector_id`, `spot_id?`, `notes?` | Gestor | `/organizacion/rutas`, `/reciclador/rutas`, `/reciclador/entrega`, `/empresa/mapa`, `/reciclador/mapa`, `/avistador/mapa`, `/avistador/mis-reportes` |
+| `createInviteAction` | ninguno | Organización | `/organizacion/recicladores` |
+| `revokeInviteAction` | `code` | Organización | `/organizacion/recicladores` |
 
 ## Entregas (`collections`)
 
@@ -69,7 +72,8 @@ En los formularios, `?` indica campo opcional. `photo` admite un archivo de imag
 | Acción | Campos de FormData | Rol | Páginas revalidadas |
 |---|---|---|---|
 | `reportSpotAction` | `title`, `description?`, `lat`, `lng`, `material_type_id?`, `est_kg?`, `photo?` | Avistador o reciclador | `/empresa/mapa`, `/reciclador/mapa`, `/avistador/mapa`, `/avistador/mis-reportes`, `/organizacion/rutas` |
-| `becomeCollectorAction` | `kind` (`individual` o `miembro`), `org_id` (uuid, solo si `miembro`) | Avistador | Layout raíz `/` |
+| `becomeCollectorAction` | `kind` (`individual` o `miembro`), `invite_code` (solo si `miembro`) | Avistador | Layout raíz `/` |
+| `joinOrganizationAction` | `invite_code` | Reciclador individual | Layout raíz `/` (redirige a `/reciclador/rutas`) |
 
 ## Puntos e impacto (`rewards`)
 

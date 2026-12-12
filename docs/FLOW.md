@@ -1,4 +1,4 @@
-# Flujo y máquinas de estados — "Reciclo y gano"
+# Flujo y máquinas de estados — SUMA
 
 Fuente de verdad: `supabase/migrations/0001_schema.sql` con los cambios de `0004_invitaciones_y_roles.sql`, `0005_cierre_con_lote.sql`, `0006_invitaciones_un_uso.sql` y `0007_pesaje_organizacion.sql`. Este documento describe lo que el SQL **hace hoy**, no lo que debería hacer.
 
@@ -204,4 +204,4 @@ stateDiagram-v2
 1. Nada se vence solo: sin jobs/triggers temporales; `expires_at` es solo un filtro en `accept_offer`.
 2. Estados terminales sin reverso (`cancelada`, `rechazada`, `recibido`, `completada`).
 3. Autoaprobación del reciclador individual: resuelta en 0004 (el individual no gestiona).
-4. Sin notificaciones en el esquema; la UI depende de Realtime sobre `offers`, `collections`, `shipments`, `spots` (no `routes` ni `rewards_ledger`).
+4. Sin notificaciones en el esquema. La publicacion de Realtime sobre `offers`, `collections`, `shipments` y `spots` existe, pero la UI no se suscribe: cada accion refresca sus paginas con `revalidatePath`.

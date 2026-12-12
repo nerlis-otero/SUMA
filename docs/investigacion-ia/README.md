@@ -22,7 +22,7 @@ El usuario siempre puede cambiar el material. La sugerencia no guarda nada nuevo
 
 ## Pruebas (2026-12-11)
 
-Fotos de Wikimedia Commons, en el navegador (Orca, `pnpm dev`) y en Node con el mismo runtime:
+Fotos de Wikimedia Commons, en el navegador (`pnpm dev`) y en Node con el mismo runtime:
 
 | Foto | iany-waste-v1 (descartado) | CLIP (elegido) |
 |---|---|---|

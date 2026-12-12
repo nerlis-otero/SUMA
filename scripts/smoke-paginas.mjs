@@ -44,7 +44,7 @@ let failures = 0;
 let warnings = 0;
 
 // pending: la pagina depende de un cambio del frontend aun no desplegado
-// (docs/CAMBIOS-FRONTEND.md); si no responde lo esperado es AVISO, no FALLA.
+// en el entorno probado; si no responde lo esperado es AVISO, no FALLA.
 async function check(label, path, cookie, expect = 200, pending = false) {
   const res = await fetch(base + path, { headers: cookie ? { cookie } : {}, redirect: "manual" });
   const body = res.status === 200 ? await res.text() : "";
@@ -102,6 +102,6 @@ for (const path of ["/organizacion/ofertas", "/organizacion/rutas", "/organizaci
   await check("independiente", path, independent, 307, true);
 }
 
-if (warnings) console.log(`\n${warnings} aviso(s): faltan cambios de docs/CAMBIOS-FRONTEND.md en este despliegue`);
+if (warnings) console.log(`\n${warnings} aviso(s): faltan cambios del frontend en este despliegue`);
 console.log(failures ? `\n${failures} falla(s)` : "\nTodas las paginas respondieron bien");
 process.exit(failures ? 1 : 0);

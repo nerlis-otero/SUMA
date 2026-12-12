@@ -53,7 +53,7 @@ Viable, y bajo riesgo si se hace con el dataset PlasticWaste-DB. Pasos minimos:
 2. Colab con GPU T4, Keras con `MobileNetV2` (alpha 1.0) preentrenado en ImageNet, entrada 224x224, cabeza de 6 clases, aumentos basicos. Split 80/20 estratificado.
 3. Entrenamiento: 10 a 20 epocas. Estimado <15 min con 2.229 imagenes (estimado, no medido).
 4. Exportar a TF.js con `tensorflowjs_converter` (paquete `tensorflowjs`), con cuantizacion uint8 para reducir peso. Tamano esperado de pocos MB (estimado).
-5. Cargar en Next.js con `@tensorflow/tfjs` o `@huggingface/transformers` (dependencia a aprobar: hoy no esta en la lista del AGENTS.md).
+5. Cargar en Next.js con `@tensorflow/tfjs` o `@huggingface/transformers` (dependencia nueva, a aprobar por el equipo).
 
 Veredicto: **vale la pena solo como plan B** si EcoSnap no carga o sus clases no coinciden. Con 2.229 imagenes y 6 clases, la precision sobre fotos reales de Cartagena es desconocida; la validacion debe hacerse con fotos propias antes de mostrarla. Ademas, las clases "Otros 7" no estan en PlasticWaste-DB, asi que hay que mapearlas aparte.
 

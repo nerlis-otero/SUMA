@@ -14,7 +14,7 @@
    │ Servidor Next.js (Vercel)                               │
    │  src/lib/supabase/server.ts  -> cliente con cookies      │
    │  src/lib/rpc.ts              -> envoltorios tipados RPC  │
-   │  src/proxy.ts (Next 16)      -> refresca sesion (Sprint 1)│
+   │  src/proxy.ts (Next 16)      -> refresca sesion          │
    └───────────────┬─────────────────────────────────────────┘
                    │ PostgREST (supabase-js) con el JWT del usuario
    ┌───────────────▼─────────────────────────────────────────┐
@@ -22,7 +22,7 @@
    │  Auth  -> trigger handle_new_user crea profiles          │
    │  Postgres: tablas + RLS + funciones RPC (logica)         │
    │  Storage: bucket "evidence" (fotos)                      │
-   │  Realtime: offers, collections, shipments, spots         │
+   │  Realtime: publicacion lista (sin uso en la UI del MVP)  │
    └─────────────────────────────────────────────────────────┘
 ```
 
@@ -39,13 +39,13 @@ No hay backend aparte. La logica de negocio vive en Postgres:
 | Logica en funciones SQL `security definer` | Una sola fuente de verdad para las reglas; la app no puede saltarse validaciones. Ahorra un backend en un hackathon de 24 h. |
 | RPC llamadas desde el servidor de Next | Las claves y la sesion viajan en cookies httpOnly; los formularios usan Server Actions y `revalidatePath`. |
 | Reciclador individual = organizacion de un miembro | Un unico flujo de rutas, entregas y lotes para ambos casos (`organizations.is_individual`). Desde 0004 el individual no gestiona: no acepta ofertas, reporta focos y se une a una organizacion con su codigo para trabajar en ofertas. |
-| Codigos de invitacion secretos | El id de la organizacion es visible para cualquier autenticado, asi que no sirve para unirse. Cada organizacion tiene un codigo `RYG-XXXX-XXXX` que solo ve su cuenta y que puede regenerar (0004). |
+| Codigos de invitacion secretos | El id de la organizacion es visible para cualquier autenticado, asi que no sirve para unirse. Cada organizacion tiene un codigo `RYG-XXXX-XXXX` que solo ve su cuenta (0004). Desde 0006 cada invitacion sirve para un solo registro y caduca a los 15 minutos. |
 | Route groups `(auth)` y `(app)` | Separan layouts (publico vs. con navegacion por rol) sin afectar las URLs. |
-| `src/features/<dominio>` | Codigo de dominio (componentes, acciones, esquemas zod, consultas) junto, para que cada worktree del Sprint 2 toque carpetas distintas. |
+| `src/features/<dominio>` | Codigo de dominio (componentes, acciones, esquemas zod, consultas) junto, para que cada dominio quede aislado en su carpeta. |
 | Mapa solo en cliente | Leaflet usa `window`; se carga con `next/dynamic` y `ssr: false`. Capas: satelital Esri World Imagery y OpenStreetMap. |
-| Tipos generados de Supabase | `src/types/database.ts` se regenera con `supabase gen types`; hoy es un placeholder con enums y firmas RPC escritas a mano. |
+| Tipos generados de Supabase | `src/types/database.ts` se regenera con `supabase gen types`; mientras no se regenere, se mantiene a mano con la misma forma. |
 | PWA, chat y pagos reales fuera del MVP | Alcance de 24 h. La pantalla de pago es una maqueta. |
-| Sugerencia de material con IA en el navegador | Opcional y sin costo: CLIP (`Xenova/clip-vit-base-patch32`, imagen cuantizada q4f16, 53 MB, MIT) corre con `onnxruntime-web` en el telefono y compara la foto con descripciones de texto precalculadas (`public/models/clip-residuos/`, `scripts/clip-embeddings.mjs`). Solo sugiere: preselecciona el material del catalogo por codigo de resina (`material_types.resin_code`, 0015) y la presentacion; el usuario confirma. No se guarda nada. Detalle en `docs/investigacion-ia/README.md`. |
+| Sugerencia de material con IA en el navegador | Opcional y sin costo: CLIP (`Xenova/clip-vit-base-patch32`, imagen cuantizada q4f16, 53 MB, MIT) corre con `onnxruntime-web` en el telefono y compara la foto con descripciones de texto precalculadas (`public/models/clip-residuos/text-embeddings.json`, generadas con `scripts/clip-embeddings.mjs`). El modelo ONNX se descarga de Hugging Face en una revision fijada y el runtime WASM desde jsDelivr; la primera vez se descargan unos 53 MB. Solo sugiere: preselecciona el material del catalogo por codigo de resina (`material_types.resin_code`, 0015) y la presentacion; el usuario confirma. No se guarda nada. Detalle en `docs/investigacion-ia/README.md`. |
 
 ## Estructura
 
@@ -54,9 +54,9 @@ src/
   app/
     (auth)/login, registro           paginas publicas
     (app)/empresa|organizacion|reciclador|avistador/...   paneles por rol
-    lote/[code]/                     trazabilidad del lote (autenticado)
+    lote/[code]/                     trazabilidad del lote (publica, sin sesion)
     impacto/                         tablero de impacto
-  features/<dominio>/                components/, actions.ts, schemas.ts, queries.ts (desde Sprint 1)
+  features/<dominio>/                components/, actions.ts, schemas.ts, queries.ts
   components/ui/                     componentes shadcn (generados, no editar a mano salvo ajustes)
   components/layout/                 shell, navegacion por rol, cabecera
   lib/supabase/                      clientes browser, server y helper de middleware
@@ -76,11 +76,11 @@ supabase/migrations, seed.sql        esquema y semilla (fuente de verdad)
 - **Errores de RPC:** los mensajes de `raise exception` ya estan en espanol; se muestran tal cual al usuario.
 - **Fotos:** subida al bucket `evidence` con ruta `<user_id>/<uuid>.<ext>`; se guarda la URL publica en `photo_url`.
 - **Estilos:** Tailwind + componentes shadcn; sin CSS a medida salvo `globals.css`.
-- **Commits:** Conventional Commits en espanol (ver `AGENTS.md`).
+- **Commits:** Conventional Commits en espanol.
 
 ## Observaciones del esquema
 
-El esquema no se modifico en el Sprint 0. Estos puntos quedan para decidir; ninguno bloquea el MVP.
+El esquema base (`0001`) no se modifica: cada cambio va en una migracion nueva. Estos son los puntos detectados y como se resolvio cada uno.
 
 1. **Trazabilidad del lote limitada por RLS.** `lote/[code]` se pensó para cualquier usuario autenticado, pero `shipments_read` solo deja leer a los miembros de la organizacion que envia (incluidos sus recicladores) y a la empresa duena de la oferta. Un avistador o un reciclador de otra organizacion vera la pagina vacia. **Decision: la trazabilidad es publica, sin sesion.** Se resuelve con `get_batch_trace(p_code)` en `0002_trazabilidad_publica.sql`, que devuelve solo datos aptos para publico (sin telefonos ni ids; del reciclador solo el primer nombre).
 2. **Vistas sin `security_invoker`.** `leaderboard` e `impact_stats` se ejecutan con permisos del dueño y saltan la RLS. Para `impact_stats` es lo deseado (agregados). `leaderboard` expone nombre y puntos de todos los recicladores; parece intencional, pero conviene confirmarlo.
@@ -99,6 +99,6 @@ El esquema no se modifico en el Sprint 0. Estos puntos quedan para decidir; ning
 15. **Rol autoasignado en el registro.** `handle_new_user` toma `role` de `user_metadata`; cualquiera puede registrarse como empresa u organizacion. **Decision: se acepta para el MVP** (equipo, 2026-12-11). Si se corrige despues, las opciones son un codigo de alta para empresa y organizacion (como las invitaciones de 0006) o una aprobacion manual con rol de administrador.
 16. **`impact_stats.cop_paid`** suma `offers.total_value` (kg pedidos por precio), no lo recibido (`received_kg`). Como el MVP no registra pagos, `/impacto` lo muestra como "Valor de ofertas completadas", no como "COP pagados".
 17. **Vistas posiblemente legibles por `anon`.** El esquema solo otorga permisos a `authenticated`, pero Supabase aplica privilegios por defecto que dan `select` a `anon` sobre objetos nuevos de `public`. Las tablas quedan protegidas porque sus politicas son `to authenticated`. Las vistas `leaderboard` e `impact_stats`, que saltan la RLS, podrian leerse con la anon key sin sesion. **Confirmado en el proyecto real:** `impact_stats` responde a la anon key sin sesion. Para el MVP se acepta (son agregados), pero `leaderboard` expone nombres y puntos de la misma forma. **`leaderboard` resuelto en 0011:** se quita el `select` de `anon` (comprobado el 2026-12-11 que respondia con nombres completos); `impact_stats` sigue publica.
-18. **Despliegue acoplado de 0004.** La migracion cambia el contrato del registro (`invite_code` en vez de `org_id`) y el de `become_collector`. Debe ejecutarse junto con el frontend de `docs/CAMBIOS-FRONTEND.md`; con el frontend anterior el registro de miembros falla y el individual ve acciones de organizacion que la base rechaza.
+18. **Despliegue acoplado de 0004.** La migracion cambia el contrato del registro (`invite_code` en vez de `org_id`) y el de `become_collector`. Debe ejecutarse junto con el frontend que envia `invite_code`; con el frontend anterior el registro de miembros falla y el individual ve acciones de organizacion que la base rechaza.
 19. **`search_path` sin `pg_temp` explicito.** Las funciones `security definer` usan `set search_path = public`; Postgres busca primero en `pg_temp` si no se nombra. Solo seria explotable por un rol con SQL directo y permiso `TEMP`; `anon` y `authenticated` entran solo por PostgREST. Se acepta para el MVP.
 20. **FK duplicadas en `collections` (0007).** `reviewed_by references profiles(id)` y `declared_material_type_id references material_types(id)` dejaron dos relaciones de `collections` con `profiles` y con `material_types`; PostgREST responde PGRST201 a los embeds `collector:profiles(...)` y `material:material_types(...)`, y en produccion fallaron `/reciclador/rutas` y `/organizacion/entregas`. **Resuelto en 0008** (`reviewed_by` referencia `auth.users(id)`) **y 0010** (sin FK en `declared_material_type_id`). `pnpm sql:test` comprueba que ninguna tabla tenga dos FK a la misma tabla; si una tabla necesita dos, el frontend debe nombrar la FK en el embed (`profiles!<fk>(...)`).

@@ -1,4 +1,4 @@
-# Demo de Reciclo y gano
+# Demo de SUMA
 
 ## Cargar los datos
 
@@ -35,7 +35,7 @@ Al terminar, el script imprime los correos, roles y contraseñas, el código de 
 | María Pérez | Avistadora persona | `avistador@reciclo.demo` | `+persona` | `persona.demo@<dominio>` |
 | Hotel Brisa de Bocagrande | Avistador comercio | `hotel@reciclo.demo` | `+comercio` | `comercio.demo@<dominio>` |
 
-La carga inicial deja 90 kg pendientes de aceptación, 60 kg en proceso con una ruta asignada y una entrega pendiente de revisión, un lote de 42 kg enviado y otro de 75 kg recibido. Los ocho focos ilustran estados de reporte, asignación y recolección en Cartagena. Los reportes, pesos y perfiles son ficticios. Las ubicaciones son aproximadas. [Mapa de lugares de Cartagena](https://cartagena.info/cartagena-data/), [ubicación de Playa La Boquilla](https://commons.wikimedia.org/wiki/File:Playa_La_Boquilla,_Cartagena.jpg), [referencias del Observatorio Ambiental de Cartagena](https://observatorio.epacartagena.gov.co/wp-content/uploads/2018/02/INFORME-AVANCE-ESTADO-DE-LOS-RECURSOS-NATURALES-2017-8.pdf#page=59).
+La carga inicial deja 90 kg pendientes de aceptación, 60 kg en proceso con dos rutas asignadas (Lina en Marbella y Andrés en Bocagrande) y la entrega de Lina pendiente de revisión, un lote de 42 kg enviado y otro de 75 kg recibido. Los ocho focos ilustran estados de reporte, asignación y recolección en Cartagena. Los reportes, pesos y perfiles son ficticios. Las ubicaciones son aproximadas. [Mapa de lugares de Cartagena](https://cartagena.info/cartagena-data/), [ubicación de Playa La Boquilla](https://commons.wikimedia.org/wiki/File:Playa_La_Boquilla,_Cartagena.jpg), [referencias del Observatorio Ambiental de Cartagena](https://observatorio.epacartagena.gov.co/wp-content/uploads/2018/02/INFORME-AVANCE-ESTADO-DE-LOS-RECURSOS-NATURALES-2017-8.pdf#page=59).
 
 ## Guion de tres minutos
 

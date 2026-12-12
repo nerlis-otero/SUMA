@@ -27,12 +27,12 @@ Estos archivos son la fuente de verdad del modelo. No se editan a mano: un cambi
 2. Pega y ejecuta `migrations/0001_schema.sql` completo, **una sola vez**.
 3. Pega y ejecuta `migrations/0002_trazabilidad_publica.sql` (funcion `get_batch_trace` para ver el lote por QR sin iniciar sesion).
    Despues `migrations/0003_trazabilidad_privada.sql` (oculta el nombre del reciclador individual en el QR publico).
-   Despues `migrations/0004_invitaciones_y_roles.sql` (codigos de invitacion y roles). Ejecutala junto con el despliegue del frontend que envia `invite_code` en el registro (ver `docs/CAMBIOS-FRONTEND.md`): antes de eso el registro de miembros falla. Al terminar muestra un aviso con las ofertas de recicladores individuales que volvieron a `pendiente`.
+   Despues `migrations/0004_invitaciones_y_roles.sql` (codigos de invitacion y roles). Ejecutala junto con el despliegue del frontend que envia `invite_code` en el registro: antes de eso el registro de miembros falla. Al terminar muestra un aviso con las ofertas de recicladores individuales que volvieron a `pendiente`.
    `migrations/0006_invitaciones_un_uso.sql` va inmediatamente despues de 0004 (la necesita) y en el mismo despliegue del frontend.
    `migrations/0007_pesaje_organizacion.sql` no depende de 0004 ni de 0006; con el frontend actual se aprueba lo declarado, como antes.
    `migrations/0008_revisor_sin_ambiguedad.sql` y `migrations/0010_material_declarado_sin_fk.sql` van **siempre** junto con 0007 (en el mismo momento): sin ellas las consultas que embeben `profiles` o `material_types` desde `collections` fallan.
    `migrations/0011_ranking_sin_anon.sql` no depende de ninguna otra; solo cambia permisos de la vista `leaderboard`.
-   `migrations/0012_mi_telefono.sql` se puede ejecutar en cualquier momento. `migrations/0013_telefono_privado.sql` va despues de 0012 y **despues** de desplegar el frontend que lee el perfil con columnas explicitas (`docs/CAMBIOS-FRONTEND.md`, apartado 8d): con el frontend anterior no carga ninguna pagina con sesion.
+   `migrations/0012_mi_telefono.sql` se puede ejecutar en cualquier momento. `migrations/0013_telefono_privado.sql` va despues de 0012 y **despues** de desplegar el frontend que lee el perfil con columnas explicitas: con el frontend anterior no carga ninguna pagina con sesion.
    `migrations/0014_bucket_evidencia.sql` no depende de ninguna otra; solo cambia el bucket `evidence` y su politica de subida.
    `migrations/0015_catalogo_plasticos.sql` no depende de ninguna otra y vale con el frontend anterior; se puede volver a ejecutar sin duplicar filas.
    `migrations/0009_valor_generado.sql` va despues de 0004 (redefine `my_progress()`); si 0004 no esta, se detiene con un error y no cambia nada.
