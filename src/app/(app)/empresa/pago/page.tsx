@@ -56,8 +56,8 @@ export default async function Page() {
                     <TableCell className="font-medium text-[#1B3B5F]">
                       {o.material.category} - {o.material.presentation}
                     </TableCell>
-                    <TableCell>{formatKg(o.quantity_kg)}</TableCell>
-                    <TableCell className="text-right font-semibold text-[#1B3B5F]">
+                    <TableCell className="whitespace-nowrap">{formatKg(o.quantity_kg)}</TableCell>
+                    <TableCell className="text-right font-semibold whitespace-nowrap text-[#1B3B5F]">
                       {formatCOP(o.total_value)}
                     </TableCell>
                   </TableRow>
