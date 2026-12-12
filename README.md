@@ -61,4 +61,4 @@ MVP funcional y desplegado. Los cuatro roles recorren el flujo central completo:
 
 Fuera del MVP: pagos reales, PWA, Realtime y notificaciones.
 
-Base de produccion: `0001` a `0013` (comprobado el 2026-12-11: `pnpm e2e` y `pnpm smoke` pasan completos contra produccion). Falta `0014_bucket_evidencia.sql` (limites del bucket de fotos): no depende de otras migraciones ni requiere redeploy. El orden en que se aplicaron esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009,0010,0011,0012,0013 pnpm sql:test`.
+Base de produccion: `0001` a `0014`, todas aplicadas (comprobado el 2026-12-11: `pnpm e2e` y `pnpm smoke` pasan completos contra produccion, y el bucket `evidence` rechaza HTML, SVG, archivos de mas de 4 MB y subidas de empresa u organizacion). El orden en que se aplicaron esta probado con `SQL_ORDEN=0001,0002,0003,0005,0007,0008,0004,0006,0009,0010,0011,0012,0013,0014 pnpm sql:test`.
